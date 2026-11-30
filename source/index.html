@@ -359,12 +359,52 @@ function buddySection(){
    (buddyIn()?'<p class="hb-in">you\u2019re in \uD83D\uDD12 texts start soon</p>':'<a class="btn pri hb-cta" href="#text">get my text buddy \u2192</a><p class="hb-note">'+(promoOn()?'free plan \u00b7 unlimited replies through dec 1, 2026 at 11:59 p.m. pacific, then 4 free replies a month \u00b7 reply STOP anytime':'free plan \u00b7 2\u20134 scheduled texts and 4 replies a month \u00b7 reply STOP anytime')+'</p>')+'</div>'+
    '<div class="hb-ex">'+exHtml(th)+'</div></section>';
 }
-function labDropSample(){
-  var ld=LABDROP[LABDROP.length-1],m=byId[ld.id];if(!m)return '';
-  var bel=m.belief.split('. ')[0].replace(/\.$/,'').toLowerCase();
-  var t=[['in','lab drop #'+ld.n+' just landed \uD83E\uDDEA '+m.name.toLowerCase()],['in','the bet: '+bel],['in','the catch: '+m.cons[0].replace(/\.$/,'').toLowerCase()],['in','it\u2019s built from '+m.hold.length+' funds. full breakdown on the site'],['out','ok that\u2019s actually interesting']];
-  return '<section class="ld nb" aria-label="Sample Lab Drop"><div class="ld-copy"><p class="eyebrow">this week\u2019s lab drop</p><h2 class="h2"><em>one new model,</em>explained in one text</h2><p class="sub">every week a new investing style lands in the library, and your buddy breaks it down. here\u2019s the real one from this week</p><a class="btn light sm" href="#m-'+m.id+'">see '+esc(m.name.toLowerCase())+' \u2192</a><span class="ld-note" aria-hidden="true">real drop, not a mockup \u2197</span></div>'+
-   '<div class="ld-phone">'+glyph(m,'ld-gly')+t.map(function(x){return '<div class="im '+x[0]+(x[0]==='out'?' pu':'')+'">'+esc(x[1])+'</div>';}).join('')+'</div></section>';
+var DROP_CHALLENGES=[
+  {id:'thematic',label:'the AI dip',compare:'index',
+   prompt:'Two AI funds, AIQ and BOTZ, both fall 20%. Everything else stays flat. Does the broad index or thematic example fall more?',
+   options:['broad index','thematic'],answer:1,
+   result:'The thematic portfolio falls 7%.',
+   why:'The thematic example puts 25% in AIQ and 10% in BOTZ. A 20% drop across that 35% slice takes 7% off the whole portfolio. The broad index example owns neither fund directly and stays flat in this scenario.'},
+  {id:'dogs',label:'one stock drops',
+   prompt:'The Dogs of the Dow example holds ten stocks at equal weight. If one falls 30% and the other nine stay flat, how much does the portfolio fall?',
+   options:['3%','10%','30%'],answer:0,
+   result:'The portfolio falls 3%.',
+   why:'Each stock is 10% of the portfolio. A 30% loss on that one slice takes 3% off the whole portfolio. Position size determines how much a single loss matters.'},
+  {id:'permanent',label:'stocks and gold split',
+   prompt:'In the Permanent Portfolio example, stocks fall 20% and gold rises 20%. Bonds and cash stay flat. What happens overall?',
+   options:['it falls','it holds steady','it rises'],answer:1,
+   result:'The portfolio holds steady.',
+   why:'Stocks and gold each start at 25%. Stocks take 5 percentage points off the portfolio and gold adds 5 back. The offset comes from equal weights and equal moves in opposite directions in this scenario.'}
+];
+var dropChallengeId='',dropPicks={};
+
+function labDropChallenge(){
+  var latest=LABDROP[LABDROP.length-1],latestModel=byId[latest.id];
+  var d=DROP_CHALLENGES.find(function(drop){return drop.id===(dropChallengeId||latest.id);})||DROP_CHALLENGES[0];
+  var pick=dropPicks[d.id],answered=pick!==undefined;
+  var topics=DROP_CHALLENGES.map(function(drop){
+    return '<button type="button" class="chip" data-ld-topic="'+drop.id+'" aria-pressed="'+(drop.id===d.id)+'">'+esc(drop.label)+'</button>';
+  }).join('');
+  var choices=d.options.map(function(label,i){
+    var status=answered?(i===d.answer?' <small>answer</small>':(i===pick?' <small>your pick</small>':'')):'';
+    return '<button type="button" class="ld-option" data-ld-pick="'+i+'" aria-pressed="'+(pick===i)+'">'+esc(label)+status+'</button>';
+  }).join('');
+  var result=answered?
+    '<div class="ld-result"><p class="eyebrow">'+(pick===d.answer?'you got it':'here’s how it works')+'</p>'+
+    '<h3 id="ld-result" tabindex="-1">'+esc(d.result)+'</h3><p>'+esc(d.why)+'</p>'+
+    '<div class="ld-links"><a class="lk" data-ld-link="model" href="#m-'+d.id+'">see the model →</a>'+
+    (d.compare?'<a class="lk" data-ld-link="comparison" href="#m-'+d.compare+'">see the broad index →</a>':'')+
+    '<a class="lk" data-ld-link="question" href="mailto:modellab@hidanielkang.com?subject=Lab%20Drop%20question">email a question for the next drop →</a></div>'+
+    (buddyIn()?'':'<a class="btn pri sm" data-ld-link="text" href="#text">get the next drop by text →</a>')+'</div>':'';
+  return '<section class="ld nb" aria-labelledby="ld-title" data-ld-model="'+d.id+'">'+
+   '<div class="ld-copy"><p class="eyebrow">lab drops by ModelLab</p><h2 class="h2" id="ld-title"><em>pick first.</em>then see why.</h2>'+
+   '<p class="sub">try a market scenario using example portfolios from the library.</p>'+
+   '<div class="chips ld-topics" role="group" aria-label="Choose a Lab Drop">'+topics+'</div>'+
+   (latestModel?'<details class="ld-latest"><summary>read this week’s drop · '+esc(latestModel.name)+'</summary>'+
+    '<p><b>the bet</b> '+esc(latestModel.belief)+'</p><p><b>the catch</b> '+esc(latestModel.cons[0])+'</p>'+
+    '<a class="lk" data-ld-link="model" data-ld-target="'+latest.id+'" href="#m-'+latest.id+'">open the latest model →</a></details>':'')+'</div>'+
+   '<div class="ld-card"><p class="eyebrow">hypothetical scenario</p><h3 id="ld-prompt">'+esc(d.prompt)+'</h3>'+
+   '<div class="ld-options" role="group" aria-labelledby="ld-prompt">'+choices+'</div>'+result+'</div></section>';
 }
 function viewHome(){
   var doors=[
@@ -375,7 +415,7 @@ function viewHome(){
     ['what does the text buddy actually send?','2–4 texts a month: a lab drop every 2 weeks, or weekly if you pick “keep me locked in” (one new model, explained in one text; the email version comes weekly), a calm check-in when the market drops, and real replies when you text back. reply STOP anytime'],
     ['is it free?',(promoOn()?'yes. the website and scheduled texts are free, and replies are unlimited through dec 1, 2026 at 11:59 p.m. pacific. after that, the free plan includes 4 replies a month; optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply':'yes. the website and scheduled texts are free, and the free plan includes 4 replies a month. optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply')]]
     .map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('');
-  return heroHtml()+'<div class="wrap">'+labDropSample()+buddySection()+
+  return heroHtml()+'<div class="wrap">'+labDropChallenge()+buddySection()+
    '<section class="s doors"><h2 class="h2">start anywhere</h2><p class="sub center">three ways in. each one ends with a buddy who keeps you on track</p><div class="grid3" style="margin-top:36px">'+
     doors.map(function(d){return '<a class="mcard" style="background:var(--'+d[0]+')" href="'+d[3]+'"><h3>'+d[1]+'</h3><p>'+d[2]+'</p><span class="go">'+d[4]+'</span></a>';}).join('')+'</div></section>'+
    '<section class="s"><h2 class="h2">questions people ask</h2><div class="faq">'+faq+'</div></section></div>'+
@@ -566,7 +606,7 @@ function bdSubmit(){
   var b=state.bd,raw=document.getElementById('bd-ph').value,ph=normPhone(raw),ok=document.getElementById('bd-ok').checked;b.ph=raw;b.ok=ok;
   if(!ph){b.err='that number looks off. try a US mobile, like 555 123 4567';inlineErr('.bd-err',b.err,'bd-ph')||rerender();return;}
   if(!ok){b.err='check the box so we\u2019re allowed to text you';inlineErr('.bd-err',b.err,'bd-ok')||rerender();return;}
-  b.err='';var bx=(b.model&&b.model!=='none')?{buddy_model:b.model,modellab_top_match:b.model}:(b.model?{buddy_model:'unsure'}:null);smsJoin(ph,b.goal,b.freq,'modellab.text',function(){b.done=true;rerender();paintPop();},function(m){b.err=m;b.fails=(b.fails||0)+1;rerender();},bx);
+  b.err='';var bx=(b.model&&b.model!=='none')?{buddy_model:b.model,modellab_top_match:b.model}:(b.model?{buddy_model:'unsure'}:null);smsJoin(ph,b.goal,b.freq,'modellab.text',function(){if(b.drop)mlTrack('lab_drop_sms_signup_succeeded',{model:b.drop});b.done=true;rerender();paintPop();},function(m){b.err=m;b.fails=(b.fails||0)+1;rerender();},bx);
 }
 /* ---------- now what? (situation -> common next steps) ---------- */
 var NW_Q=[
@@ -906,6 +946,26 @@ function rerender(){var y=window.scrollY;render(true);jumpTo(y);}
 document.addEventListener('click',function(e){
   var t=e.target;
   var glb=t.closest&&t.closest('.gl');if(glb){glOpen(glb);return;}if(glPop&&!(t.closest&&t.closest('.gl-pop')))glClose();
+  var drop=t.closest&&t.closest('[data-ld-model]');
+  if(drop){
+    var model=drop.getAttribute('data-ld-model'),topic=t.closest('[data-ld-topic]'),choice=t.closest('[data-ld-pick]'),dropLink=t.closest('[data-ld-link]');
+    if(topic){
+      dropChallengeId=topic.getAttribute('data-ld-topic');
+      if(dropChallengeId===model)return;
+      rerender();document.querySelector('[data-ld-topic="'+dropChallengeId+'"]').focus({preventScroll:true});return;
+    }
+    if(choice){
+      var pick=Number(choice.getAttribute('data-ld-pick'));
+      if(dropPicks[model]===undefined)mlTrack('lab_drop_answered',{model:model,choice:pick});
+      dropPicks[model]=pick;
+      rerender();document.getElementById('ld-result').focus();return;
+    }
+    if(dropLink){
+      var action=dropLink.getAttribute('data-ld-link');
+      mlTrack('lab_drop_link_clicked',{model:dropLink.getAttribute('data-ld-target')||model,action:action});
+      if(action==='text'&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)state.bd.drop=model;
+    }
+  }
   var ln=t.closest&&t.closest('a[href]');
   if(ln&&!ln.target&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){var hr=ln.getAttribute('href'),u=new URL(ln.href,location.href);
     if(hr==='#view'){e.preventDefault();view.scrollIntoView({block:'start'});view.focus({preventScroll:true});return;}
