@@ -1,0 +1,267 @@
+/* ModelLab — The Investor's Journal (experimental /journal/ layer).
+   Sits on top of the production app (index.html + tools.js) without changing it:
+   every tool, model, calculation, signup and analytics call is the production code.
+   This file only adds: the line (chapters as stops), the journal (saved on this device),
+   the buddy status bar, chapter bands, reflections, and motion.
+   Reference system (measured, see DESIGN-JOURNAL.md):
+   - Tokyo Metro station numbering: line letter + 2-digit number in a ring of the line color.
+   - Line colors: Tokyo Metro's nine line colors (Wikipedia Module:Adjacent stations/Tokyo Metro).
+   - Status grouping: MTA "Service Status" (grouped by status, bullets per group).
+   - Status bar: Tokyo Metro "Service Information · Normal service" header strip. */
+(function(){
+  'use strict';
+  var ML = window.ML; if (!ML) return;
+  var view = document.getElementById('view'); if (!view) return;
+  var KEY = 'ml_journal';
+  var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var esc = ML.esc || function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+
+  /* ---------- the line: one stop per chapter (colors = Tokyo Metro line colors) ---------- */
+  var STOPS = [
+    {n:'00', name:'before you begin',          tool:'why investing is personal',      color:'#B5B5AC', ref:'Hibiya',     to:'#prologue',  match:['prologue','about'],
+      prompt:'what made you want to start investing?', buddy:'no rush. read this one first'},
+    {n:'01', name:'know yourself',             tool:'match quiz',                     color:'#FF9500', ref:'Ginza',      to:'#match',     match:['match'],
+      prompt:'did your #1 match surprise you? why?', buddy:'be honest in the quiz. i use it when the market drops'},
+    {n:'02', name:'explore the possibilities', tool:'model library',                  color:'#00AC9B', ref:'Namboku',    to:'#library',   match:['library','m-'],
+      prompt:'which belief made the most sense to you, and why?', buddy:'read the why before the returns'},
+    {n:'03', name:'look beneath the surface',  tool:'compare · overlap checker',      color:'#009BBF', ref:'Tozai',      to:'#compare',   match:['compare','overlap'],
+      prompt:'what do you actually own, and why?', buddy:'two funds can hold the same stuff. check it'},
+    {n:'04', name:'when things go wrong',      tool:'pain simulator · stress test',   color:'#F62E36', ref:'Marunouchi', to:'#pain',      match:['pain','stress'],
+      prompt:'what would you actually do on the worst day?', buddy:'this is the stop people skip. don’t'},
+    {n:'05', name:'make it yours',             tool:'build your own · leaderboard',   color:'#C1A470', ref:'Yurakucho',  to:'#build',     match:['build'],
+      prompt:'what’s one rule your portfolio has to follow?', buddy:'build it, then stress it at stop 04'},
+    {n:'06', name:'take the first step',       tool:'now what? · implement it · goals',color:'#00BB85', ref:'Chiyoda',   to:'#now',       match:['now','implement','goal'],
+      prompt:'what’s your first small step this week?', buddy:'small and boring beats big and never'},
+    {n:'07', name:'an ongoing conversation',   tool:'text buddy',                     color:'#8F76D6', ref:'Hanzomon',   to:'#text',      match:['text'],
+      prompt:'what do you want your buddy to keep you honest about?', buddy:'this is where the line keeps going'}
+  ];
+  var LETTER = 'J';
+
+  /* ---------- journal storage (this device only) ---------- */
+  function load(){ try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') return norm(j); } catch(e){} return norm({}); }
+  function norm(j){ j.stops = j.stops || {}; j.notes = j.notes || {}; j.principles = Array.isArray(j.principles) ? j.principles : []; return j; }
+  function save(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); } catch(e){} }
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function track(n,p){ try { window.mlTrack && mlTrack(n, p || {}); } catch(e){} }
+  try { window.posthog && posthog.register && posthog.register({experience:'journal'}); } catch(e){}
+
+  function stopFor(h){
+    h = (h || '').replace(/^#/, '');
+    for (var i = 0; i < STOPS.length; i++) {
+      var m = STOPS[i].match;
+      for (var k = 0; k < m.length; k++) {
+        var p = m[k];
+        if (p.slice(-1) === '-' ? h.indexOf(p) === 0 : (h === p || h.indexOf(p + '/') === 0)) return STOPS[i];
+      }
+    }
+    return null;
+  }
+  function today(){ var d = new Date(); return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()] + ' ' + d.getDate(); }
+
+  /* ---------- pieces ---------- */
+  // Tokyo Metro station number: white disc, ring in the line color, letter over number.
+  function badge(s, size, visited){
+    return '<span class="jr-badge' + (visited ? ' on' : '') + (size ? ' ' + size : '') + '" style="--c:' + s.color + '" aria-hidden="true"><b>' + LETTER + '</b><i>' + s.n + '</i></span>';
+  }
+  function lineMap(j, cur, big){
+    return '<ol class="jr-line' + (big ? ' big' : '') + '" aria-label="The line: chapters in any order">' + STOPS.map(function(s, i){
+      var on = !!j.stops[s.n], here = cur && cur.n === s.n, last = i === STOPS.length - 1;
+      return '<li class="jr-stop' + (on ? ' on' : '') + (here ? ' here' : '') + (last ? ' end' : '') + '" style="--c:' + s.color + ';--i:' + i + ';--nx:' + (STOPS[i+1] ? STOPS[i+1].color : s.color) + '">' +
+        '<a href="' + s.to + '">' + badge(s, big ? 'lg' : '', on) +
+        '<span class="jr-sn"><b>' + esc(s.name) + '</b>' + (big ? '<small>' + esc(s.tool) + '</small>' : '') +
+        (here ? '<em class="jr-here">you are here</em>' : (on ? '<em class="jr-date">' + esc(j.stops[s.n]) + '</em>' : '')) + '</span></a></li>';
+    }).join('') + '</ol>';
+  }
+  // Tokyo Metro "Service Information · Normal service" strip, voiced by the buddy.
+  function statusBar(s){
+    var msg = s ? s.buddy : (buddyIn() ? 'you’re in. texts start soon' : 'quiz first. then i’ll know how to text you');
+    return '<div class="jr-status" role="status"><div class="wrap jr-status-in"><span class="jr-status-k"><span class="jr-dot" aria-hidden="true"></span>buddy status</span>' +
+      '<span class="jr-status-v">normal service</span><span class="jr-status-m">' + esc(msg) + '</span>' +
+      '<a class="jr-status-j" href="#journal">my journal · ' + count(load()) + '/8</a></div></div>';
+  }
+  function count(j){ var c = 0; STOPS.forEach(function(s){ if (j.stops[s.n]) c++; }); return c; }
+  function buddyIn(){ return get('ml_buddy') === '1'; }
+  function band(s, j){
+    return '<section class="jr-band" style="--c:' + s.color + '" aria-label="Chapter ' + s.n + '">' +
+      '<div class="wrap jr-band-in">' + badge(s, 'lg', true) +
+      '<div class="jr-band-t"><p class="jr-eyebrow">chapter ' + s.n + '</p><p class="jr-band-h">' + esc(s.name) + '</p></div>' +
+      '<a class="jr-band-j" href="#journal">' + count(j) + '/8 stops</a></div>' +
+      '<div class="wrap">' + lineMap(j, s, false) + '</div></section>';
+  }
+  function tail(s, j){
+    var i = STOPS.indexOf(s), nx = STOPS.slice(i + 1).concat(STOPS.slice(0, i)).filter(function(x){ return !j.stops[x.n]; }).slice(0, 2);
+    if (!nx.length) nx = [STOPS[(i + 1) % STOPS.length]];
+    var note = j.notes[s.n] || '';
+    return '<section class="jr-tail" style="--c:' + s.color + '"><div class="wrap jr-tail-in">' +
+      '<div class="jr-entry"><p class="jr-eyebrow">journal entry · optional</p>' +
+      '<label class="jr-q" for="jr-note-' + s.n + '">' + esc(s.prompt) + '</label>' +
+      '<textarea id="jr-note-' + s.n + '" class="jr-ta" rows="3" data-jr-note="' + s.n + '" placeholder="write it down. it stays on this device">' + esc(note) + '</textarea>' +
+      '<p class="jr-saved" data-jr-saved="' + s.n + '" aria-live="polite">' + (note ? 'saved to your journal' : '') + '</p></div>' +
+      '<div class="jr-next"><p class="jr-eyebrow">next stop</p>' + nx.map(function(x){
+        return '<a class="jr-nx" href="' + x.to + '" style="--c:' + x.color + '">' + badge(x, '', false) + '<span><b>' + esc(x.name) + '</b><small>' + esc(x.tool) + '</small></span><span class="jr-arr" aria-hidden="true">→</span></a>';
+      }).join('') +
+      (s.n !== '07' && !buddyIn() ? '<a class="jr-nx jr-nx-buddy" href="#text" style="--c:#8F76D6">' + badge(STOPS[7], '', false) + '<span><b>take this to your buddy</b><small>texts when it matters. free to start</small></span><span class="jr-arr" aria-hidden="true">→</span></a>' : '') +
+      '</div></div></section>';
+  }
+
+  /* ---------- new pages ---------- */
+  function viewPrologue(){
+    var j = load();
+    return '<div class="jr-page"><section class="jr-hero sm"><div class="wrap">' +
+      '<p class="jr-eyebrow">chapter 00 · before you begin</p>' +
+      '<h1 class="jr-h1">there is no perfect portfolio. there is yours.</h1>' +
+      '<p class="jr-lede">modellab is an investing journal. you don’t come here to be told what to buy. you come here to figure out how you think about money, risk and waiting, then write it down.</p></div></section>' +
+      '<section class="wrap jr-prin"><ol class="jr-rules">' +
+      [['investing is personal','your money, your timeline, your stomach for drops. nobody else’s plan fits you by default'],
+       ['understanding comes before action','read the why before the returns. a model you understand is one you can stick with'],
+       ['there’s no perfect portfolio','every model has bad years. the question is which bad years you can live through'],
+       ['curiosity over intimidation','no jargon walls. if something’s confusing, that’s on us, not you'],
+       ['conviction comes from experience','try the drop in the simulator before the market tries it on you'],
+       ['learning is a practice','come back, change your mind, write it down. the journal keeps up']].map(function(r, i){
+        return '<li style="--c:' + STOPS[i + 1].color + '">' + badge(STOPS[i + 1], '', false) + '<div><h2>' + r[0] + '</h2><p>' + r[1] + '</p></div></li>';
+      }).join('') + '</ol></section>' +
+      '<section class="wrap jr-sec"><h2 class="jr-h2">the line</h2><p class="jr-sub">eight stops. hop on anywhere. every stop you visit is saved in your journal on this device</p>' + lineMap(j, STOPS[0], true) + '</section></div>';
+  }
+  function viewJournal(){
+    var j = load(), mt = get('ml_match'), m = mt && ML.byId[mt], cmp = [], goals = [];
+    try { cmp = (JSON.parse(get('ml_cmp') || '[]') || []).filter(function(id){ return ML.byId[id]; }); } catch(e){}
+    try { goals = JSON.parse(get('ml_goals') || '[]') || []; } catch(e){}
+    var on = STOPS.filter(function(s){ return j.stops[s.n]; }), off = STOPS.filter(function(s){ return !j.stops[s.n]; });
+    var notes = STOPS.filter(function(s){ return j.notes[s.n]; });
+    function group(t, xs){ return '<div class="jr-grp"><h3>' + t + '</h3>' + (xs.length ? '<ul>' + xs.map(function(s){ return '<li><a href="' + s.to + '" aria-label="Stop ' + s.n + ', ' + esc(s.name) + '">' + badge(s, '', !!j.stops[s.n]) + '</a></li>'; }).join('') + '</ul>' : '<p class="jr-mute">none yet</p>') + '</div>'; }
+    return '<div class="jr-page"><section class="jr-hero sm"><div class="wrap">' +
+      '<p class="jr-eyebrow">your journal · saved on this device</p><h1 class="jr-h1">' + (on.length ? 'you’ve ridden ' + on.length + ' of 8 stops.' : 'your line starts here.') + '</h1>' +
+      '<p class="jr-lede">everything here stays in this browser. nothing is sent anywhere unless you send it.</p></div></section>' +
+      '<section class="wrap jr-sec"><h2 class="jr-h2">stop status</h2><div class="jr-grps">' + group('visited', on) + group('not yet', off) + '</div>' + lineMap(j, null, true) + '</section>' +
+      '<section class="wrap jr-sec jr-cards">' +
+        card('your match', m ? '<a href="#m-' + m.id + '">' + esc(m.name) + '</a><small>' + esc(m.tag || '') + '</small>' : '<span class="jr-mute">take the quiz to fill this in</span>', '#match', STOPS[1]) +
+        card('on your compare board', cmp.length ? cmp.map(function(id){ return '<a href="#m-' + id + '">' + esc(ML.byId[id].name) + '</a>'; }).join('') : '<span class="jr-mute">nothing yet</span>', '#compare', STOPS[3]) +
+        card('goals you saved', goals.length ? '<b>' + goals.length + '</b><small>in the goal simulator</small>' : '<span class="jr-mute">none yet</span>', '#goal', STOPS[6]) +
+        card('your buddy', buddyIn() ? '<b>texting you</b><small>reply STOP anytime</small>' : '<a href="#text">not on board yet</a><small>free to start</small>', '#text', STOPS[7]) +
+      '</section>' +
+      '<section class="wrap jr-sec"><h2 class="jr-h2">my investing principles</h2><p class="jr-sub">rules you write for yourself. keep them short</p>' +
+        '<ol class="jr-pl">' + j.principles.map(function(p, i){ return '<li><span>' + esc(p) + '</span><button type="button" class="jr-x" data-jr-delp="' + i + '" aria-label="Remove principle ' + (i + 1) + '">remove</button></li>'; }).join('') + '</ol>' +
+        '<form class="jr-addp" data-jr-addp="1"><label class="sr" for="jr-p">New principle</label><input id="jr-p" maxlength="140" placeholder="e.g. i don’t sell in a drop" autocomplete="off"><button type="submit">add</button></form></section>' +
+      '<section class="wrap jr-sec"><h2 class="jr-h2">entries</h2>' + (notes.length ? notes.map(function(s){
+        return '<div class="jr-note" style="--c:' + s.color + '">' + badge(s, '', true) + '<div><p class="jr-eyebrow">' + esc(s.name) + '</p><label class="jr-q" for="jr-note-' + s.n + '">' + esc(s.prompt) + '</label><textarea id="jr-note-' + s.n + '" class="jr-ta" rows="2" data-jr-note="' + s.n + '">' + esc(j.notes[s.n]) + '</textarea><p class="jr-saved" data-jr-saved="' + s.n + '" aria-live="polite"></p></div></div>';
+      }).join('') : '<p class="jr-mute">every chapter ends with one question. answers land here</p>') + '</section>' +
+      '<section class="wrap jr-sec jr-tools"><button type="button" class="jr-btn" data-jr-copy="1">copy my journal</button><button type="button" class="jr-btn" data-jr-dl="1">download as text</button><button type="button" class="jr-btn ghost" data-jr-clear="1">clear journal</button><p class="jr-saved" data-jr-msg="1" aria-live="polite"></p>' +
+      '<p class="jr-mute">educational only, not investment advice.</p></section></div>';
+  }
+  function card(t, body, href, s){ return '<div class="jr-card" style="--c:' + s.color + '"><p class="jr-eyebrow">' + badge(s, 'sm', true) + t + '</p><div class="jr-cb">' + body + '</div><a class="jr-more" href="' + href + '">open stop ' + s.n + ' →</a></div>'; }
+  function journalText(){
+    var j = load(), out = ['MODELLAB — MY INVESTOR’S JOURNAL', ''];
+    STOPS.forEach(function(s){ out.push(LETTER + s.n + ' ' + s.name.toUpperCase() + (j.stops[s.n] ? '  (visited ' + j.stops[s.n] + ')' : '')); if (j.notes[s.n]) out.push('  ' + s.prompt, '  > ' + j.notes[s.n]); });
+    if (j.principles.length) { out.push('', 'MY PRINCIPLES'); j.principles.forEach(function(p, i){ out.push((i + 1) + '. ' + p); }); }
+    out.push('', 'educational only, not investment advice');
+    return out.join('\n');
+  }
+  ML.routes.prologue = {view: viewPrologue};
+  ML.routes.journal = {view: viewJournal, nav: 'journal'};
+
+  /* ---------- home: concept → buddy → the line → the rest ---------- */
+  function homeHero(j){
+    return '<section class="jr-hero"><div class="wrap jr-hero-in">' +
+      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
+      '<p class="jr-lede">hop on at any stop. your journal remembers where you’ve been, and your buddy rides along by text.</p>' +
+      '<div class="jr-cta"><a class="jr-btn pri" href="#text">get my text buddy →</a><a class="jr-link" href="#match">or start at stop 01</a></div>' +
+      '<p class="jr-fine">free plan · reply STOP anytime · educational only, not investment advice</p></div>' +
+      '<div class="jr-phone" aria-label="Example texts from the buddy"><div class="jr-phone-h">' + badge(STOPS[7], 'sm', true) + '<b>modellab buddy</b><small>example texts</small></div>' +
+      '<p class="jr-bub in" style="--d:0">market’s down today. you good?</p><p class="jr-bub out" style="--d:1">kinda wanna sell ngl</p>' +
+      '<p class="jr-bub in" style="--d:2">you wrote at stop 04 you’d hold. still true?</p><p class="jr-bub in" style="--d:3">this is the stop people get off early 🙃</p></div>' +
+      '</div></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
+  }
+  function decorateHome(){
+    var j = load(), hero = view.querySelector('.mm-page');
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero(j);
+    var nav = view.querySelector('.home-nav');
+    if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
+    var hb = view.querySelector('.hb'), line = wrap.querySelector('.jr-home-line');
+    if (hb && line) line.parentNode.insertBefore(hb.closest('section') || hb, line); // buddy before the line
+    var doors = view.querySelector('.doors'); if (doors) doors.remove(); // the line replaces the three doors
+  }
+
+  /* ---------- after every render: band on top, journal tail at the bottom ---------- */
+  var busy = false, lastStop = null;
+  function decorate(){
+    if (busy || view.querySelector('[data-jr]')) return;
+    busy = true;
+    try {
+      var h = ML.curH(), s = stopFor(h), j = load();
+      document.body.classList.add('jr');
+      document.body.style.setProperty('--stop', s ? s.color : '#8F76D6');
+      if (h === '#home' || h === '#' || !h) { decorateHome(); }
+      else {
+        var top = document.createElement('div'); top.setAttribute('data-jr', 'top');
+        var first = s && !j.stops[s.n];
+        if (s && first) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
+        top.innerHTML = statusBar(s) + (s ? band(s, j) : '');
+        var nav = view.querySelector('.navrow'); var anchor = nav ? nav.closest('.wrap') || nav : null;
+        if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
+        if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
+        if (s && first) stamp(s);
+        if (s && lastStop && lastStop !== s.n) train(s);
+      }
+      lastStop = s ? s.n : null;
+      view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
+      reveal();
+    } finally { busy = false; }
+  }
+  // same path rules as the app (index.html toPath), so injected links are real URLs
+  var BASEP = new URL('.', document.baseURI).pathname, TOOLN = ['match','pain','stress','implement','overlap','build','goal'];
+  function toPath(h){ h = (h || '').replace(/^#/, ''); if (!h || h === 'home') return ''; if (h.indexOf('m-') === 0) return 'models/' + h.slice(2) + '/'; var n = h.split('/')[0]; return (TOOLN.indexOf(n) > -1 ? 'tools/' : '') + h.replace(/\/+$/, '') + '/'; }
+
+  /* ---------- motion (all off under reduced motion) ---------- */
+  // stamp: "stop saved" toast pops in like a ticket punch
+  function stamp(s){
+    var el = document.createElement('div'); el.className = 'jr-toast'; el.setAttribute('role', 'status'); el.style.setProperty('--c', s.color);
+    el.innerHTML = badge(s, '', true) + '<span>stop ' + s.n + ' saved to your journal</span>';
+    document.body.appendChild(el); setTimeout(function(){ el.classList.add('out'); }, 2600); setTimeout(function(){ el.remove(); }, 2850);
+  }
+  // train: a band in the new line color sweeps across when you change stops
+  function train(s){
+    if (REDUCED) return;
+    var el = document.createElement('div'); el.className = 'jr-train'; el.style.setProperty('--c', s.color); el.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 450);
+  }
+  // reveal: stops arrive left to right, sections rise in as they scroll into view
+  var io = ('IntersectionObserver' in window && !REDUCED) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: 0.12}) : null;
+  // nothing already on screen at first paint plays an entrance; later stops (after navigating) arrive
+  var firstPaint = true;
+  function reveal(){
+    view.querySelectorAll('.jr-line, .jr-sec, .jr-tail, .jr-rules li, .jr-card').forEach(function(el){
+      if (!io || (firstPaint && el.getBoundingClientRect().top < innerHeight)) return;
+      el.classList.add('rv'); io.observe(el);
+    });
+    firstPaint = false;
+  }
+
+  /* ---------- events ---------- */
+  var tNote = {};
+  document.addEventListener('input', function(e){
+    var n = e.target.getAttribute && e.target.getAttribute('data-jr-note'); if (!n) return;
+    clearTimeout(tNote[n]); tNote[n] = setTimeout(function(){
+      var j = load(); var v = e.target.value.trim(); if (v) j.notes[n] = v.slice(0, 2000); else delete j.notes[n]; save(j);
+      document.querySelectorAll('[data-jr-saved="' + n + '"]').forEach(function(p){ p.textContent = v ? 'saved to your journal' : ''; });
+      if (v) track('journal_note', {stop: n});
+    }, 500);
+  });
+  document.addEventListener('submit', function(e){
+    if (!e.target.getAttribute || !e.target.getAttribute('data-jr-addp')) return;
+    e.preventDefault(); var i = e.target.querySelector('input'), v = (i.value || '').trim(); if (!v) return;
+    var j = load(); j.principles.push(v.slice(0, 140)); save(j); track('journal_principle'); ML.rerender();
+    setTimeout(function(){ var x = document.getElementById('jr-p'); x && x.focus(); }, 30);
+  });
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-jr-delp],[data-jr-copy],[data-jr-dl],[data-jr-clear]'); if (!t) return;
+    var msg = document.querySelector('[data-jr-msg]');
+    if (t.hasAttribute('data-jr-delp')) { var j = load(); j.principles.splice(+t.getAttribute('data-jr-delp'), 1); save(j); ML.rerender(); return; }
+    if (t.hasAttribute('data-jr-copy')) { var txt = journalText(); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ msg && (msg.textContent = 'copied. paste it anywhere, or text it to your buddy'); }, function(){ msg && (msg.textContent = 'couldn’t copy. try download instead'); }); track('journal_copy'); return; }
+    if (t.hasAttribute('data-jr-dl')) { var b = new Blob([journalText()], {type: 'text/plain'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'modellab-journal.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); track('journal_download'); return; }
+    if (t.hasAttribute('data-jr-clear')) { if (t.getAttribute('data-armed')) { try { localStorage.removeItem(KEY); } catch(x){} ML.rerender(); } else { t.setAttribute('data-armed', '1'); t.textContent = 'tap again to clear everything'; } }
+  });
+
+  /* ---------- hook: the app replaces #view on every render; decorate right after ---------- */
+  new MutationObserver(function(){ decorate(); }).observe(view, {childList: true});
+  if (/^#(journal|prologue)/.test(ML.curH())) ML.rerender(); else decorate();
+})();

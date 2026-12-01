@@ -1,0 +1,200 @@
+/* ModelLab — The Investor's Journal (experimental). Loaded after the night-mapped style.css.
+   Measured references (DESIGN-JOURNAL.md):
+   - Type: Helvetica stack (tokyometro.jp + mta.info both set Helvetica, Arial, sans-serif).
+   - Spacing base 4px; card/button radius 4px (both); pill buttons 200px (Mini Metro, dinopoloclub.com).
+   - Line colors: Tokyo Metro line colors. Text on a line color is always night (#0E1117); never white on yellow/gold (MTA rule).
+   - Station number badge: Tokyo Metro numbering — line letter over 2-digit number inside a ring of the line color. */
+:root{
+  --night:#0E1117; --car:#161A22; --seat:#262B36; --rail:#2A2F3A; --dim:#CDD1D9; --signal:#F0F2F6; --buddy:#8F76D6;--buddy-ink:#BBAAF7;--green:#41DCA5;
+  --helv:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --sauce:var(--helv); --inter:var(--helv); --tt:var(--helv); --font:var(--helv);
+  --page:var(--night); --main:var(--night); --ink:var(--signal); --soft:var(--dim); --muted:var(--dim); --line:var(--rail);
+  --grad:var(--buddy-ink); --grad-x:var(--buddy-ink); --blue:var(--buddy-ink);
+  color-scheme:dark;
+}
+body.jr{background:var(--night);color:var(--signal);font-family:var(--helv)}
+/* texture: a fine grain over the night ground, like printed signage film */
+body.jr:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.jr #view,body.jr #foot{position:relative;z-index:1}
+body.jr ::selection{background:var(--stop,var(--buddy));color:var(--night)}
+body.jr :focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:4px}
+.jr-eyebrow{margin:0;font:700 13px/1.3 var(--helv);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+.jr-mute{color:var(--dim);font-size:14px}
+.jr-fine{margin:14px 0 0;font-size:12px;line-height:1.6;color:var(--dim)}
+.jr-h1{margin:12px 0 0;font:700 clamp(36px,7vw,48px)/1.08 var(--helv);letter-spacing:-.01em;text-wrap:balance;color:var(--signal)}
+.jr-h1.xl{font-size:clamp(42px,8.4vw,76px);line-height:1.04;letter-spacing:-.022em}
+.jr-h2{margin:0;font:700 24px/1.2 var(--helv);letter-spacing:-.01em}
+.jr-sub{margin:6px 0 0;color:var(--dim);font-size:15px;line-height:1.5}
+.jr-lede{text-wrap:pretty;margin:16px 0 0;font-size:clamp(16px,2.2vw,20px);line-height:1.55;color:var(--dim);max-width:620px}
+.jr-sec{padding-top:48px;padding-bottom:8px}
+.jr-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+
+/* ---------- station number badge (Tokyo Metro numbering) ---------- */
+.jr-badge{--s:40px;flex:none;width:var(--s);height:var(--s);box-sizing:border-box;border-radius:50%;background:#fff;border:calc(var(--s)*.12) solid var(--c);color:var(--night);
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:var(--helv);font-variant-numeric:tabular-nums;transition:transform .15s ease,opacity .15s ease}
+.jr-badge b{font-size:calc(var(--s)*.28);font-weight:700}
+.jr-badge i{font-style:normal;font-size:calc(var(--s)*.3);font-weight:700;letter-spacing:-.02em}
+.jr-badge.sm{--s:24px}.jr-badge.sm b{display:none}.jr-badge.sm i{font-size:10px}
+.jr-badge.lg{--s:56px}
+.jr-stop:not(.on):not(.here) .jr-badge{opacity:.62}
+
+/* ---------- buddy status strip (Tokyo Metro "Service Information · Normal service") ---------- */
+.jr-status{background:var(--car);border-bottom:1px solid var(--rail)}
+.jr-status-in{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.jr-status-k{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--dim)}
+.jr-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(65,220,165,.6);animation:jr-pulse 2.4s ease-out infinite}
+.jr-status-v{font-weight:700;color:var(--green)}
+.jr-status-m{color:var(--signal);flex:1 1 220px}
+
+.jr-status-j{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--signal);text-decoration:none;border:1px solid var(--rail);border-radius:200px;padding:7px 12px;font-weight:700;font-size:12px;white-space:nowrap}
+.jr-status-j:hover{border-color:var(--buddy)}
+@keyframes jr-pulse{0%{box-shadow:0 0 0 0 rgba(65,220,165,.55)}70%{box-shadow:0 0 0 8px rgba(65,220,165,0)}100%{box-shadow:0 0 0 0 rgba(65,220,165,0)}}
+
+/* ---------- chapter band ---------- */
+.jr-band{border-bottom:6px solid var(--c);padding:28px 0 4px;background:linear-gradient(var(--car),var(--night))}
+.jr-band-in{display:flex;align-items:center;gap:16px}
+.jr-band-t{flex:1;min-width:0}
+.jr-band-h{margin:4px 0 0;font:700 clamp(26px,5vw,36px)/1.1 var(--helv);letter-spacing:-.02em;color:var(--signal)}
+.jr-band .jr-eyebrow{color:var(--dim)}
+.jr-band-j{color:var(--signal);font-weight:700;font-size:13px;text-decoration:none;border:1px solid var(--rail);border-radius:200px;padding:9px 14px;white-space:nowrap}
+
+/* ---------- the line ---------- */
+.jr-line{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column}
+.jr-stop{position:relative}
+.jr-stop a{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--signal);padding:0 0 22px;min-height:44px}
+.jr-stop:not(.end):after{content:"";position:absolute;left:17px;top:40px;bottom:0;width:6px;border-radius:3px;background:var(--rail);transform-origin:top}
+.jr-stop.on:not(.end):after{background:var(--c)}
+.jr-line.big .jr-stop:not(.end):after{left:25px;top:56px;width:8px;border-radius:4px}
+.jr-sn{display:flex;flex-direction:column;gap:2px;padding-top:8px}
+.jr-line.big .jr-sn{padding-top:14px}
+.jr-sn b{font-size:16px;line-height:1.25}
+.jr-sn small{font-size:13px;color:var(--dim)}
+.jr-here,.jr-date{align-self:flex-start;margin-top:6px;font:700 10px/1 var(--helv);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border-radius:4px}
+.jr-here{background:transparent;color:var(--signal);border:2px solid var(--c)}
+.jr-date{color:var(--dim);border:1px solid var(--rail)}
+@media(hover:hover){.jr-stop a:hover .jr-badge{transform:translateY(-2px) scale(1.06)}.jr-btn:hover{transform:translateY(-1px)}.jr-nx:hover{border-color:var(--c);transform:translateX(3px)}}
+.jr-btn:active,.jr-nx:active,.jr-addp button:active{transform:scale(.96)}
+.jr-stop.end a{background:var(--buddy-ink);color:var(--night);border-radius:4px;padding:12px;margin-left:-6px}
+.jr-stop.end .jr-sn small{color:var(--night)}
+.jr-band .jr-line{flex-direction:row;gap:0;margin:18px 0 0;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+.jr-band .jr-line::-webkit-scrollbar{display:none}
+.jr-band .jr-stop{flex:1 0 44px}
+.jr-band .jr-stop a{padding:2px 0;min-height:44px;flex-direction:column;align-items:flex-start}
+.jr-band .jr-sn{display:none}
+.jr-band .jr-stop:not(.end):after{left:36px;right:0;top:17px;bottom:auto;height:6px;width:auto;transform-origin:left}
+.jr-band .jr-stop.end a{background:none;padding:0;margin:0}
+.jr-band .jr-stop.here .jr-badge{transform:scale(1.15)}
+@media(min-width:900px){
+  .jr-line.big{flex-direction:row;align-items:flex-start;margin-top:28px}
+  .jr-line.big .jr-stop{flex:1 1 0;min-width:0}
+  .jr-line.big .jr-stop a{flex-direction:column;padding:0 12px 0 0}
+  .jr-line.big .jr-sn{padding-top:4px}
+  .jr-line.big .jr-stop:not(.end):after{left:56px;right:0;top:24px;bottom:auto;height:8px;width:auto;transform-origin:left}
+  .jr-line.big .jr-stop.end a{padding:12px;margin:-12px 0 0}
+}
+
+/* ---------- home hero + buddy phone ---------- */
+.jr-hero{padding:56px 0 24px}
+.jr-hero.sm{padding:40px 0 8px}
+.jr-hero-in{display:grid;gap:40px;align-items:center}
+@media(min-width:1000px){.jr-hero{padding:88px 0 40px}.jr-hero-in{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px}}
+.jr-cta{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.jr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:200px;font:700 16px/1 var(--helv);text-decoration:none;cursor:pointer;border:1px solid var(--rail);background:transparent;color:var(--signal);transition:transform .15s ease,background-color .15s ease}
+.jr-btn.pri{background:var(--signal);color:var(--night);border-color:var(--signal);min-height:56px;padding:0 28px;font-size:17px}
+.jr-btn.ghost{color:var(--dim)}
+.jr-link{color:var(--signal);font-weight:700;text-underline-offset:4px}
+.jr-phone{background:var(--car);border:1px solid var(--rail);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:10px;max-width:440px}
+.jr-phone-h{display:flex;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rail)}
+.jr-phone-h small{margin-left:auto;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.jr-bub{margin:0;max-width:82%;padding:10px 14px;font-size:15px;line-height:1.4;border-radius:18px}
+.jr-bub.in{align-self:flex-start;background:var(--seat);border-bottom-left-radius:4px}
+.jr-bub.out{align-self:flex-end;background:var(--buddy-ink);color:var(--night);border-bottom-right-radius:4px}
+.jr-home-line{padding-bottom:24px}
+
+/* ---------- chapter tail: entry + next stops ---------- */
+.jr-tail{margin-top:56px;border-top:6px solid var(--c);background:var(--car)}
+.jr-tail-in{display:grid;gap:32px;padding-top:32px;padding-bottom:40px}
+@media(min-width:900px){.jr-tail-in{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px}}
+.jr-entry .jr-eyebrow{color:var(--dim)}
+.jr-q{display:block;margin:10px 0 12px;font:700 20px/1.3 var(--helv);color:var(--signal)}
+.jr-ta{width:100%;box-sizing:border-box;font:16px/1.5 var(--helv);color:var(--signal);background:var(--night);border:1px solid #7A808A;border-radius:4px;padding:12px;resize:vertical}
+.jr-ta::placeholder,.jr-addp input::placeholder{color:#9AA0AA}
+.jr-ta:focus{border-color:var(--c,var(--buddy));outline:none;box-shadow:0 0 0 3px color-mix(in oklab,var(--c,var(--buddy)) 35%,transparent)}
+.jr-saved{min-height:18px;margin:6px 0 0;font-size:13px;color:var(--dim)}
+.jr-next{display:flex;flex-direction:column;gap:10px}
+.jr-nx{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--signal);background:var(--night);border:1px solid var(--rail);border-radius:4px;padding:12px 14px;min-height:44px;transition:border-color .15s ease,transform .15s ease}
+.jr-nx span:not(.jr-badge):not(.jr-arr){display:flex;flex-direction:column;gap:2px;flex:1}
+.jr-nx small{color:var(--dim);font-size:13px}
+.jr-nx-buddy{border-color:var(--buddy)}
+
+/* ---------- prologue + journal page ---------- */
+.jr-rules{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:12px}
+@media(min-width:900px){.jr-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jr-rules li{display:flex;gap:16px;align-items:flex-start;background:var(--car);border-left:6px solid var(--c);border-radius:4px;padding:18px}
+.jr-rules h2{margin:0;font:700 18px/1.3 var(--helv)}
+.jr-rules p{margin:6px 0 0;color:var(--dim);font-size:15px;line-height:1.55}
+.jr-grps{display:grid;gap:16px;margin-top:20px}
+@media(min-width:700px){.jr-grps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jr-grp{background:var(--car);border-radius:4px;padding:16px}
+.jr-grp h3{margin:0 0 12px;font:700 13px/1 var(--helv);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.jr-grp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.jr-grp a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:50%}
+.jr-cards{display:grid;gap:12px}
+@media(min-width:700px){.jr-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.jr-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.jr-card{background:var(--car);border-top:6px solid var(--c);border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.jr-cb{display:flex;flex-direction:column;gap:4px;font-size:17px;font-weight:700}
+.jr-cb a{color:var(--signal)}
+.jr-cb small{font-size:13px;font-weight:400;color:var(--dim)}
+.jr-more{margin-top:auto;font-size:13px;color:var(--dim);text-decoration:none}
+.jr-more:hover{color:var(--signal)}
+.jr-pl{margin:16px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:17px}
+.jr-pl li{padding-left:4px}
+.jr-pl li span{margin-right:10px}
+.jr-x{background:none;border:0;color:var(--dim);font:13px var(--helv);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.jr-addp{display:flex;gap:8px;margin-top:14px;max-width:560px}
+.jr-addp input{flex:1;min-height:48px;box-sizing:border-box;font:16px var(--helv);color:var(--signal);background:var(--night);border:1px solid #7A808A;border-radius:200px;padding:0 18px}
+.jr-addp button{min-height:48px;padding:0 22px;border-radius:200px;border:0;background:var(--signal);color:var(--night);font:700 15px var(--helv);cursor:pointer}
+.jr-note{display:flex;gap:14px;align-items:flex-start;margin-top:16px}
+.jr-note > div{flex:1}
+.jr-note .jr-q{font-size:16px;margin:4px 0 8px}
+.jr-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-bottom:56px}
+
+/* ---------- motion ---------- */
+.jr-toast{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;gap:12px;align-items:center;background:var(--car);color:var(--signal);border:2px solid var(--c);font:700 14px var(--helv);padding:10px 16px 10px 10px;border-radius:200px;box-shadow:0 12px 32px -12px rgba(0,0,0,.6);animation:jr-punch .28s cubic-bezier(.32,.72,0,1) both}
+.jr-toast .jr-badge{--s:32px}
+.jr-toast.out{animation:jr-out .2s ease forwards}
+@keyframes jr-punch{0%{transform:scale(.95) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes jr-out{to{transform:translateY(12px);opacity:0}}
+.jr-train{position:fixed;left:0;right:0;top:0;height:6px;z-index:70;pointer-events:none;background:var(--c);transform:translateX(-100%);animation:jr-train .4s cubic-bezier(.32,.72,0,1) forwards}
+.jr-train:after{content:"";position:fixed;inset:0;background:var(--c);opacity:0;animation:jr-flash .4s ease forwards}
+@keyframes jr-train{0%{transform:translateX(-100%)}55%{transform:translateX(0)}100%{transform:translateX(100%)}}
+@keyframes jr-flash{0%{opacity:0}30%{opacity:.08}100%{opacity:0}}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .35s ease-out,transform .35s cubic-bezier(.32,.72,0,1)}
+.rv.in{opacity:1;transform:none}
+.jr-line.rv .jr-stop{opacity:0;transform:translateY(8px)}
+.jr-line.rv.in .jr-stop{opacity:1;transform:none;transition:opacity .35s ease calc(var(--i)*70ms),transform .35s ease calc(var(--i)*70ms)}
+.jr-line.rv .jr-stop:after{transform:scaleY(0)}
+.jr-line.rv.in .jr-stop:after{transform:none;transition:transform .45s cubic-bezier(.6,0,.2,1) calc(var(--i)*70ms + 120ms)}
+.jr-band .jr-line.rv .jr-stop:after{transform:scaleX(0)}
+@media(min-width:900px){.jr-line.big.rv .jr-stop:after{transform:scaleX(0)}}
+.jr-bub{animation:jr-text .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--d,0)*.7s + .3s)}
+@keyframes jr-text{0%{opacity:0;transform:translateY(8px) scale(.95)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .rv,.jr-line.rv .jr-stop,.jr-line.rv .jr-stop:after{opacity:1!important;transform:none!important;transition:none!important}
+  .jr-bub,.jr-toast,.jr-toast.out,.jr-dot{animation:none!important}
+  .jr-toast.out{opacity:0}
+  .jr-btn,.jr-nx,.jr-badge{transition:none}
+}
+
+/* ---------- surfaces that were black in production stay dark at night (not inverted) ---------- */
+body.jr .site-footer{background:var(--car);color:var(--signal);border-top:6px solid var(--buddy)}
+body.jr .site-footer a{color:var(--signal)}
+body.jr .site-footer p,body.jr .site-footer small,body.jr .site-footer li{color:var(--dim)}
+body.jr .site-footer svg{color:var(--signal)}
+/* production's header is absolutely positioned over the home page; clear it on desktop where the nav row is hidden */
+@media(min-width:1000px){body.jr.home [data-jr="home"]{padding-top:96px}}
+
+/* audit fixes (Charles colour analysis, APCA): production's purple text and buddy fills lifted to L 0.78 so text clears Lc 60 */
+body.jr .nav-hl,body.jr .navl a.nav-hl,body.jr .navrow a.nav-hl{color:var(--buddy-ink)}
