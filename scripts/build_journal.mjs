@@ -85,14 +85,13 @@ const dd = (JSON.parse(read('data.json')).spyDrawdown) || {};
 const pct = +dd.pct || 0, lvl = pct <= -20 ? 3 : pct <= -10 ? 2 : pct <= -5 ? 1 : 0;
 const STATUS = ['NORMAL SERVICE', 'MINOR DELAYS', 'DELAYS', 'SEVERE DELAYS'][lvl];
 const LINE = ['#B5B5AC', '#FF9500', '#00AC9B', '#009BBF', '#F62E36', '#C1A470', '#00BB85', '#8F76D6'];
-let k = 0;
-const flap = t => t.split('').map(ch => ch === ' ' ? '<i class="sp"></i>' : `<i style="--i:${k++}">${ch}</i>`).join('');
+const flap = t => { let k = 0; return t.split('').map(ch => ch === ' ' ? '<i class="sp"></i>' : `<i style="--i:${k++}">${ch}</i>`).join(''); };
 const BOOT = `<div id="jr-boot" class="jb${lvl ? ' dip' : ''}">
 <div class="jb-doors" aria-hidden="true"><i></i><i></i></div>
-<div class="jb-board" aria-hidden="true"><p class="jb-k"><span class="jb-dot"></span>next train</p>
-<p class="jb-row"><span>destination</span><b>${flap('YOUR OWN LINE')}</b></p>
-<p class="jb-row"><span>platform</span><b>${flap('J00')}</b></p>
-<p class="jb-row"><span>status</span><b class="jb-st">${flap(STATUS)}</b></p>
+<div class="jb-board" aria-hidden="true"><p class="jb-k"><span class="jb-dot"></span>next train<em class="jb-aboard">all aboard</em></p>
+<p class="jb-row" style="--r:0"><span>destination</span><b>${flap('YOUR OWN LINE')}</b></p>
+<p class="jb-row" style="--r:1"><span>platform</span><b>${flap('J00')}</b></p>
+<p class="jb-row" style="--r:2"><span>status</span><b class="jb-st">${flap(STATUS)}</b></p>
 <div class="jb-track">${LINE.map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}<b></b></div></div>
 <button class="jb-skip" type="button">skip intro</button>
 </div>

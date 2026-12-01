@@ -105,3 +105,20 @@ Audit (Charles color analysis, re-run after v2): no real text or control failure
 
 ## v5 (Dec 1 2026): home in journal order
 Cover (the ride, J00) → **where you left off** (returning riders only: next unvisited stop plus a link to My Journal) → service notice (dip only, now below the hero so the first screen stays the cover) → the line (the map) → **J02 · this week's Lab Drop** → **J07 · the terminal: your buddy** → **info desk** (FAQ) → last call (CTA band). Production sections are moved and relabeled as stations, not rebuilt. The three "start anywhere" doors stay removed because the line replaces them.
+
+## v6 (Dec 1 2026): a slower opening, and a map instead of a tunnel
+- **Opening card, choreographed** (from navigation start; at most 3.8s, skip any time):
+  - 0ms: the board rises in.
+  - 250 / 650 / 900ms: the rows flip in one at a time (30ms per letter).
+  - 1350–2250ms: the train crosses at a constant speed, and each segment of the track lights as the train reaches it.
+  - 2250ms: "all aboard".
+  - 2650ms: the board lifts.
+  - 2950ms: the doors slide open (800ms, ease-in-out).
+- **Live map hero** (replaces the 3D tunnel, which read as game-like):
+  - Flat octilinear map with round caps (Mini Metro) on a dark ground with a dot grid (AP Transit).
+  - The main line runs in buddy purple through the J00–J07 chapter stations, each a Tokyo Metro-style numbered ring.
+  - Each chapter's line color crosses the main line at its station, like a transfer.
+  - Cars run on every line (MTA Live Map). A lead car stops at each chapter and drives the "next station" sign, and the station it's approaching pulses.
+  - The lines draw in over 1.4s.
+  - Market weather: 5%+ off the high, the crossing lines turn dashed and dim (MTA's partial-service convention) and everything slows to 62% / 45% / 30% speed.
+  - Desktop: the map sits in the right ~70%, behind a scrim so the headline stays clean. Mobile: a zoomed window that follows the lead car.
