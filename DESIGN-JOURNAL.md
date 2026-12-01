@@ -88,3 +88,17 @@ Audit (Charles color analysis, re-run after v2): no real text or control failure
   - The primary button gets a light sweep on hover.
   - All of it is off under reduced motion.
 - **Audit** (Charles color analysis, mobile + desktop): no real text or control failures. One remaining note: the purple "how it works" slide card on model pages covers 14% of a mobile screen (the target is 10% or less).
+
+## v4 (Dec 1 2026): the ride
+- **Boarding screen** (first visit per browser session only; skipped under reduced motion). It's a departure board painted in the page HTML before the app loads: NEXT TRAIN / destination YOUR OWN LINE / platform J00 / status from today's S&P drawdown. Letters flip in 28ms apart, a train crosses the eight line colors, then the doors open (600ms, ease-out). The doors open after at least 1.1s and at most 1.6s, there's a "skip intro" button, and CSS hides it at 3.2s even if scripts fail.
+- **Ride hero** (`source/journal/metro.js`, about 6 KB, canvas 2D with perspective projection, no 3D library):
+  - The tunnel has rings every 4m (6m on mobile), rails and ties.
+  - Wall lights cycle through the eight line colors.
+  - Every 160m there's a station with a Tokyo Metro-style hanging sign for the next chapter.
+  - Scrolling speeds the train up, then it eases back to cruising speed.
+  - It pauses off screen and in background tabs, and shows one still frame under reduced motion, data saver or on phones with 2GB of memory or less.
+  - The "next station" sign under the ride links to whichever chapter is coming up.
+  - Desktop: the tunnel fills the hero behind a left scrim, and the buddy phone is frosted glass. Mobile: a 230px "front window" strip sits above the headline.
+- **Market weather:** the same S&P signal as the buddy's dip texts. Calm is cool light at 18 m/s. 5% off the high turns amber at 12 m/s, 10% adds flicker at 9 m/s, and 20% turns the light red at 6 m/s.
+- **Doors** replace the color sweep: every arrival at a stop opens two panels from a seam in that stop's line color (380ms).
+- **Audit** (Charles color analysis, boarding screen + hero, mobile + desktop): no failures.

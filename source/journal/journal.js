@@ -207,7 +207,7 @@
 
   /* ---------- home: concept → buddy → the line → the rest ---------- */
   function homeHero(j){
-    return '<section class="jr-hero"><div class="wrap jr-hero-in">' +
+    return '<section class="jr-hero jr-hero-ride"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hero-in">' +
       '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
       '<div class="jr-sig" aria-hidden="true">' + STOPS.map(function(s, i){ return '<i style="--c:' + s.color + ';--i:' + i + '"></i>'; }).join('') + '<b></b></div>' +
       '<p class="jr-lede">hop on at any stop. your journal remembers where you’ve been, and your buddy rides along by text.</p>' +
@@ -216,7 +216,7 @@
       '<div class="jr-phone" aria-label="Example texts from the buddy"><div class="jr-phone-h">' + badge(STOPS[7], 'sm', true) + '<b>modellab buddy</b><small>example texts</small></div>' +
       '<p class="jr-bub in" style="--d:0">market’s down today. you good?</p><p class="jr-bub out" style="--d:1">kinda wanna sell ngl</p>' +
       '<p class="jr-bub in" style="--d:2">you wrote at stop 04 you’d hold. still true?</p><p class="jr-bub in" style="--d:3">this is the stop people get off early 🙃</p></div>' +
-      '</div></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
+      '</div><a class="jr-hud" href="#prologue" data-jr-hud="1"><span class="jr-hud-k">next station</span><span class="jr-hud-s"></span><span class="jr-arr" aria-hidden="true">\u2192</span></a></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
   }
   function decorateHome(){
     var j = load(), hero = view.querySelector('.mm-page');
@@ -226,6 +226,16 @@
     var hb = view.querySelector('.hb'), line = wrap.querySelector('.jr-home-line');
     if (hb && line) line.parentNode.insertBefore(hb.closest('section') || hb, line); // buddy before the line
     var doors = view.querySelector('.doors'); if (doors) doors.remove(); // the line replaces the three doors
+    var cv = wrap.querySelector('.jr-tunnel'), hud = wrap.querySelector('[data-jr-hud]');
+    if (cv && window.MLMetro) {
+      window.MLMetro.mount(cv, {stops: STOPS, level: market().lv, onNext: function(st){
+        if (!hud || !hud.isConnected) return;
+        hud.setAttribute('href', BASEP + toPath(st.to));
+        hud.setAttribute('aria-label', 'Next station: stop ' + st.n + ', ' + st.name);
+        var box = hud.querySelector('.jr-hud-s'); box.innerHTML = badge(st, 'sm', true) + '<b>' + esc(st.name) + '</b>';
+        hud.style.setProperty('--c', st.color); hud.classList.remove('tick'); void hud.offsetWidth; hud.classList.add('tick');
+      }});
+    }
   }
 
   /* ---------- after every render: band on top, journal tail at the bottom ---------- */
@@ -248,13 +258,14 @@
         if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
         if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
         if (s && first) { stamp(s); var bb = top.querySelector('.jr-band-in .jr-badge'); bb && bb.classList.add('pop'); }
-        if (s && lastStop && lastStop !== s.n) train(s);
+        if (s && !firstRender && lastStop !== s.n) { if (window.MLMetro) window.MLMetro.doors(s.color); else train(s); }
       }
       if (!firstRender && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
       firstRender = false;
       lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
       reveal(); setTimeout(runTrains, 80);
+      if (window.MLMetro) requestAnimationFrame(function(){ window.MLMetro.boardDone(); });
     } finally { busy = false; }
   }
   // same path rules as the app (index.html toPath), so injected links are real URLs

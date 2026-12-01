@@ -350,3 +350,71 @@ body.jr .jr-band,body.jr .jr-tail{scroll-snap-align:start}
 /* the page top is a snap point too, so loading a page never jumps past the header */
 body.jr{scroll-snap-align:start}
 @media(max-width:699px){.jr-band .jr-band-in .jr-badge{--s:44px}.jr-band .jr-band-in .jr-badge b{display:inline}.jr-band .jr-band-in .jr-badge i{font-size:13px}}
+
+/* ===== v4: the ride — boarding screen, tunnel hero, next-station sign, doors ===== */
+/* boarding screen: paints before the app; CSS fallback hides it at 3.2s even if scripts fail */
+#jr-boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:transparent;animation:jb-auto 0s linear 3.2s forwards}
+@keyframes jb-auto{to{visibility:hidden;opacity:0;pointer-events:none}}
+.jb-doors{position:absolute;inset:0;display:flex}
+.jb-doors i{flex:1;background:#0E1117;transition:transform .6s cubic-bezier(.32,.72,0,1)}
+.jb-doors i:first-child{border-right:2px solid #22262f;box-shadow:inset -10px 0 0 #161A22}
+.jb-doors i:last-child{border-left:2px solid #22262f;box-shadow:inset 10px 0 0 #161A22}
+#jr-boot.open .jb-doors i:first-child{transform:translateX(-101%)}
+#jr-boot.open .jb-doors i:last-child{transform:translateX(101%)}
+#jr-boot.open .jb-board,#jr-boot.open .jb-skip{opacity:0;transform:scale(.96);transition:opacity .2s ease,transform .2s ease}
+.jb-board{position:relative;width:min(420px,calc(100vw - 48px));background:#161A22;border:1px solid #2A2F3A;border-radius:4px;padding:22px 22px 18px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#F0F2F6;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.jb-k{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:700 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#CDD1D9}
+.jb-dot{width:10px;height:10px;border-radius:50%;background:#41DCA5}
+.jb.dip .jb-dot{background:#FFB54D}
+.jb-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 0;border-top:1px solid #2A2F3A}
+.jb-row span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#CDD1D9}
+.jb-row b{display:flex;gap:2px;font:700 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.jb-row b i{display:inline-block;min-width:.72em;text-align:center;font-style:normal;background:#0E1117;border-radius:2px;padding:5px 1px;animation:jb-flip .32s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.15s + var(--i) * 28ms)}
+.jb-row b i.sp{background:none;min-width:.4em}
+.jb.dip .jb-st i{color:#FFB54D}
+@keyframes jb-flip{0%{transform:perspective(160px) rotateX(-88deg);opacity:0}100%{transform:none;opacity:1}}
+.jb-track{position:relative;display:flex;gap:3px;height:6px;margin-top:16px}
+.jb-track i{flex:1;border-radius:3px;background:var(--c);opacity:.25;animation:jb-lit .12s linear both;animation-delay:calc(.3s + var(--i) * 95ms)}
+@keyframes jb-lit{to{opacity:1}}
+.jb-track b{position:absolute;top:50%;left:0;width:20px;height:11px;margin-top:-5.5px;border-radius:200px;background:#F0F2F6;border:2px solid #161A22;animation:jb-car .9s cubic-bezier(.45,0,.55,1) .25s both}
+@keyframes jb-car{from{left:0}to{left:calc(100% - 20px)}}
+.jb-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 18px;border-radius:200px;border:1px solid #7A808A;background:#0E1117;color:#F0F2F6;font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#jr-boot{display:none}}
+
+/* tunnel hero */
+.jr-hero-ride{position:relative;overflow:hidden;isolation:isolate;min-height:min(760px,92vh);display:flex;flex-direction:column;justify-content:center}
+.jr-tunnel{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.jr-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(14,17,23,.92) 0%,rgba(14,17,23,.78) 38%,rgba(14,17,23,.2) 70%,rgba(14,17,23,.35) 100%),linear-gradient(180deg,rgba(14,17,23,0) 70%,#0E1117 100%)}
+@media(max-width:699px){
+  .jr-hero-ride{min-height:auto;padding-bottom:84px}
+  .jr-scrim{background:linear-gradient(180deg,rgba(14,17,23,.55) 0%,rgba(14,17,23,.86) 45%,rgba(14,17,23,.86) 75%,#0E1117 100%)}
+}
+/* next-station sign over the ride (Tokyo Metro platform sign: number ring + name), ticks when it changes */
+.jr-hud{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px 8px 12px;border-radius:200px;background:rgba(22,26,34,.92);border:1px solid #2A2F3A;border-bottom:3px solid var(--c,#8F76D6);color:#F0F2F6;text-decoration:none;white-space:nowrap;font-size:15px;transition:border-color .2s ease}
+.jr-hud-k{font:700 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#CDD1D9}
+.jr-hud-s{display:flex;align-items:center;gap:8px}
+.jr-hud.tick .jr-hud-s{animation:jr-tick .35s cubic-bezier(.32,.72,0,1) both}
+@keyframes jr-tick{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media(hover:hover){.jr-hud:hover{border-color:var(--c)}}
+
+/* doors: two panels open from a seam in the new line color (380ms ease-out) */
+.jr-doors{position:fixed;inset:0;z-index:150;display:flex;pointer-events:none}
+.jr-doors i{flex:1;background:#0E1117;transition:transform .38s cubic-bezier(.32,.72,0,1) .06s}
+.jr-doors i:first-child{box-shadow:inset -3px 0 0 var(--c)}
+.jr-doors i:last-child{box-shadow:inset 3px 0 0 var(--c)}
+.jr-doors.open i:first-child{transform:translateX(-101%)}
+.jr-doors.open i:last-child{transform:translateX(101%)}
+@media (prefers-reduced-motion:reduce){.jr-doors{display:none}.jr-hud.tick .jr-hud-s{animation:none}}
+/* desktop: the buddy phone is glass so the ride shows through it */
+@media(min-width:700px){
+  .jr-hero-ride .jr-phone{background:rgba(22,26,34,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .jr-scrim{background:linear-gradient(90deg,rgba(14,17,23,.9) 0%,rgba(14,17,23,.7) 36%,rgba(14,17,23,.08) 62%,rgba(14,17,23,.18) 100%),linear-gradient(180deg,rgba(14,17,23,.4) 0%,rgba(14,17,23,0) 20%,rgba(14,17,23,0) 75%,#0E1117 100%)}
+}
+/* mobile: the ride is a window strip (the front of the train) above the headline, sign on its bottom edge */
+@media(max-width:699px){
+  .jr-hero-ride{padding:0 0 8px;display:block}
+  .jr-tunnel{position:relative;inset:auto;height:230px;z-index:0}
+  .jr-scrim{top:0;bottom:auto;height:230px;background:linear-gradient(180deg,rgba(14,17,23,.35) 0%,rgba(14,17,23,0) 30%,rgba(14,17,23,0) 70%,#0E1117 100%)}
+  .jr-hud{top:176px;bottom:auto;font-size:14px;max-width:calc(100% - 32px)}
+  .jr-hero-ride .jr-hero-in{padding-top:28px}
+}

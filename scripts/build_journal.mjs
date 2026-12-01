@@ -76,13 +76,34 @@ fs.writeFileSync(path.join(OUT, 'style.css'), css);
 fs.writeFileSync(path.join(OUT, 'tools.js'), remapColors(read(path.join(SRC, 'tools.js'))));
 fs.copyFileSync(path.join(SRC, 'journal', 'journal.css'), path.join(OUT, 'journal.css'));
 fs.copyFileSync(path.join(SRC, 'journal', 'journal.js'), path.join(OUT, 'journal.js'));
-const v = crypto.createHash('sha1').update(css).update(read(path.join(SRC, 'journal', 'journal.css'))).update(read(path.join(SRC, 'journal', 'journal.js'))).digest('hex').slice(0, 8);
+fs.copyFileSync(path.join(SRC, 'journal', 'metro.js'), path.join(OUT, 'metro.js'));
+const v = crypto.createHash('sha1').update(css).update(read(path.join(SRC, 'journal', 'journal.css')))
+  .update(read(path.join(SRC, 'journal', 'journal.js'))).update(read(path.join(SRC, 'journal', 'metro.js'))).digest('hex').slice(0, 8);
+
+// Boarding screen (first visit per session): a departure board that paints before the app, then doors open.
+const dd = (JSON.parse(read('data.json')).spyDrawdown) || {};
+const pct = +dd.pct || 0, lvl = pct <= -20 ? 3 : pct <= -10 ? 2 : pct <= -5 ? 1 : 0;
+const STATUS = ['NORMAL SERVICE', 'MINOR DELAYS', 'DELAYS', 'SEVERE DELAYS'][lvl];
+const LINE = ['#B5B5AC', '#FF9500', '#00AC9B', '#009BBF', '#F62E36', '#C1A470', '#00BB85', '#8F76D6'];
+let k = 0;
+const flap = t => t.split('').map(ch => ch === ' ' ? '<i class="sp"></i>' : `<i style="--i:${k++}">${ch}</i>`).join('');
+const BOOT = `<div id="jr-boot" class="jb${lvl ? ' dip' : ''}">
+<div class="jb-doors" aria-hidden="true"><i></i><i></i></div>
+<div class="jb-board" aria-hidden="true"><p class="jb-k"><span class="jb-dot"></span>next train</p>
+<p class="jb-row"><span>destination</span><b>${flap('YOUR OWN LINE')}</b></p>
+<p class="jb-row"><span>platform</span><b>${flap('J00')}</b></p>
+<p class="jb-row"><span>status</span><b class="jb-st">${flap(STATUS)}</b></p>
+<div class="jb-track">${LINE.map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}<b></b></div></div>
+<button class="jb-skip" type="button">skip intro</button>
+</div>
+<script>try{if(sessionStorage.getItem('ml_boarded')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('jr-boot').remove();}catch(e){}</script>`;
 
 function skin(html) {
   html = remapColors(html)
     .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0E1117">')
     .replace(/<link rel="stylesheet" href="style\.css">/, `<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="journal.css?v=${v}">`)
-    .replace(/<script src="motion\.js" defer><\/script>/, m => `${m}\n<script src="journal.js?v=${v}"></script>`);
+    .replace('<body>', '<body>\n' + BOOT)
+    .replace(/<script src="motion\.js" defer><\/script>/, m => `${m}\n<script src="metro.js?v=${v}"></script>\n<script src="journal.js?v=${v}"></script>`);
   if (!html.includes('journal.js')) throw new Error('journal.js not injected');
   return html;
 }
