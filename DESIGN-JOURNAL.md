@@ -1,4 +1,4 @@
-# The Investor's Journal — design spec (experimental, `/journal/`)
+# The Investor's Journal — design spec (main site since Dec 1, 2026)
 
 The journal is the production app with a new skin and a journal layer on top. Nothing in production changes: `source/index.html`, `tools.js`, the buddy, Stripe, Klaviyo, PostHog and every calculation are reused as-is. `scripts/build_journal.mjs` writes `dist/journal/` (noindex, not linked from production).
 
@@ -72,3 +72,19 @@ New:
 - **Stop states and legend**, plus a green dot on stops with a written entry.
 
 Audit (Charles color analysis, re-run after v2): no real text or control failures. Fixed in production markup (journal only): the quiz "why we ask" label and the avatar initials went from 11px to 12px at Lc 75+, and the carousel arrows got a visible edge. The remaining flag (`#0E1117 on #0E1117` for empty text boxes) is the tool misreading placeholder text; the computed color is `#F0F2F6`.
+
+## v3 (Dec 1 2026): main site
+- The journal skin and layer now run on every production page (root URLs unchanged, so ads and links still work). `/journal/` is the My Journal page (noindex), `/prologue/` is a new indexable page, and old preview links `/journal/<route>/` redirect to `/<route>/`.
+- **Snap:** `scroll-snap-type: y proximity` (never mandatory). Snap points: the page top, home sections, the chapter band and the chapter tail.
+- **Mobile cleanup (under 700px):**
+  - The status strip is one row: the lamp, the status word, the message faded at the edge, and a `2/8` pill.
+  - The chapter band is compact (44px badge, 28px mini-line badges, no duplicate stops pill).
+  - The hero phone is hidden, because the buddy section right below already shows one.
+  - The service notice is compact and the chapter tail shows 2 next stops.
+- **New motion:**
+  - On the home headline, the eight line colors draw in (70ms stagger) and one train crosses once.
+  - Page changes rise in at 300ms with a 40ms stagger.
+  - A new stop's badge pops like a ticket punch.
+  - The primary button gets a light sweep on hover.
+  - All of it is off under reduced motion.
+- **Audit** (Charles color analysis, mobile + desktop): no real text or control failures. One remaining note: the purple "how it works" slide card on model pages covers 14% of a mobile screen (the target is 10% or less).

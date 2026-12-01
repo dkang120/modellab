@@ -111,7 +111,7 @@
     var msg = mk.lv ? mk.txt : s ? s.buddy : (buddyIn() ? 'you’re in. texts start soon' : 'quiz first. then i’ll know how to text you');
     return '<div class="jr-status lv' + mk.lv + '"><div class="wrap jr-status-in"><span class="jr-status-k"><span class="jr-dot" aria-hidden="true"></span>buddy status</span>' +
       '<span class="jr-status-v">' + mk.word + '</span><span class="jr-status-m">' + flap(msg) + '</span>' +
-      '<a class="jr-status-j" href="#journal">my journal · ' + count(load()) + '/8</a></div></div>';
+      '<a class="jr-status-j" href="#journal" aria-label="My journal, ' + count(load()) + ' of 8 stops"><span class="jr-lbl">my journal · </span>' + count(load()) + '/8</a></div></div>';
   }
   // Market state = the same signal the buddy's dip texts use (data.json spyDrawdown; levels 5/10/20 like scripts/dip_check.py).
   // Status words follow transit service status (MTA / Tokyo Metro): normal service, minor delays, delays, severe delays.
@@ -209,6 +209,7 @@
   function homeHero(j){
     return '<section class="jr-hero"><div class="wrap jr-hero-in">' +
       '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
+      '<div class="jr-sig" aria-hidden="true">' + STOPS.map(function(s, i){ return '<i style="--c:' + s.color + ';--i:' + i + '"></i>'; }).join('') + '<b></b></div>' +
       '<p class="jr-lede">hop on at any stop. your journal remembers where you’ve been, and your buddy rides along by text.</p>' +
       '<div class="jr-cta"><a class="jr-btn pri" href="#text">get my text buddy →</a><a class="jr-link" href="#match">or start at stop 01</a></div>' +
       '<p class="jr-fine">free plan · reply STOP anytime · educational only, not investment advice</p></div>' +
@@ -228,7 +229,7 @@
   }
 
   /* ---------- after every render: band on top, journal tail at the bottom ---------- */
-  var busy = false, lastStop = null;
+  var busy = false, lastStop = null, firstRender = true;
   function decorate(){
     if (busy || view.querySelector('[data-jr]')) return;
     busy = true;
@@ -246,9 +247,11 @@
         var nav = view.querySelector('.navrow'); var anchor = nav ? nav.closest('.wrap') || nav : null;
         if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
         if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
-        if (s && first) stamp(s);
+        if (s && first) { stamp(s); var bb = top.querySelector('.jr-band-in .jr-badge'); bb && bb.classList.add('pop'); }
         if (s && lastStop && lastStop !== s.n) train(s);
       }
+      if (!firstRender && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
+      firstRender = false;
       lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
       reveal(); setTimeout(runTrains, 80);

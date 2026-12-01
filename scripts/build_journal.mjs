@@ -1,16 +1,16 @@
-// Builds the experimental "Investor's Journal" version into dist/journal/ (noindex, unlinked from production).
-// It reuses the production app as-is and only changes its skin:
+// Makes The Investor's Journal the main ModelLab site (Dec 1 2026). Runs after build_pages.mjs, before cache_bust.mjs.
+// It reuses the production app as-is and only changes its skin, on every page build_pages wrote:
 //   1. style.css, index.html and tools.js are copied with every color literal remapped to the night palette
 //      (lightness flipped in OKLCH so contrast relationships are kept; card white -> "car" #161A22).
 //   2. Corner radii 6-40px become 4px (Tokyo Metro + MTA sites both measure 4px); pills stay pills.
 //   3. Fonts switch to the Helvetica stack both reference sites use.
 //   4. journal.css + journal.js are added on top.
-// Run after build_pages.mjs (it reads dist/index.html, which already has fresh prices embedded).
+// Also writes /journal/ (My Journal) and /prologue/, and turns the old /journal/<route>/ preview links into redirects.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const OUT = 'dist/journal';
+const OUT = 'dist';
 const SRC = 'source';
 
 /* ---------- color math (sRGB <-> OKLCH) ---------- */
@@ -70,44 +70,58 @@ const remapRadii = css => css.replace(/border-radius:\s*([^;}]+)/g, (m, v) =>
   'border-radius:' + v.replace(/(\d+(?:\.\d+)?)px/g, (x, n) => (+n >= 6 && +n <= 40 ? '4px' : x)));
 
 /* ---------- build ---------- */
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-
-let css = fs.readFileSync(path.join(SRC, 'style.css'), 'utf8');
-css = remapRadii(remapColors(css, { cssCard: true }));
+const read = f => fs.readFileSync(f, 'utf8');
+let css = remapRadii(remapColors(read(path.join(SRC, 'style.css')), { cssCard: true }));
 fs.writeFileSync(path.join(OUT, 'style.css'), css);
-fs.writeFileSync(path.join(OUT, 'tools.js'), remapColors(fs.readFileSync(path.join(SRC, 'tools.js'), 'utf8')));
-for (const f of ['seo.js', 'motion.js']) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
-fs.cpSync(path.join(SRC, 'fonts'), path.join(OUT, 'fonts'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'tools.js'), remapColors(read(path.join(SRC, 'tools.js'))));
 fs.copyFileSync(path.join(SRC, 'journal', 'journal.css'), path.join(OUT, 'journal.css'));
 fs.copyFileSync(path.join(SRC, 'journal', 'journal.js'), path.join(OUT, 'journal.js'));
+const v = crypto.createHash('sha1').update(css).update(read(path.join(SRC, 'journal', 'journal.css'))).update(read(path.join(SRC, 'journal', 'journal.js'))).digest('hex').slice(0, 8);
 
-const v = crypto.createHash('sha1').update(css).update(fs.readFileSync(path.join(SRC, 'journal', 'journal.css'))).update(fs.readFileSync(path.join(SRC, 'journal', 'journal.js'))).digest('hex').slice(0, 8);
-let html = fs.readFileSync('dist/index.html', 'utf8');
-html = remapColors(html);
-html = html
-  .replace('<base href="./">', '<base href="/journal/">')
-  .replace(/<link rel="canonical"[^>]*>\n?/, '')
-  .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">')
-  .replace(/<title>[^<]*<\/title>/, '<title>ModelLab · The Investor’s Journal (preview)</title>')
-  .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0E1117">')
-  .replace(/<link rel="stylesheet" href="style\.css[^"]*">/, `<link rel="stylesheet" href="style.css?v=${v}">\n<link rel="stylesheet" href="journal.css?v=${v}">`)
-  .replace(/<script src="motion\.js[^"]*" defer><\/script>/, m => `${m}\n<script src="journal.js?v=${v}"></script>`)
-  .replace(/src="tools\.js[^"]*"/, `src="tools.js?v=${v}"`);
-if (!html.includes('journal.js')) throw new Error('journal.js not injected');
-if (!html.includes('<base href="/journal/">')) throw new Error('base not rewritten');
-
-// One page per route (same routes as production, plus the two journal pages), so deep links work on GitHub Pages.
-const src = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
-const a = src.indexOf('var MODELS=[') + 'var MODELS='.length, b = src.indexOf('\n];', a) + 2;
-const MODELS = new Function('return ' + src.slice(a, b))();
-const TOOLS = ['match', 'pain', 'stress', 'implement', 'overlap', 'build', 'goal'];
-const routes = ['', 'library/', 'compare/', 'tools/', 'about/', 'now/', 'text/', 'sms-terms/', 'privacy/', 'data/', 'journal/', 'prologue/']
-  .concat(TOOLS.map(n => `tools/${n}/`))
-  .concat(MODELS.map(m => `models/${m.id}/`))
-  .concat(MODELS.flatMap(m => ['pain', 'implement'].map(t => `tools/${t}/${m.id}/`)));
-for (const r of routes) {
-  fs.mkdirSync(path.join(OUT, r), { recursive: true });
-  fs.writeFileSync(path.join(OUT, r, 'index.html'), html);
+function skin(html) {
+  html = remapColors(html)
+    .replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0E1117">')
+    .replace(/<link rel="stylesheet" href="style\.css">/, `<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="journal.css?v=${v}">`)
+    .replace(/<script src="motion\.js" defer><\/script>/, m => `${m}\n<script src="journal.js?v=${v}"></script>`);
+  if (!html.includes('journal.js')) throw new Error('journal.js not injected');
+  return html;
 }
-console.log(`Built ${OUT}/ (${routes.length} pages)`);
+function htmlFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const f = path.join(dir, e.name);
+    return e.isDirectory() ? htmlFiles(f) : (e.name === 'index.html' ? [f] : []);
+  });
+}
+let n = 0;
+for (const f of htmlFiles(OUT)) {
+  const h = read(f);
+  if (!h.includes('id="view"')) continue;          // skip standalone share-card pages
+  fs.writeFileSync(f, skin(h)); n++;
+}
+// 404 page is self-contained: night palette too
+fs.writeFileSync(path.join(OUT, '404.html'), remapColors(read(path.join(OUT, '404.html')), { cssCard: true }).replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#0E1117">'));
+
+// New pages: /prologue/ (indexable) and /journal/ (My Journal, personal, noindex). Old preview links /journal/<route>/ redirect.
+const root = read(path.join(OUT, 'index.html'));
+const sub = (title, desc, robots) => root.replace('<base href="./">', '<base href="../">')
+  .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+  .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
+  .replace(/<link rel="canonical" href="([^"]*)">/, (m, u) => robots ? `<meta name="robots" content="${robots}">` : m.replace(u, u + 'prologue/'));
+fs.mkdirSync(path.join(OUT, 'prologue'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'prologue', 'index.html'), sub('Before you begin: why investing is personal | ModelLab', 'There is no perfect portfolio. There is yours. How ModelLab works and why investing is personal.', ''));
+fs.rmSync(path.join(OUT, 'journal'), { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, 'journal'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'journal', 'index.html'), sub('My journal | ModelLab', 'Your investing journal: stops you have visited, your notes and your principles. Saved on your device.', 'noindex,follow'));
+const srcIdx = read(path.join(SRC, 'index.html'));
+const a = srcIdx.indexOf('var MODELS=[') + 'var MODELS='.length, b = srcIdx.indexOf('\n];', a) + 2;
+const MODELS = new Function('return ' + srcIdx.slice(a, b))();
+const TOOLS = ['match', 'pain', 'stress', 'implement', 'overlap', 'build', 'goal'];
+const old = ['library/', 'compare/', 'tools/', 'about/', 'now/', 'text/', 'sms-terms/', 'privacy/', 'data/', 'prologue/']
+  .concat(TOOLS.map(t => `tools/${t}/`)).concat(MODELS.map(m => `models/${m.id}/`))
+  .concat(MODELS.flatMap(m => ['pain', 'implement'].map(t => `tools/${t}/${m.id}/`)));
+const redirect = to => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://modellab.hidanielkang.com/${to}"><meta http-equiv="refresh" content="0; url=/${to}"><title>ModelLab</title><script>location.replace('/${to}'+location.search+location.hash)</script></head><body style="background:#0E1117"></body></html>`;
+for (const r of old) { fs.mkdirSync(path.join(OUT, 'journal', r), { recursive: true }); fs.writeFileSync(path.join(OUT, 'journal', r, 'index.html'), redirect(r)); }
+// sitemap: add the prologue
+const sm = path.join(OUT, 'sitemap.xml');
+if (fs.existsSync(sm)) { const x = read(sm); if (!x.includes('/prologue/')) fs.writeFileSync(sm, x.replace('</urlset>', '<url><loc>https://modellab.hidanielkang.com/prologue/</loc></url></urlset>')); }
+console.log(`Journal skin on ${n} pages; /journal/ + /prologue/ written; ${old.length} old preview links redirect`);

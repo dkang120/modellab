@@ -271,3 +271,82 @@ body.jr-dip .jr-status{background:linear-gradient(90deg,rgba(255,181,77,.10),var
 body.jr .sq-why summary{font-size:12px;color:var(--dim)}
 body.jr .av.sm span{font-size:12px;color:var(--signal)}
 body.jr .car-b{border:1px solid #7A808A}
+
+/* ===== v3: gentle snap, cleaner mobile, more motion ===== */
+/* snap: proximity (never mandatory) so sections settle cleanly without fighting the scroll */
+html:has(body.jr.home){scroll-snap-type:y proximity}
+body.jr.home [data-jr="home"] .jr-hero,body.jr.home .hb,body.jr.home .jr-home-line,body.jr.home .ctaband,body.jr.home .faq{scroll-snap-align:start}
+html:has(body.jr:not(.home)){scroll-snap-type:y proximity}
+body.jr .jr-band,body.jr .jr-tail{scroll-snap-align:start}
+
+/* signature: the eight line colors draw under the headline, then one train crosses (once, ~1.6s) */
+.jr-sig{position:relative;display:flex;gap:4px;margin:20px 0 0;max-width:520px;height:8px}
+.jr-sig i{flex:1;border-radius:4px;background:var(--c);transform-origin:left;animation:jr-seg .38s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.15s + var(--i) * 70ms)}
+.jr-sig b{position:absolute;top:50%;left:0;width:22px;height:12px;margin-top:-6px;border-radius:200px;background:var(--signal);border:2px solid var(--night);animation:jr-cross 1s cubic-bezier(.45,0,.55,1) both .85s}
+@keyframes jr-seg{0%{transform:scaleX(0)}100%{transform:none}}
+@keyframes jr-cross{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 22px);opacity:0}}
+
+/* page change: content rises in, 40ms stagger (300ms, ease-out) */
+#view.jr-enter > *{animation:jr-rise .3s cubic-bezier(.32,.72,0,1) both}
+#view.jr-enter > *:nth-child(2){animation-delay:40ms}
+#view.jr-enter > *:nth-child(3){animation-delay:80ms}
+#view.jr-enter > *:nth-child(n+4){animation-delay:120ms}
+@keyframes jr-rise{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+
+/* new stop: its badge pops like a ticket punch */
+.jr-badge.pop{animation:jr-pop .45s cubic-bezier(.34,1.4,.64,1) both .15s}
+@keyframes jr-pop{0%{transform:scale(.95) rotate(-6deg)}55%{transform:scale(1.12) rotate(2deg)}100%{transform:none}}
+
+/* primary button: a light sweep on hover */
+.jr-btn.pri{position:relative;overflow:hidden;isolation:isolate}
+.jr-btn.pri:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,rgba(143,118,214,.28) 50%,transparent 70%);transform:translateX(-100%)}
+@media(hover:hover){.jr-btn.pri:hover:after{transform:translateX(100%);transition:transform .6s cubic-bezier(.32,.72,0,1)}}
+
+/* stops answer back on hover: the connector after them brightens */
+@media(hover:hover){.jr-stop a:hover ~ *{filter:none}.jr-stop:hover:after{filter:brightness(1.25)}}
+
+/* ---------- mobile: fewer things on screen at once ---------- */
+@media(max-width:699px){
+  .jr-status-k{font-size:0;gap:0}
+  .jr-status-in{flex-wrap:nowrap;gap:10px;min-height:44px}
+  .jr-status-v{white-space:nowrap;font-size:13px}
+  .jr-status-m{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;font-size:13px;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+  .jr-flap .w{white-space:nowrap}
+  .jr-lbl{display:none}
+  .jr-status-j{padding:7px 10px}
+  .jr-notice-w{padding-top:12px}
+  .jr-notice{padding:12px 14px;gap:12px}
+  .jr-notice .jr-badge{--s:40px}
+  .jr-notice strong{font-size:16px}
+  .jr-notice small{display:none}
+  .jr-band{padding:18px 0 2px}
+  .jr-band-in{gap:12px}
+  .jr-band-in .jr-badge{--s:44px}
+  .jr-band-h{font-size:24px}
+  .jr-band-j{display:none}
+  .jr-band .jr-line{margin-top:12px}
+  .jr-band .jr-stop{flex:1 0 32px}
+  .jr-band .jr-badge{--s:28px}
+  .jr-band .jr-badge b{display:none}
+  .jr-band .jr-badge i{font-size:11px}
+  .jr-band .jr-stop:not(.end):after{left:26px;top:11px;height:5px}
+  .jr-hero{padding:32px 0 8px}
+  .jr-phone{display:none}
+  .jr-cta{margin-top:20px}
+  .jr-line.big .jr-stop a{padding-bottom:14px}
+  .jr-line.big .jr-sn small{font-size:13px}
+  .jr-tail{margin-top:40px}
+  .jr-tail-in{gap:24px;padding-top:24px;padding-bottom:28px}
+  .jr-next .jr-nx:not(.jr-nx-buddy) ~ .jr-nx:not(.jr-nx-buddy){display:none}
+  .jr-q{font-size:18px}
+  .jr-sec{padding-top:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  html:has(body.jr){scroll-snap-type:none}
+  .jr-sig i,.jr-sig b,#view.jr-enter > *,.jr-badge.pop{animation:none!important}
+  .jr-sig b{display:none}
+  .jr-btn.pri:after{display:none}
+}
+/* the page top is a snap point too, so loading a page never jumps past the header */
+body.jr{scroll-snap-align:start}
+@media(max-width:699px){.jr-band .jr-band-in .jr-badge{--s:44px}.jr-band .jr-band-in .jr-badge b{display:inline}.jr-band .jr-band-in .jr-badge i{font-size:13px}}
