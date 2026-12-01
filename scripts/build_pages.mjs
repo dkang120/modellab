@@ -23,7 +23,7 @@ const routes = [{ path: '', h: '#home' }].concat([['library', ''], ['compare', '
 const nav = rel => ['library', 'compare', 'tools', 'about'].map(n => `<a href="${rel}${n}/">${n[0].toUpperCase() + n.slice(1)}</a>`).join(' · ');
 function body(r, rel) {
   const s = seoFor(r.h, MODELS);
-  const h1 = r.h === '#home' ? 'Investing models as portfolios' : s.title.replace(/ \| ModelLab$/, '');
+  const h1 = r.h === '#home' ? 'Your own line: a friend you text about investing' : s.title.replace(/ \| ModelLab$/, '');
   let h = `<div class="wrap page"><p>${nav(rel)}</p><h1>${esc(h1)}</h1><p>${esc(s.desc)}</p>`;
   const m = r.h.startsWith('#m-') && MODELS.find(x => x.id === r.h.slice(3));
   if (m) {

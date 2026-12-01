@@ -24,11 +24,24 @@ export const promoEndLabel = env => env.PROMO_UNTIL ? new Date(Date.parse(env.PR
 const digits = p => String(p || "").replace(/\D/g, "");
 const toE164 = p => { const d = digits(p); return d.length === 10 ? "+1" + d : (d.length === 11 && d[0] === "1" ? "+" + d : (d ? "+" + d : "")); };
 function isOwner(env, phone) { return String(env.OWNER_PHONES || "").split(",").map(toE164).filter(Boolean).includes(toE164(phone)); }
+// Per-number trial (after the launch promo): a number's first TRIAL_DAYS of replies are unlimited
+// (same hidden fair-use ceiling as the promo), then the free plan. first:<phone> is stamped the first
+// time a number texts us and never expires, so numbers that texted during the promo don't get a new trial.
+export const trialActive = (env, first, now = Date.now()) =>
+  !!first && Number(env.TRIAL_DAYS || 0) > 0 && now < first + Number(env.TRIAL_DAYS) * 86400000;
+async function firstSeen(env, phone, stamp) {
+  const k = `first:${toE164(phone)}`, v = Number(await env.BUDDY_KV.get(k));
+  if (v || !stamp) return v || 0;
+  const now = Date.now(); await env.BUDDY_KV.put(k, String(now)); return now;
+}
 async function planFor(env, phone) {
   if (isOwner(env, phone)) return "owner";
   if ((await env.BUDDY_KV.get(`sub:${toE164(phone)}`)) === "active") return "pro";
-  return promoActive(env) ? "promo" : "free";
+  if (promoActive(env)) return "promo";
+  return trialActive(env, await firstSeen(env, phone, false)) ? "trial" : "free";
 }
+const trialEndLabel = (env, first) => new Date(first + Number(env.TRIAL_DAYS || 0) * 86400000)
+  .toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "long", day: "numeric" });
 function upgradeLink(env, phone) {
   if (!env.STRIPE_PAYMENT_LINK) return "modellab.hidanielkang.com/text/";
   return env.STRIPE_PAYMENT_LINK + "?client_reference_id=" + digits(phone);
@@ -220,11 +233,12 @@ async function handle(env, body) {
   if (env.BUDDY_KV && !(await env.BUDDY_KV.get("seen_payload"))) await env.BUDDY_KV.put("seen_payload", JSON.stringify(body).slice(0, 2000));
   if (!phone || !text || KEYWORDS.test(text)) return { skipped: "no phone/text or a compliance keyword" };
 
+  const first = await firstSeen(env, phone, true);   // stamp on their first text (also during the promo)
   const plan = await planFor(env, phone);
   const used = await getNum(kv, `credits:${m}`);
   const cap = Number(env.MONTHLY_CREDIT_CAP || 80);
   const mine = await getNum(kv, `p:${m}:${phone}`);
-  const perCap = plan === "owner" ? Infinity : Number(plan === "pro" ? (env.PRO_MONTHLY || 100) : plan === "promo" ? (env.PROMO_FAIR_USE || 300) : (env.FREE_MONTHLY || 4));
+  const perCap = plan === "owner" ? Infinity : Number(plan === "pro" ? (env.PRO_MONTHLY || 100) : (plan === "promo" || plan === "trial") ? (env.PROMO_FAIR_USE || 300) : (env.FREE_MONTHLY || 4));
   // The shared credit budget only limits free users; pro and owner replies are tracked separately.
   const overBudget = plan === "free" && used >= cap;
 
@@ -254,7 +268,7 @@ async function handle(env, body) {
   const hKey = `h:${phone}`;
   const history = JSON.parse((await kv.get(hKey)) || "[]");
   const mem = await getMemory(kv, phone);
-  let reply = clean(await askClaude(env, { ...body, memory: mem.facts, mood: mem.mood, plan, promo_until: promoActive(env) ? promoEndLabel(env) : "" }, history, text));
+  let reply = clean(await askClaude(env, { ...body, memory: mem.facts, mood: mem.mood, plan, promo_until: promoActive(env) ? promoEndLabel(env) : "", trial_until: plan === "trial" ? trialEndLabel(env, first) : "" }, history, text));
   let human = false;
   if (reply.startsWith("[HUMAN]")) { human = true; reply = reply.replace("[HUMAN]", "").trim(); }
   if (!reply) return { skipped: "empty reply" };

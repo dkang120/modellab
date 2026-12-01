@@ -84,6 +84,9 @@ const v = crypto.createHash('sha1').update(css).update(read(path.join(SRC, 'jour
 const dd = (JSON.parse(read('data.json')).spyDrawdown) || {};
 const pct = +dd.pct || 0, lvl = pct <= -20 ? 3 : pct <= -10 ? 2 : pct <= -5 ? 1 : 0;
 const STATUS = ['NORMAL SERVICE', 'MINOR DELAYS', 'DELAYS', 'SEVERE DELAYS'][lvl];
+// Status is real: S&P 500 distance from its high at the last close (data.json, refreshed weekdays).
+const ASOF = dd.lastDate ? new Date(dd.lastDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toLowerCase() : '';
+const DDTXT = pct ? (pct > -0.5 ? 'AT ITS HIGH' : `${pct.toFixed(1).replace('-', '−')}% FROM HIGH`) : 'NO DATA';
 const LINE = ['#B5B5AC', '#FF9500', '#00AC9B', '#009BBF', '#F62E36', '#C1A470', '#00BB85', '#8F76D6'];
 const flap = t => { let k = 0; return t.split('').map(ch => ch === ' ' ? '<i class="sp"></i>' : `<i style="--i:${k++}">${ch}</i>`).join(''); };
 const BOOT = `<div id="jr-boot" class="jb${lvl ? ' dip' : ''}">
@@ -92,10 +95,11 @@ const BOOT = `<div id="jr-boot" class="jb${lvl ? ' dip' : ''}">
 <p class="jb-row" style="--r:0"><span>destination</span><b>${flap('YOUR OWN LINE')}</b></p>
 <p class="jb-row" style="--r:1"><span>platform</span><b>${flap('J00')}</b></p>
 <p class="jb-row" style="--r:2"><span>status</span><b class="jb-st">${flap(STATUS)}</b></p>
+<p class="jb-row" style="--r:3"><span>s&amp;p 500 · ${ASOF}</span><b>${flap(DDTXT)}</b></p>
 <div class="jb-track">${LINE.map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}<b></b></div></div>
 <button class="jb-skip" type="button">skip intro</button>
 </div>
-<script>try{if(sessionStorage.getItem('ml_boarded')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('jr-boot').remove();}catch(e){}</script>`;
+<script>try{var _h=location.hash.replace('#',''),_deep=(_h&&_h!=='home')||location.pathname.split('/').filter(Boolean).length>0;if(_deep||sessionStorage.getItem('ml_boarded')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('jr-boot').remove();}catch(e){}</script>`;
 
 function skin(html) {
   html = remapColors(html)

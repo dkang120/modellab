@@ -14,7 +14,7 @@ Daniel is not a developer. Explain changes in plain words, don't assume he can r
 | `source/journal/` | The Investor's Journal layer: `journal.css` (skin, motion) and `journal.js` (the line, My Journal, buddy status, market service status) |
 | `data.json`, `history.json`, `drops.json`, `dip_state.json` | Data files; the daily workflow refreshes prices and commits them as `modellab-bot` |
 | `scripts/` | `update_data.py` (prices), `build_history.py`, `dip_check.py` (Klaviyo dip campaign), `push_prices.py` (Supabase leaderboard prices), `build_pages.mjs` |
-| `buddy/` | The AI text buddy: a Cloudflare Worker (`src/index.js`, persona in `src/prompt.js`, config in `wrangler.toml`). Twilio for live texts, Klaviyo for email/profiles, Stripe for the $4.99/mo Pro plan, Claude API for replies |
+| `buddy/` | The AI text buddy: a Cloudflare Worker (`src/index.js`, persona in `src/prompt.js`, config in `wrangler.toml`). Klaviyo SMS for texts (Twilio code exists as an optional fallback but is NOT in use — no Twilio secrets are set), Klaviyo for email/profiles, Stripe for the $4.99/mo Pro plan, Claude API for replies |
 | `simtest/` | Simulated-user test of the buddy (AI personas + judge). Results are simulated and must be described that way |
 | `supabase/schema.sql` | Leaderboard database |
 | `.github/workflows/` | `deploy.yml` (weekdays after US close + on push: refresh data, dip check, push prices, build, deploy Pages), `simtest.yml` (manual) |
