@@ -56,3 +56,19 @@ Files: `source/journal/journal.css`, `source/journal/journal.js`, `scripts/build
 - Every journal text pair clears APCA Lc 60 (body) and Lc 75 (labels at 12–13px). The `#0E1117 on #0E1117` textarea rows in the tool's output are a false reading: the computed color is `#F0F2F6`.
 - Still open, in production markup: 11px mono labels ("why we ask", avatar initials) at Lc 60.5 (75 floor for 11px), and borderless carousel arrows on model pages.
 - Intentional: the warm Hibiya silver is the only warm neutral (it's a line color), and the status lamp keeps its glow.
+
+## v2 (Dec 1 2026), from award-winning transit references
+
+| Reference | Award (verified) | What was taken |
+|---|---|---|
+| MTA Live Subway Map, Work & Co (map.mta.info) | Cannes Lions Gold Digital Craft, Webby, Fast Company Innovation by Design, Core77, Red Dot | Lines show state: solid = visited + written, dashed = visited, faded = not yet (MTA: solid running, dashed one-direction, faded not running). Moving trains signal "live". Service status words |
+| Citymapper (citymapper.com) | Apple Apps of the Year 5 years running, Google Editors' Choice (per their site) | Bigger reading text: 20px body measured; journal text now 17-20px. One verb-first main action |
+| AP Transit (aptransit.co) | Awwwards Honorable Mention, Sep 12 2026 | Dark transit shell; copy about decisions, not data |
+
+New:
+- **Market service status.** Reads `data.json` `spyDrawdown`, the same signal as the buddy's dip texts (levels 5/10/20 from `scripts/dip_check.py`): normal service / minor delays / delays / severe delays. The status message uses the SMS playbook's dip check-in wording. A "service notice" card (MTA planned-work pattern) points to stop 04 while the S&P 500 is 5%+ off its high. Preview any state with `?market=calm|5|10|20`.
+- **Live train.** A small car rides the line stop to stop (700ms dwell, 900ms ease-in-out move), passing behind each station badge. Off under reduced motion.
+- **Split-flap status.** The status message flips in letter by letter (12ms apart, 340ms each), like a departure board. Screen readers get the plain text.
+- **Stop states and legend**, plus a green dot on stops with a written entry.
+
+Audit (Charles color analysis, re-run after v2): no real text or control failures. Fixed in production markup (journal only): the quiz "why we ask" label and the avatar initials went from 11px to 12px at Lc 75+, and the carousel arrows got a visible edge. The remaining flag (`#0E1117 on #0E1117` for empty text boxes) is the tool misreading placeholder text; the computed color is `#F0F2F6`.

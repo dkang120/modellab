@@ -65,19 +65,65 @@
   }
   function lineMap(j, cur, big){
     return '<ol class="jr-line' + (big ? ' big' : '') + '" aria-label="The line: chapters in any order">' + STOPS.map(function(s, i){
-      var on = !!j.stops[s.n], here = cur && cur.n === s.n, last = i === STOPS.length - 1;
-      return '<li class="jr-stop' + (on ? ' on' : '') + (here ? ' here' : '') + (last ? ' end' : '') + '" style="--c:' + s.color + ';--i:' + i + ';--nx:' + (STOPS[i+1] ? STOPS[i+1].color : s.color) + '">' +
+      var on = !!j.stops[s.n], done = on && !!j.notes[s.n], here = cur && cur.n === s.n, last = i === STOPS.length - 1;
+      return '<li class="jr-stop' + (on ? ' on' : '') + (done ? ' done' : '') + (here ? ' here' : '') + (last ? ' end' : '') + '" style="--c:' + s.color + ';--i:' + i + ';--nx:' + (STOPS[i+1] ? STOPS[i+1].color : s.color) + '">' +
         '<a href="' + s.to + '">' + badge(s, big ? 'lg' : '', on) +
         '<span class="jr-sn"><b>' + esc(s.name) + '</b>' + (big ? '<small>' + esc(s.tool) + '</small>' : '') +
-        (here ? '<em class="jr-here">you are here</em>' : (on ? '<em class="jr-date">' + esc(j.stops[s.n]) + '</em>' : '')) + '</span></a></li>';
-    }).join('') + '</ol>';
+        (here ? '<em class="jr-here">you are here</em>' : (on ? '<em class="jr-date">' + esc(j.stops[s.n]) + (done ? ' · written' : '') + '</em>' : '')) + '</span></a></li>';
+    }).join('') + '<li class="jr-train-car" aria-hidden="true"></li></ol>' + (big ? legend() : '');
+  }
+  // MTA live map: solid line = running, dashed = partial, faded = not running
+  function legend(){
+    return '<p class="jr-legend"><span><i class="lg-done"></i>visited + written</span><span><i class="lg-on"></i>visited</span><span><i class="lg-off"></i>not yet</span></p>';
+  }
+  // Live train (MTA live map: moving trains say "this is live"). Rides stop to stop and dwells at each.
+  var trains = [];
+  function runTrains(){
+    trains.forEach(function(a){ try { a.cancel(); } catch(e){} }); trains = [];
+    if (REDUCED || !Element.prototype.animate) return;
+    view.querySelectorAll('.jr-line.big').forEach(function(ol){
+      var car = ol.querySelector('.jr-train-car'), badges = ol.querySelectorAll('.jr-stop .jr-badge'); if (!car || badges.length < 2) return;
+      var o = ol.getBoundingClientRect(), pts = Array.prototype.map.call(badges, function(b){ var r = b.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top]; });
+      var DWELL = 700, MOVE = 900, total = pts.length * DWELL + (pts.length - 1) * MOVE, t = 0, kf = [];
+      pts.forEach(function(p){
+        var tf = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(-50%,-50%)';
+        kf.push({transform: tf, offset: t / total, easing: 'linear'}); t += DWELL;
+        kf.push({transform: tf, offset: Math.min(1, t / total), easing: 'cubic-bezier(.45,0,.55,1)'}); t += MOVE;
+      });
+      car.classList.add('on');
+      trains.push(car.animate(kf, {duration: total, iterations: Infinity}));
+    });
+  }
+  var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(runTrains, 200); }, {passive: true});
+  // Service notice (MTA "planned work" card): only when the S&P 500 is 5%+ off its high. Points at stop 04.
+  function notice(){
+    var mk = market(); if (!mk.lv) return '';
+    return '<section class="wrap jr-notice-w"><a class="jr-notice" href="#pain" style="--c:#F62E36">' + badge(STOPS[4], 'lg', false) +
+      '<span class="jr-notice-t"><span class="jr-eyebrow">service notice · ' + mk.word + '</span><strong>' + esc(mk.src) + '</strong><small>this is what stop 04 is for. feel a drop in the simulator before you decide anything</small></span><span class="jr-arr" aria-hidden="true">→</span></a></section>';
   }
   // Tokyo Metro "Service Information · Normal service" strip, voiced by the buddy.
+  // departure-board letters: each character flips in 12ms after the last (decorative copy is aria-hidden; screen readers get plain text)
+  function flap(t){
+    return '<span class="sr">' + esc(t) + '</span><span class="jr-flap" aria-hidden="true">' + (function(){ var i = 0; return t.split(' ').map(function(w){ return '<span class="w">' + Array.from(w).map(function(ch){ return '<span style="--i:' + (i++) + '">' + esc(ch) + '</span>'; }).join('') + '</span>'; }).join(' '); })() + '</span>';
+  }
   function statusBar(s){
-    var msg = s ? s.buddy : (buddyIn() ? 'you’re in. texts start soon' : 'quiz first. then i’ll know how to text you');
-    return '<div class="jr-status" role="status"><div class="wrap jr-status-in"><span class="jr-status-k"><span class="jr-dot" aria-hidden="true"></span>buddy status</span>' +
-      '<span class="jr-status-v">normal service</span><span class="jr-status-m">' + esc(msg) + '</span>' +
+    var mk = market();
+    var msg = mk.lv ? mk.txt : s ? s.buddy : (buddyIn() ? 'you’re in. texts start soon' : 'quiz first. then i’ll know how to text you');
+    return '<div class="jr-status lv' + mk.lv + '"><div class="wrap jr-status-in"><span class="jr-status-k"><span class="jr-dot" aria-hidden="true"></span>buddy status</span>' +
+      '<span class="jr-status-v">' + mk.word + '</span><span class="jr-status-m">' + flap(msg) + '</span>' +
       '<a class="jr-status-j" href="#journal">my journal · ' + count(load()) + '/8</a></div></div>';
+  }
+  // Market state = the same signal the buddy's dip texts use (data.json spyDrawdown; levels 5/10/20 like scripts/dip_check.py).
+  // Status words follow transit service status (MTA / Tokyo Metro): normal service, minor delays, delays, severe delays.
+  function market(){
+    var d = ML.data && ML.data(), dd = d && d.spyDrawdown, pct = dd ? +dd.pct : 0;
+    try { var q = new URLSearchParams(location.search).get('market'); if (q) pct = q === 'calm' ? 0 : -Math.abs(+q); } catch(e){}
+    var lv = pct <= -20 ? 20 : pct <= -10 ? 10 : pct <= -5 ? 5 : 0, n = Math.round(Math.abs(pct));
+    var txt = {5: 'market’s down ' + n + '% from the top. pretty normal tbh, happens most years. you good?',
+               10: 'down ' + n + '% now. this is where people start googling “should i sell” 😅 your plan > the headlines',
+               20: 'down ' + n + '%. ngl that’s rough. every model in the library has been here before. still with me?'}[lv];
+    return {lv: lv, pct: pct, txt: txt, word: ['normal service', 'minor delays', 'delays', 'severe delays'][[0, 5, 10, 20].indexOf(lv)],
+            src: dd ? 'S&P 500 ' + pct.toFixed(1) + '% from its high · ' + (dd.lastDate || '') + ' close' : ''};
   }
   function count(j){ var c = 0; STOPS.forEach(function(s){ if (j.stops[s.n]) c++; }); return c; }
   function buddyIn(){ return get('ml_buddy') === '1'; }
@@ -173,7 +219,7 @@
   }
   function decorateHome(){
     var j = load(), hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero(j);
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + notice() + homeHero(j);
     var nav = view.querySelector('.home-nav');
     if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
     var hb = view.querySelector('.hb'), line = wrap.querySelector('.jr-home-line');
@@ -190,12 +236,13 @@
       var h = ML.curH(), s = stopFor(h), j = load();
       document.body.classList.add('jr');
       document.body.style.setProperty('--stop', s ? s.color : '#8F76D6');
+      document.body.classList.toggle('jr-dip', market().lv > 0);
       if (h === '#home' || h === '#' || !h) { decorateHome(); }
       else {
         var top = document.createElement('div'); top.setAttribute('data-jr', 'top');
         var first = s && !j.stops[s.n];
         if (s && first) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
-        top.innerHTML = statusBar(s) + (s ? band(s, j) : '');
+        top.innerHTML = statusBar(s) + (s ? band(s, j) : '') + (h === '#journal' ? notice() : '');
         var nav = view.querySelector('.navrow'); var anchor = nav ? nav.closest('.wrap') || nav : null;
         if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
         if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
@@ -204,7 +251,7 @@
       }
       lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
-      reveal();
+      reveal(); setTimeout(runTrains, 80);
     } finally { busy = false; }
   }
   // same path rules as the app (index.html toPath), so injected links are real URLs
