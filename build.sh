@@ -11,7 +11,7 @@ cp history.json dist/history.json
 node scripts/build_pages.mjs
 
 # Experimental Investor's Journal preview at /journal/ (noindex, not linked from production)
-node scripts/build_journal.mjs
+node scripts/build_journal.mjs || echo "journal preview build failed; production build continues"
 
 # Cache-bust: tag CSS/JS with a content hash so browsers load the new files after each deploy
 node scripts/cache_bust.mjs
