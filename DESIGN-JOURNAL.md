@@ -102,3 +102,6 @@ Audit (Charles color analysis, re-run after v2): no real text or control failure
 - **Market weather:** the same S&P signal as the buddy's dip texts. Calm is cool light at 18 m/s. 5% off the high turns amber at 12 m/s, 10% adds flicker at 9 m/s, and 20% turns the light red at 6 m/s.
 - **Doors** replace the color sweep: every arrival at a stop opens two panels from a seam in that stop's line color (380ms).
 - **Audit** (Charles color analysis, boarding screen + hero, mobile + desktop): no failures.
+
+## v5 (Dec 1 2026): home in journal order
+Cover (the ride, J00) → **where you left off** (returning riders only: next unvisited stop plus a link to My Journal) → service notice (dip only, now below the hero so the first screen stays the cover) → the line (the map) → **J02 · this week's Lab Drop** → **J07 · the terminal: your buddy** → **info desk** (FAQ) → last call (CTA band). Production sections are moved and relabeled as stations, not rebuilt. The three "start anywhere" doors stay removed because the line replaces them.

@@ -218,14 +218,38 @@
       '<p class="jr-bub in" style="--d:2">you wrote at stop 04 you’d hold. still true?</p><p class="jr-bub in" style="--d:3">this is the stop people get off early 🙃</p></div>' +
       '</div><a class="jr-hud" href="#prologue" data-jr-hud="1"><span class="jr-hud-k">next station</span><span class="jr-hud-s"></span><span class="jr-arr" aria-hidden="true">\u2192</span></a></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
   }
+  // returning riders: where you left off (only once at least one stop is saved)
+  function resume(j){
+    var c = count(j); if (!c) return '';
+    var nx = STOPS.filter(function(x){ return !j.stops[x.n]; })[0];
+    return '<section class="wrap jr-resume-w"><div class="jr-resume"><p class="jr-eyebrow">welcome back · ' + c + ' of 8 stops ridden</p>' +
+      (nx ? '<a class="jr-nx" href="' + nx.to + '" style="--c:' + nx.color + '">' + badge(nx, '', false) + '<span><b>next stop: ' + esc(nx.name) + '</b><small>' + esc(nx.tool) + '</small></span><span class="jr-arr" aria-hidden="true">→</span></a>' : '<p class="jr-q">you’ve ridden the whole line 🔒</p>') +
+      '<a class="jr-link" href="#journal">open my journal</a></div></section>';
+  }
+  // station-style labels on production sections (replaces their eyebrow, or adds one)
+  function tag(sec, text, add){
+    if (!sec) return;
+    var e = !add && sec.querySelector('.eyebrow');
+    if (e) { e.textContent = text; e.classList.add('jr-tag'); return; }
+    var p = document.createElement('p'); p.className = 'jr-eyebrow jr-tag'; p.textContent = text;
+    var h = sec.querySelector('h2'); (h ? h.parentNode : sec).insertBefore(p, h || sec.firstChild);
+  }
   function decorateHome(){
     var j = load(), hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + notice() + homeHero(j);
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero(j);
     var nav = view.querySelector('.home-nav');
     if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
-    var hb = view.querySelector('.hb'), line = wrap.querySelector('.jr-home-line');
-    if (hb && line) line.parentNode.insertBefore(hb.closest('section') || hb, line); // buddy before the line
     var doors = view.querySelector('.doors'); if (doors) doors.remove(); // the line replaces the three doors
+    // Home reads like the journal, in order: cover (00) -> where you left off -> the map -> this week's drop (02)
+    // -> the terminal: your buddy (07) -> info desk -> last call. Production sections are moved, not rebuilt.
+    var hero = wrap.querySelector('.jr-hero'), line = wrap.querySelector('.jr-home-line');
+    var ld = view.querySelector('section.ld'), hb = view.querySelector('section.hb'), faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section'), cta = view.querySelector('.ctaband');
+    var after = document.createElement('div'); after.innerHTML = resume(j) + notice();
+    while (after.firstChild) hero.parentNode.insertBefore(after.firstChild, line);
+    var tail = [ld, hb, faq].filter(Boolean), anchor = line.nextSibling;
+    tail.forEach(function(el){ line.parentNode.insertBefore(el, anchor); });
+    if (cta && faq && cta.previousElementSibling !== faq) { /* last call stays last, where production puts it */ }
+    tag(ld, 'J02 \u00b7 this week\u2019s lab drop'); tag(hb, 'J07 \u00b7 the terminal: your buddy'); tag(faq, 'info desk', true);
     var cv = wrap.querySelector('.jr-tunnel'), hud = wrap.querySelector('[data-jr-hud]');
     if (cv && window.MLMetro) {
       window.MLMetro.mount(cv, {stops: STOPS, level: market().lv, onNext: function(st){

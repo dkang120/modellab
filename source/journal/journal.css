@@ -418,3 +418,11 @@ body.jr{scroll-snap-align:start}
   .jr-hud{top:176px;bottom:auto;font-size:14px;max-width:calc(100% - 32px)}
   .jr-hero-ride .jr-hero-in{padding-top:28px}
 }
+
+/* ===== v5: home in journal order ===== */
+.jr-resume-w{padding-top:24px}
+.jr-resume{display:flex;flex-direction:column;gap:12px;background:var(--car);border-radius:4px;padding:18px;border-left:6px solid var(--buddy)}
+.jr-resume .jr-nx{background:var(--night)}
+.jr-tag{color:var(--dim)!important;font:700 13px/1.3 var(--helv)!important;letter-spacing:.08em!important;text-transform:uppercase}
+body.jr.home .faq{max-width:760px;margin-left:auto;margin-right:auto}
+body.jr.home section.s:has(.faq) .jr-tag{justify-content:center;text-align:center;display:block;margin-bottom:8px}
