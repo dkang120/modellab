@@ -1,0 +1,29 @@
+name: Synthetic Growth Lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [synthetic-consumer-lab]
+    paths:
+      - 'synthetic_lab/**'
+      - '.github/workflows/synthetic-lab.yml'
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 synthetic_lab/simulate.py
+      - run: node synthetic_lab/backend.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node synthetic_lab/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-lab-results
+          path: synthetic-lab-output/
