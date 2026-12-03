@@ -129,6 +129,17 @@ var MODELS=[
  best:'Persistent trends',worst:'Sudden reversals',
  origin:'Jegadeesh and Titman published the landmark momentum study in 1993.',
  suits:'A systematic investor comfortable with frequent changes.'},
+{id:'canslim',name:'CANSLIM',cat:'Factor & momentum',tag:'Own fast-growing market leaders, with strict rules for when to sell.',
+ risk:5,effort:2,growth:5,turnover:'High (the fund rebalances weekly)',horizon:'5+ years',
+ belief:'The biggest stock winners in history shared the same traits before their big runs: fast-rising earnings, something new, heavy buying by big funds, and a healthy overall market. Buy stocks that show those traits now and cut them fast when they stop working.',
+ steps:['Learn the seven letters: Current quarterly earnings, Annual earnings growth, something New, Supply and demand, Leader or laggard, Institutional buying, and Market direction.','Use a fund whose index runs the screen for you: the IBD 50 Index ranks about 7,000 US stocks and keeps the top 50 by earnings and price strength.','Let the sell rules work: a stock that closes more than 2% below its 10-week average gets dropped, and when the market looks shaky the index can move half to cash.','Keep a broad market fund next to it and rebalance once a year so the swings stay a set share of the whole.'],
+ hold:[['FFTY','IBD 50 Index, top 50 growth leaders',70,'CANSLIM engine'],['VTI','US total stock market',30,'Broad anchor']],
+ pros:['Turns earnings growth and price strength into one clear checklist','Built-in sell rules cut losers fast instead of hoping they come back','A market-direction rule can move part of the index to cash in rough patches'],
+ cons:['Very bumpy: leading growth stocks often fall hard and fast together','Weekly turnover and a 0.80% yearly fee cost more than a plain index fund','Choppy, sideways markets cause buy-high, sell-lower whipsaws'],
+ best:'Strong uptrends led by fast-growing companies',worst:'Sharp reversals and choppy, sideways markets',
+ origin:'William O\'Neil, founder of Investor\'s Business Daily, laid it out in How to Make Money in Stocks (1988), after studying the biggest stock winners going back to the 1950s.',
+ note:'Chosen by rule, not by hand: FFTY tracks the IBD 50 Index. It screens about 7,000 US-listed stocks (share price at least $10, above its 10-week average, $15 million or more traded a day, top-tier IBD Composite and Relative Strength ratings), keeps the 50 highest scores using IBD\'s own ratings, and rebalances weekly. Stocks that close more than 2% under their 10-week average are removed, and a market-health rule can move the index to 50% cash. FFTY moved from Innovator to Capital-FORCE in April 2026 and kept its ticker. The 70/30 split is this example\'s fixed allocation. Fund checked on capforceetf.com Dec 2, 2026.',
+ suits:'Someone curious about growth stocks who wants clear rules for when to buy and when to sell, and can stomach big swings.'},
 {id:'factor',name:'Factor / Smart Beta',cat:'Factor & momentum',tag:'Blend the traits that have earned a premium.',
  risk:3,effort:2,growth:3,turnover:'Medium',horizon:'7+ years',
  belief:'Traits such as value, momentum, quality, low volatility, and size have rewarded investors over long periods. Mixing them smooths the stretches when one lags.',
@@ -193,12 +204,13 @@ var META={
  'contrarian':{name:'Contrarian',cat:'Stock selection',c:'lilac'},
  'momentum':{name:'Momentum',cat:'Trend',c:'peach'},
  'factor':{name:'Factor',cat:'Systematic',c:'mint'},
+ 'canslim':{name:'CANSLIM',cat:'Trend',c:'peach'},
  'thematic':{name:'Thematic',cat:'Thematic',c:'mint'},
  'core-satellite':{name:'Core-Satellite',cat:'Structure',c:'yellow'},
  'permanent':{name:'Permanent',cat:'Risk balanced',c:'blue'},
  'all-weather':{name:'All-Weather',cat:'Risk balanced',c:'lilac'}
 };
-var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns."};
+var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "canslim": "Own fast-growing market leaders and sell by the rules.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns."};
 MODELS.forEach(function(m){var o=META[m.id];if(o){m.name=o.name;m.cat=o.cat;m.color=o.c;if(TAGS[m.id])m.tag=TAGS[m.id];}else{m.color='blue';}});
 var CATS=[];MODELS.forEach(function(m){if(CATS.indexOf(m.cat)<0)CATS.push(m.cat);});
 var byId={};MODELS.forEach(function(m){byId[m.id]=m;});
@@ -297,12 +309,12 @@ function mdl(m,link){
 }
 function card(m){return mdl(m,true);}
 /* lab-notebook icon set: one hand-drawn metaphor per model (2026-11-27) */
-var GLYPH={index:'M3 18h18M5 18V8M9 18V8M13 18V8M17 18V8',value:'M3 9h18M3 16c3-5 5 2 8-1s6-4 10 0',growth:'M3 19c7 0 11-4 17-14M15 5h5v5',garp:'M12 4v15M7 19h10M5 8h14M5 8l-2 5h4zM19 8l-2 5h4z',quality:'M4 20h16M12 4l8 5H4zM7 9v11M12 9v11M17 9v11',dividend:'M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9zM4 21h16',dogs:'M5 20V7M10 20v-8M15 20v-5M20 20v-2M5 3.5v.5',contrarian:'M3 6c4 0 6 12 9 12s5-12 9-12',momentum:'M3 17l6-6 4 4 8-8M15 7h6v6',factor:'M12 3l9 16H3zM12 10l4 7H8z',thematic:'M12 5v7M12 12l-6 6M12 12l6 6M12 3.5a1.5 1.5 0 1 0 0 3M5 19.5a1.5 1.5 0 1 0 2-2M19 19.5a1.5 1.5 0 1 1-2-2',
+var GLYPH={index:'M3 18h18M5 18V8M9 18V8M13 18V8M17 18V8',value:'M3 9h18M3 16c3-5 5 2 8-1s6-4 10 0',growth:'M3 19c7 0 11-4 17-14M15 5h5v5',garp:'M12 4v15M7 19h10M5 8h14M5 8l-2 5h4zM19 8l-2 5h4z',quality:'M4 20h16M12 4l8 5H4zM7 9v11M12 9v11M17 9v11',dividend:'M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9zM4 21h16',dogs:'M5 20V7M10 20v-8M15 20v-5M20 20v-2M5 3.5v.5',contrarian:'M3 6c4 0 6 12 9 12s5-12 9-12',momentum:'M3 17l6-6 4 4 8-8M15 7h6v6',factor:'M12 3l9 16H3zM12 10l4 7H8z',canslim:'M3 6c1 8 4 11 7.5 11S16 14 17 7l2 3 2-1',thematic:'M12 5v7M12 12l-6 6M12 12l6 6M12 3.5a1.5 1.5 0 1 0 0 3M5 19.5a1.5 1.5 0 1 0 2-2M19 19.5a1.5 1.5 0 1 1-2-2',
  'core-satellite':'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8M4 5h.5M20 5h.5M4 19h.5M20 19h.5',permanent:'M4 4h16v16H4zM12 4v16M4 12h16','all-weather':'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0'};
 function glyph(m,cls){var d=GLYPH[m.id]||'M4 12h16';return '<svg class="gly'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function tube(lbl,v){return '<span class="tube" role="img" aria-label="'+lbl+' '+v+' of 5"><em>'+lbl.charAt(0)+'</em><span class="tube-g"><i style="width:'+(v*20)+'%"></i></span></span>';}
 /* ---------- social pieces: avatars ---------- */
-var LABDROP=[{n:2,id:'thematic',when:'this week'}];
+var LABDROP=[{n:3,id:'canslim',when:'this week'}];
 function initials(m){var w=m.name.replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/);return (w.length>1&&w[1].length>2?w[0][0]+w[1][0]:w[0].slice(0,2)).toLowerCase();}
 function av(m,size,ring){return '<span class="av '+(size||'')+(ring?' ring':'')+'"><span>'+esc(initials(m))+'</span></span>';}
 function handle(m){return '@'+m.id.replace(/-/g,'');}
@@ -372,6 +384,11 @@ function buddySection(){
    '<div class="hb-ex">'+exHtml(th)+'</div></section>';
 }
 var DROP_CHALLENGES=[
+  {id:'canslim',label:'leaders stumble',compare:'index',
+   prompt:'In the CANSLIM example, FFTY falls 30% and the broad market fund stays flat. How much does the whole portfolio fall?',
+   options:['9%','21%','30%'],answer:1,
+   result:'The portfolio falls 21%.',
+   why:'FFTY is 70% of the CANSLIM example. A 30% drop on that slice takes 21% off the whole portfolio. Growth leaders have fallen that much together before, which is why the example keeps 30% in a broad market fund.'},
   {id:'thematic',label:'the AI dip',compare:'index',
    prompt:'Two AI funds, AIQ and BOTZ, both fall 20%. Everything else stays flat. Does the broad index or thematic example fall more?',
    options:['broad index','thematic'],answer:1,
@@ -665,7 +682,7 @@ function nwSteps(n){
 function nwShort(k,pick){return {park:'park it',ef:'emergency fund',debt:'kill card debt',match:'401(k) match',model:handle(pick.m),rules:'dip rules'}[k];}
 function nwChain(r){return r.s.map(function(x){return nwShort(x[0],r.pick);}).join(' \u2192 ');}
 var SCN=[['10','down 10%','a correction. happens most years'],['20','down 20%','a bear market. every few years'],['35','down 35%','a crash. 2008, 2020-level']];
-var SCN_RULE={index:'keep buying on schedule and rebalance once a year. selling locks in the drop',value:'check if the businesses got worse or just cheaper. cheaper is the point of value',growth:'ask whether growth expectations changed, not just the price',garp:'re-check price vs growth. a drop can move a stock back into the zone',quality:'check the balance sheets still hold. durable businesses are meant to ride this out',dividend:'watch whether payouts are being cut, not the price',dogs:'stick to the yearly reset date. the rule ignores mid-year moves',contrarian:'this is the setup contrarians wait for, if the thesis still holds',momentum:'the rules may rotate you out of what\u2019s falling. follow them, don\u2019t freeze',factor:'factors can lag for years. the rules don\u2019t change because of one drop',thematic:'ask whether the theme is broken or just out of favor',permanent:'one slice falling is the design. rebalance back to 25% each',
+var SCN_RULE={index:'keep buying on schedule and rebalance once a year. selling locks in the drop',value:'check if the businesses got worse or just cheaper. cheaper is the point of value',growth:'ask whether growth expectations changed, not just the price',garp:'re-check price vs growth. a drop can move a stock back into the zone',quality:'check the balance sheets still hold. durable businesses are meant to ride this out',dividend:'watch whether payouts are being cut, not the price',dogs:'stick to the yearly reset date. the rule ignores mid-year moves',contrarian:'this is the setup contrarians wait for, if the thesis still holds',momentum:'the rules may rotate you out of what\u2019s falling. follow them, don\u2019t freeze',factor:'factors can lag for years. the rules don\u2019t change because of one drop',canslim:'let the sell rules do the work. the index already cuts names that break trend and can move half to cash',thematic:'ask whether the theme is broken or just out of favor',permanent:'one slice falling is the design. rebalance back to 25% each',
  'core-satellite':'leave the core alone. only the satellites are up for review','all-weather':'rebalance to the target mix. it\u2019s built so not everything falls at once'};
 function scenHtml(){
   var sc=state.scen||'20',ids=['index','value','growth','quality'],mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
