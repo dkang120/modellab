@@ -22,16 +22,20 @@
       "sms_campaign": "01M8AY4KG637YYQRBDVR4T70VX",
       "email_template": "XBi2wp",
       "send_status": "drafts ready; Klaviyo needs Daniel to approve scheduling for Thu 9:00 PT"
-    }
-  ],
-  "queue": [
+    },
     {
       "n": 3,
       "id": "canslim",
       "name": "CANSLIM",
       "drop_date": "2026-12-03",
-      "status": "queued"
-    },
+      "status": "live",
+      "email_campaign": "01M8WYYYNYGVPR1T0S6A24BC12",
+      "sms_campaign": "01M8WYZDGE1DRDA4RXT0584FNR",
+      "email_template": "Reqh6w",
+      "send_status": "drafts ready; Klaviyo needs Daniel to approve scheduling for Thu 9:00 PT"
+    }
+  ],
+  "queue": [
     {
       "n": 4,
       "id": "risk-parity",
