@@ -132,10 +132,10 @@ const sub = (title, desc, robots) => root.replace('<base href="./">', '<base hre
   .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
   .replace(/<link rel="canonical" href="([^"]*)">/, (m, u) => robots ? `<meta name="robots" content="${robots}">` : m.replace(u, u + 'prologue/'));
 fs.mkdirSync(path.join(OUT, 'prologue'), { recursive: true });
-fs.writeFileSync(path.join(OUT, 'prologue', 'index.html'), sub('Before you begin: why investing is personal | ModelLab', 'There is no perfect portfolio. There is yours. How ModelLab works and why investing is personal.', ''));
+fs.writeFileSync(path.join(OUT, 'prologue', 'index.html'), sub('Before You Begin | ModelLab', 'There is no perfect portfolio. There is yours. How ModelLab works and why investing is personal.', ''));
 fs.rmSync(path.join(OUT, 'journal'), { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'journal'), { recursive: true });
-fs.writeFileSync(path.join(OUT, 'journal', 'index.html'), sub('My journal | ModelLab', 'Your investing journal: stops you have visited, your notes and your principles. Saved on your device.', 'noindex,follow'));
+fs.writeFileSync(path.join(OUT, 'journal', 'index.html'), sub('My Journal | ModelLab', 'Your investing journal: stops you have visited, your notes and your principles. Saved on your device.', 'noindex,follow'));
 const srcIdx = read(path.join(SRC, 'index.html'));
 const a = srcIdx.indexOf('var MODELS=[') + 'var MODELS='.length, b = srcIdx.indexOf('\n];', a) + 2;
 const MODELS = new Function('return ' + srcIdx.slice(a, b))();

@@ -273,11 +273,8 @@ body.jr .av.sm span{font-size:12px;color:var(--signal)}
 body.jr .car-b{border:1px solid #7A808A}
 
 /* ===== v3: gentle snap, cleaner mobile, more motion ===== */
-/* snap: proximity (never mandatory) so sections settle cleanly without fighting the scroll */
-html:has(body.jr.home){scroll-snap-type:y proximity}
-body.jr.home [data-jr="home"] .jr-hero,body.jr.home .hb,body.jr.home .jr-home-line,body.jr.home .ctaband,body.jr.home .faq{scroll-snap-align:start}
-html:has(body.jr:not(.home)){scroll-snap-type:y proximity}
-body.jr .jr-band,body.jr .jr-tail{scroll-snap-align:start}
+/* snap: CSS snap is off; journal.js does a light settle instead (only when you stop within ~64px of a section edge) */
+html:has(body.jr){scroll-snap-type:none}
 
 /* signature: the eight line colors draw under the headline, then one train crosses (once, ~1.6s) */
 .jr-sig{position:relative;display:flex;gap:4px;margin:20px 0 0;max-width:520px;height:8px}
@@ -347,8 +344,6 @@ body.jr .jr-band,body.jr .jr-tail{scroll-snap-align:start}
   .jr-sig b{display:none}
   .jr-btn.pri:after{display:none}
 }
-/* the page top is a snap point too, so loading a page never jumps past the header */
-body.jr{scroll-snap-align:start}
 @media(max-width:699px){.jr-band .jr-band-in .jr-badge{--s:44px}.jr-band .jr-band-in .jr-badge b{display:inline}.jr-band .jr-band-in .jr-badge i{font-size:13px}}
 
 /* ===== v4: the ride — boarding screen, tunnel hero, next-station sign, doors ===== */

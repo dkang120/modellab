@@ -350,3 +350,65 @@
   new MutationObserver(function(){ decorate(); }).observe(view, {childList: true});
   if (/^#(journal|prologue)/.test(ML.curH())) ML.rerender(); else decorate();
 })();
+
+/* ---------- gentle settle: a very slight snap ----------
+   Replaces CSS scroll-snap (which grabbed too hard and fought the scroll).
+   After you stop scrolling, if a section edge (or the page top) is within RANGE px
+   of the top of the screen, the page glides that last bit. Otherwise nothing happens. */
+(function(){
+  var RANGE = 64, IDLE = 200, DUR = 340;
+  var SEL = 'body.jr.home .hb,body.jr.home .jr-home-line,body.jr.home .ctaband,body.jr.home .faq,body.jr .jr-band,body.jr .jr-tail';
+  var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  var timer = 0, raf = 0, gliding = false, touching = false;
+
+  function go(y){ try { window.scrollTo({top: y, behavior: 'instant'}); } catch(e){ window.scrollTo(0, y); } }
+  function stop(){ if (gliding) { cancelAnimationFrame(raf); gliding = false; } }
+
+  function glide(dy){
+    var y0 = window.scrollY, t0 = performance.now(); gliding = true;
+    (function step(now){
+      if (!gliding) return;
+      var p = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - p, 3);
+      go(y0 + dy * e);
+      if (p < 1) raf = requestAnimationFrame(step); else gliding = false;
+    })(t0);
+  }
+
+  function settle(){
+    if (rm.matches || touching || gliding || !document.body.classList.contains('jr')) return;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    var y = window.scrollY, maxY = document.documentElement.scrollHeight - innerHeight;
+    if (y >= maxY - 2) return;                       // at the very bottom: leave it
+    var best = y <= RANGE ? -y : Infinity;           // page top counts, so the header never gets clipped
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      if (!els[i].offsetParent) continue;
+      var d = els[i].getBoundingClientRect().top;
+      if (Math.abs(d) < Math.abs(best)) best = d;
+    }
+    if (Math.abs(best) > RANGE || Math.abs(best) < 2) return;
+    best = Math.max(-y, Math.min(best, maxY - y));
+    glide(best);
+  }
+
+  addEventListener('scroll', function(){ if (gliding) return; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, {passive: true});
+  addEventListener('wheel', stop, {passive: true});
+  addEventListener('keydown', stop);
+  addEventListener('touchstart', function(){ touching = true; stop(); clearTimeout(timer); }, {passive: true});
+  addEventListener('touchend', function(){ touching = false; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, {passive: true});
+  addEventListener('hashchange', function(){ stop(); clearTimeout(timer); });
+})();
+
+/* ---------- away title: after 3s in another tab, the tab nudges you back ---------- */
+(function(){
+  var AWAY = '👀 your buddy’s waiting', real = document.title, t = 0, away = false;
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) {
+      real = document.title;
+      t = setTimeout(function(){ away = true; document.title = AWAY; }, 3000);
+    } else {
+      clearTimeout(t);
+      if (away) { away = false; document.title = real; }
+    }
+  });
+})();
