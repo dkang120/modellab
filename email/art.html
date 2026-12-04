@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+:root{--night:#0E1117;--car:#161A22;--seat:#262B36;--rail:#2A2F3A;--dim:#CDD1D9;--signal:#F0F2F6;--buddy:#8F76D6;--buddy-ink:#BBAAF7;--green:#41DCA5;
+--f:"Liberation Sans",Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#000;font-family:var(--f);color:var(--signal);-webkit-font-smoothing:antialiased}
+.art{position:relative;width:600px;overflow:hidden;background:var(--car)}
+.grid{position:absolute;inset:0;background-image:radial-gradient(circle,#30364A 1.2px,transparent 1.4px);background-size:20px 20px;background-position:10px 10px}
+/* wordmark: ink box 48,48 → height 32 (reference logo 206x32) */
+.logo{position:absolute;left:45px;top:43px;font:700 45.5px/45.5px var(--f);letter-spacing:-.035em;color:var(--signal)}
+#hero{height:750px}
+#hero svg{position:absolute;left:0;top:0}
+/* board: full bleed, rows on the 48px text column */
+#board{height:400px;background:var(--car)}
+.bh{position:absolute;left:48px;right:48px;top:40px;display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.bh b{color:var(--signal);font-weight:700}
+.lamp{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:0}
+.rows{position:absolute;left:48px;right:48px;top:72px}
+.row{display:flex;align-items:center;height:56px;border-top:1px solid var(--rail)}
+.k{width:120px;flex:none;font:700 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.v{flex:1;display:flex;gap:4px;align-items:center}
+.flap{display:inline-block;background:linear-gradient(#232937 0 50%,#0E1117 50% 100%);border-radius:3px;padding:7px 8px;font:700 18px/1 var(--f);color:var(--signal);letter-spacing:.02em}
+.flap.go{background:var(--green);color:var(--night)}
+.meter{display:flex;gap:6px}.meter i{display:block;width:28px;height:10px;border-radius:5px;background:var(--seat)}
+.note{font:400 14px/1 var(--f);color:var(--dim);margin-left:12px}
+/* phone close-up: bleeds off the bottom like the reference's product crop */
+#phone{height:750px}
+.frame{position:absolute;left:66px;top:84px;width:468px;height:800px;border-radius:58px;background:#05070A;border:1px solid #3A404C;padding:14px;box-shadow:0 50px 100px -30px rgba(143,118,214,.4)}
+.scr{width:100%;height:100%;border-radius:46px;background:var(--night);overflow:hidden}
+.top{padding:30px 26px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rail)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--buddy-ink);color:var(--night);display:flex;align-items:center;justify-content:center;font:700 16px/1 var(--f)}
+.top b{font-size:18px}.top small{display:block;font-size:13px;color:var(--green);margin-top:3px}
+.msgs{padding:24px 20px;display:flex;flex-direction:column;gap:10px}
+.stamp{align-self:center;font:700 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:#9AA0AA;margin:0 0 6px}
+.bub{margin:0;max-width:76%;padding:13px 18px;font-size:19px;line-height:1.36;border-radius:22px}
+.in{align-self:flex-start;background:var(--seat);border-bottom-left-radius:6px}
+.out{align-self:flex-end;background:var(--buddy-ink);color:var(--night);border-bottom-right-radius:6px}
+.typing{align-self:flex-start;background:var(--seat);border-radius:22px;border-bottom-left-radius:6px;padding:16px 18px;display:flex;gap:6px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#9AA0AA}.typing i:nth-child(2){opacity:.7}.typing i:nth-child(3){opacity:.45}
+/* ring strip: 8 rings 22px, 42px pitch (reference social row) */
+#rings{width:316px;height:22px;background:var(--night)}
+</style></head>
+<body>
+<div id="hero" class="art"><div class="grid"></div><svg id="map" width="600" height="750" viewBox="0 0 600 750"></svg><div class="logo">modellab</div></div>
+<div id="board" class="art"><div class="bh"><span><span class="lamp"></span><b>departures</b></span><span id="bnum"></span></div><div class="rows" id="rows"></div></div>
+<div id="phone" class="art"><div class="grid"></div><div class="frame"><div class="scr">
+  <div class="top"><div class="av">ml</div><div><b>your buddy</b><small>online</small></div></div>
+  <div class="msgs">
+    <span class="stamp">thu 9:00 am</span>
+    <p class="bub in">new drop just pulled in</p>
+    <p class="bub in">this week's model is up in the library. 2 min read, zero jargon</p>
+    <p class="bub out">ok but is it for me</p>
+    <p class="bub in">tell me what you're working with and i'll tell you straight</p>
+    <p class="bub out">bet. 22, first job, $50 a week</p>
+    <div class="typing"><i></i><i></i><i></i></div>
+  </div></div></div></div>
+<svg id="rings" class="art" width="316" height="22" viewBox="0 0 316 22"></svg>
+<script>
+var D=JSON.parse(decodeURIComponent((location.search.match(/[?&]d=([^&]*)/)||[,'%7B%7D'])[1]));
+var C=D.color||'#00AC9B',pad=('0'+D.n).slice(-2),NS='http://www.w3.org/2000/svg';
+var LINES=['#B5B5AC','#FF9500','#00AC9B','#009BBF','#F62E36','#C1A470','#00BB85','#8F76D6'];
+function el(svg,tag,a){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e;}
+var svg=document.getElementById('map');
+function path(d,c,w,op){el(svg,'path',{d:d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',opacity:op||1});}
+// product shot: the line map, centered in the frame below the wordmark
+var CY=430,X=[70,130,190,250,350,410,470,530];
+LINES.forEach(function(c,i){if(c===C)return;var x=X[i],u=x<300?-1:1;
+  path('M'+x+' 210 L'+x+' '+(CY-110)+' L'+(x+u*30)+' '+(CY-80)+' L'+(x+u*30)+' '+(CY+90)+' L'+x+' '+(CY+120)+' L'+x+' 660',c,7,.55);});
+path('M-20 '+(CY+40)+' L150 '+(CY+40)+' L190 '+CY+' L410 '+CY+' L450 '+(CY+40)+' L620 '+(CY+40),'#8F76D6',10);
+path('M300 200 L300 670',C,10);
+[[110,CY+40],[230,CY],[370,CY],[500,CY+40]].forEach(function(p){el(svg,'circle',{cx:p[0],cy:p[1],r:9,fill:'#fff',stroke:'#8F76D6','stroke-width':5});});
+el(svg,'circle',{cx:300,cy:CY,r:78,fill:'#fff',stroke:C,'stroke-width':18});
+function t(y,s,size){var e=el(svg,'text',{x:300,y:y,'text-anchor':'middle','font-family':'Liberation Sans,Arial,sans-serif','font-weight':700,'font-size':size,fill:'#0E1117'});e.textContent=s;}
+t(CY-10,'LD',32);t(CY+38,pad,48);
+// board
+document.getElementById('bnum').textContent='lab drop #'+pad;
+function flaps(s,c){return s.split(' ').map(function(w){return '<span class="flap'+(c?' '+c:'')+'">'+w+'</span>';}).join('');}
+function meter(n,c){var h='<span class="meter">';for(var i=1;i<=5;i++)h+='<i style="'+(i<=n?'background:'+c:'')+'"></i>';return h+'</span>';}
+var R=[['model',flaps(D.name.toUpperCase())],['risk',meter(D.risk,'#F62E36')+'<span class="note">'+D.risk+' of 5</span>'],['effort',meter(D.effort,C)+'<span class="note">'+D.effort+' of 5</span>'],['holds',flaps(D.holds)],['status',flaps('NOW BOARDING','go')]];
+document.getElementById('rows').innerHTML=R.map(function(r){return '<div class="row"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>';}).join('');
+// shrink model flaps if too wide
+(function(){var v=document.querySelector('.row .v');var s=18;while(v.scrollWidth>v.clientWidth&&s>12){s--;v.querySelectorAll('.flap').forEach(function(f){f.style.fontSize=s+'px';});}})();
+// rings strip
+var rs=document.getElementById('rings');
+LINES.forEach(function(c,i){el(rs,'circle',{cx:11+i*42,cy:11,r:8.5,fill:'#fff',stroke:c,'stroke-width':4});});
+</script>
+</body></html>
