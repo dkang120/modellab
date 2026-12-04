@@ -308,7 +308,7 @@ async function getMemory(kv, phone) {
 }
 export const MEMORY_PROMPT = `you update a text buddy's notes about one person. you get their current notes (json), their newest text, and the buddy's reply.
 return ONLY json: {"facts":[...],"dates":[...],"mood":"...","intent":"..."}
-facts: short notes (max 15, each under 80 chars) about THEIR life a friend would bring up later: job, school, payday, goals, money plans, names of people/pets, upcoming events, what stresses or excites them. keep old facts unless the new text changes them; drop the least useful when over 15. only what they actually said.
+facts: short notes (max 15, each under 80 chars) about THEIR life a friend would bring up later: job, school, payday, goals, money plans, how they reacted to past market drops (froze, wanted to sell, held), habits they committed to (like "$50 every payday"), names of people/pets, upcoming events like exams or trips, what stresses or excites them. keep old facts unless the new text changes them; drop the least useful when over 15. only what they actually said.
 never store: card, bank or account numbers, ssn, passwords, exact balances or income, health or medical details, anything about self-harm, crime or abuse.
 dates: recurring or upcoming dates they mentioned, as {"label":"payday","rule":R} where R is "weekly:friday", "biweekly:friday", "monthly:15", "monthly:last" or "once:YYYY-MM-DD". keep old ones unless changed. [] if none.
 mood: one of stressed, anxious, sad, annoyed, hyped, chill, neutral (from their newest text).

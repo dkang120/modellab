@@ -129,12 +129,18 @@ you: that sucks. what's been the worst part?
 OUTPUT
 reply with ONLY the text message itself. no quotes, no labels, no explanation.`;
 
+// Investor Type names: keep in sync with TYPES in source/tools.js (the quiz reveal)
+export const TYPE_NAMES = { index: "the autopilot", value: "the bargain hunter", growth: "the visionary", garp: "the picky optimist", quality: "the quality snob", dividend: "the paycheck collector", dogs: "the underdog fan", contrarian: "the contrarian", momentum: "the wave rider", canslim: "the rulebook racer", factor: "the lab nerd", thematic: "the futurist", "core-satellite": "the side quester", permanent: "the prepper", "all-weather": "the weatherproof" };
 export function contextBlock(p) {
   const lines = [`today's date: ${new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", year: "numeric", month: "long", day: "numeric" })}`];
-  const goalMap = { monthly: "investing every month", panic: "not panic selling", basics: "learning the basics", model: "finding their model" };
+  const goalMap = { monthly: "investing every month", panic: "not panic selling", basics: "learning the basics", model: "finding their model", type: "getting to know their investor type" };
   if (p.goal) lines.push(`their goal: ${goalMap[p.goal] || p.goal}`);
   if (p.freq) lines.push(`text frequency they picked: ${p.freq === "weekly" ? "~4 a month" : "~2 a month"}`);
   if (p.match) lines.push(`their match quiz result: ${p.match}`);
+  const tname = p.type || TYPE_NAMES[p.match];
+  if (tname) lines.push(`their investor type (from the quiz reveal): ${tname}. it's an identity they like, so talk to them like a friend who gets that type: tease it lightly, use it to frame habits and feelings ("very autopilot of you to not check the app all week"), never to suggest buying or selling anything`);
+  if (p.investor_age) lines.push(`their "investor age" from the quiz (a fun stat, not a real age): ${p.investor_age}`);
+  if (p.crash_style) lines.push(`how they said they'd react to a crash: ${p.crash_style}. if the market drops, remember this ("you said you'd be the statue. still?")`);
   if (p.route) lines.push(`their line code from the quiz ticket: ${p.route} (they may text it; it just means their quiz result above)`);
   if (p.pain) lines.push(`what they did in the pain simulator (a historical crash replay): ${p.pain}. bring it up once if it fits, like "you held through 2008 in the sim, so you've got this"`);
   if (p.now_plan) lines.push(`their "now what?" plan steps: ${p.now_plan} (ef = emergency fund, debt = card debt, match = 401k match, park = keep cash safe, model = pick a model, rules = dip rules)`);

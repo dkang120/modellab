@@ -1,11 +1,11 @@
 /* Per-route title and description. Used by the browser (index.html) and by scripts/build_pages.mjs. */
 (function(root){
 var D={
- home:['ModelLab — your investing buddy','A friend you text about investing. Find an approach that fits you, and stay calm when the market drops. Free, education only.'],
+ home:['ModelLab — find your investor type','Find your investor type and investor age in 2 minutes, then get a free text buddy that remembers your goal, your payday and your type. Education only.'],
  library:['Model Library | ModelLab','Browse investing styles like index, value, growth, dividend and all-weather, each with an example portfolio. Educational only.'],
  compare:['Compare Models | ModelLab','Compare up to four investing models on risk, effort, growth and holdings, and find the style that fits you. Educational only.'],
  tools:['Tools | ModelLab','Match a model to how you behave, live through a real market crash, then get a plan you can act on. Educational only.'],
- match:['Match Quiz | ModelLab','Six questions about how you would actually behave, matched to the investing models that fit. Educational only.'],
+ match:['What’s Your Investor Type? | ModelLab','Six questions, two minutes: get your investor type, your investor age and your crash era, built on real rule-based strategies. Educational only.'],
  pain:['Pain Simulator | ModelLab','Invest right before a real crash and decide in real time whether to sell, hold or buy more. Educational only.'],
  stress:['Stress Test | ModelLab','See how each investing model fell in the dot-com bust, 2008, covid and more, side by side. Educational only.'],
  implement:['Implement It | ModelLab','Turn an investing model into exact dollar amounts, share counts and a rebalance plan. Educational only.'],

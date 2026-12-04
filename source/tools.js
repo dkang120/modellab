@@ -238,11 +238,97 @@ function matchTicket(m){
   return '<div class="tk" aria-label="Your ticket: line '+code+', '+esc(m.name)+'"><div class="tk-l"><p class="tk-k">your line</p><p class="tk-c">'+code+'</p></div><div class="tk-r"><b>'+esc(m.name)+'</b><span>risk '+m.risk+'/5 \u00b7 effort '+m.effort+'/5 \u00b7 '+esc(m.horizon)+'</span>'+
    '<a class="btn pri sm" href="#text" data-route="'+code+'">text the buddy about '+code+' \u2192</a><small>your buddy gets your line, so the first text is about you, not generic tips</small></div></div>';
 }
+
+/* ---------- Investor Type: the shareable reveal after the quiz ----------
+   One type per model (the model is the real, rule-based strategy; the type is its personality).
+   Colors are journal line colors, stored without '#' so build_journal's color remap leaves them alone; text on them is always night #0E1117 (DESIGN-JOURNAL rule 3). Purple stays buddy-only. */
+var TYPES={
+ index:{n:'the autopilot',v:'set it, forget it, sleep like a baby',c:'00AC9B'},
+ value:{n:'the bargain hunter',v:'only buys on sale. stocks included',c:'FF9500'},
+ growth:{n:'the visionary',v:'bets on who wins the next ten years',c:'F62E36'},
+ garp:{n:'the picky optimist',v:'wants growth, refuses to overpay for it',c:'C1A470'},
+ quality:{n:'the quality snob',v:'only owns the best-run companies. no exceptions',c:'009BBF'},
+ dividend:{n:'the paycheck collector',v:'gets paid to wait. every quarter',c:'00BB85'},
+ dogs:{n:'the underdog fan',v:'backs giants while they’re out of style',c:'FF9500'},
+ contrarian:{n:'the contrarian',v:'buys what everyone else is panic-selling',c:'F62E36'},
+ momentum:{n:'the wave rider',v:'rides what’s already working, bails when it stops',c:'009BBF'},
+ canslim:{n:'the rulebook racer',v:'fast leaders, strict rules for when to leave',c:'F62E36'},
+ factor:{n:'the lab nerd',v:'trusts the data over the hype',c:'00AC9B'},
+ thematic:{n:'the futurist',v:'invests in the world it wants to live in',c:'C1A470'},
+ 'core-satellite':{n:'the side quester',v:'a safe main quest with a few side quests',c:'00BB85'},
+ permanent:{n:'the prepper',v:'ready for every kind of economy',c:'B5B5AC'},
+ 'all-weather':{n:'the weatherproof',v:'built to stay calm in any storm',c:'009BBF'}
+};
+function typeOf(id){var m=ML.byId[id]||{},t=TYPES[id]||{};return {id:id,n:t.n||String(m.name||'').toLowerCase(),v:t.v||m.tag||'',c:'#'+(t.c||'FF9500'),m:m};}
+/* investor age: how old your answers "invest". more drop tolerance, a longer runway and more growth = younger. for fun, not a rating */
+function invAge(){var T=Q.a[0]||0.2,Y=Q.a[1]||5,G=Q.a[3]||3,yr={2:0,5:6,10:12,20:18}[Y];if(yr==null)yr=6;
+  return Math.max(18,Math.min(80,Math.round(72-T*60-yr-(G-2)*6)));}
+function ageLine(a){return a<30?'young and fearless with money':a<45?'steady, with a little spice':a<60?'seasoned. you’ve seen things':'grandparent energy. respectfully';}
+var CRASH={'0.1':{n:'the exit runner',v:'sells before the alarm finishes ringing'},'0.2':{n:'the half-outer',v:'takes some chips off the table, keeps the rest'},'0.3':{n:'the statue',v:'doesn’t flinch. doesn’t touch it'},'0.45':{n:'the dip collector',v:'sees -30% and goes shopping'}};
+function crashEra(){return CRASH[String(Q.a[0])]||CRASH['0.3'];}
+var RV={i:0,ph:'',ok:false,err:'',done:false,busy:false},RV_N=6;
+function revealSlides(r){
+  var t=typeOf(r[0].m.id),age=invAge(),cr=crashEra(),fr=typeOf(r[1].m.id),wo=typeOf(r[r.length-1].m.id),hold=(t.m.hold||[]).slice(0,5);
+  try{localStorage.setItem('ml_type',t.n);localStorage.setItem('ml_age',String(age));localStorage.setItem('ml_crash',cr.n);}catch(e){}
+  return [
+   '<p class="itp-k">your investor type</p><p class="itp-big">'+esc(t.n)+'</p><p class="itp-v">'+esc(t.v)+'</p><p class="itp-s">built on '+esc(t.m.name)+', a real rule-based strategy</p>',
+   '<p class="itp-k">your investor age</p><p class="itp-num">'+age+'</p><p class="itp-v">you invest like you’re '+age+'. '+esc(ageLine(age))+'</p><p class="itp-s">from how you said you’d handle drops, time and growth</p>',
+   '<p class="itp-k">your crash era</p><p class="itp-big">'+esc(cr.n)+'</p><p class="itp-v">'+esc(cr.v)+'</p><p class="itp-s">your type’s toughest stretch historically: '+esc(String(t.m.worst||'').toLowerCase())+'</p>',
+   '<p class="itp-k">your type’s top 5</p><ol class="itp-list">'+hold.map(function(h){return '<li><b>'+esc(h[0])+'</b><span>'+esc(h[1])+'</span><i>'+h[2]+'%</i></li>';}).join('')+'</ol><p class="itp-s">the example portfolio, not a pick for you. educational only</p>',
+   '<p class="itp-k">your people</p><p class="itp-v itp-pair"><span>gets you</span><b>'+esc(fr.n)+'</b></p><p class="itp-v itp-pair"><span>chaos with</span><b>'+esc(wo.n)+'</b></p><p class="itp-s">send it to a friend and see what they get</p>'+
+     '<div class="itp-btns"><button class="itp-b" data-t-share="type">save my card</button><button class="itp-b ghost" data-t-link="match">copy quiz link</button></div>',
+   revealSignup(t)
+  ];
+}
+function revealSignup(t){
+  if(RV.done)return '<p class="itp-k">you’re in 🔒</p><p class="itp-big">check your phone</p><p class="itp-v">your buddy already knows you’re '+esc(t.n)+'. first text is on the way. reply STOP anytime</p>';
+  return '<p class="itp-k">one more thing</p><p class="itp-big">your buddy already knows your type</p><p class="itp-v">want it to text you like a friend who gets '+esc(t.n)+'? free, about 2 texts a month</p>'+
+   '<form class="itp-form" data-rvform="1" novalidate><label class="sr" for="rv-ph">Mobile number</label><input id="rv-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(RV.ph)+'">'+
+   '<label class="bd-cons itp-cons"><input type="checkbox" id="rv-ok"'+(RV.ok?' checked':'')+'><span>'+ML.smsConsent('low')+'</span></label>'+
+   '<button class="itp-go" type="submit"'+(RV.busy?' disabled':'')+'>'+(RV.busy?'locking in…':'text me')+' ›</button><p class="bd-err itp-err" role="alert">'+esc(RV.err)+'</p></form>';
+}
+function revealHtml(r){
+  var t=typeOf(r[0].m.id),sl=revealSlides(r),i=Math.min(RV.i,sl.length-1);
+  return '<section class="itp" style="--tc:'+t.c+'" aria-roledescription="carousel" aria-label="your investor type, slide '+(i+1)+' of '+sl.length+'">'+
+   '<div class="itp-bars">'+sl.map(function(x,j){return '<i class="'+(j<i?'on':j===i?'now':'')+'"></i>';}).join('')+'</div>'+
+   '<div class="itp-card'+(i===sl.length-1?' last':'')+'" aria-live="polite">'+sl[i]+'</div>'+
+   '<div class="itp-nav">'+(i>0?'<button class="itp-b ghost" data-rv="-1" aria-label="previous">‹</button>':'<span></span>')+(i<sl.length-1?'<button class="itp-b" data-rv="1">next ›</button>':'<button class="itp-b ghost" data-rv="0">replay</button>')+'</div></section>'+
+   '<p class="itp-more"><a href="#rv-full" data-jump="#rv-full">see the full breakdown ↓</a></p>';
+}
+function typeCard(){
+  var r=matchRank(),t=typeOf(r[0].m.id),age=invAge(),cr=crashEra();
+  return Promise.all([document.fonts.load('700 120px Helvetica')]).catch(function(){}).then(function(){
+    var W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),F='Helvetica,Arial,sans-serif',ink='rgb(14,17,23)';
+    g.fillStyle=t.c;g.fillRect(0,0,W,H);
+    g.fillStyle=ink;g.textBaseline='alphabetic';
+    g.font='700 40px '+F;g.fillText('modellab',90,150);
+    g.font='500 44px '+F;g.fillText('my investor type',90,420);
+    var fs=150;g.font='800 '+fs+'px '+F;var ln=wrapLines(g,t.n,900);while(ln.length>3&&fs>90){fs-=10;g.font='800 '+fs+'px '+F;ln=wrapLines(g,t.n,900);}
+    ln.forEach(function(l,i){g.fillText(l,84,420+(fs*0.98)*(i+1));});
+    var y=420+fs*0.98*ln.length+90;g.font='500 46px '+F;wrapLines(g,t.v,900).slice(0,2).forEach(function(l){g.fillText(l,90,y);y+=60;});
+    y+=80;g.fillRect(90,y,900,6);y+=110;
+    g.font='500 40px '+F;g.fillText('investor age',90,y);g.fillText('crash era',560,y);y+=110;
+    g.font='800 110px '+F;g.fillText(String(age),84,y);g.font='800 58px '+F;wrapLines(g,cr.n,440).slice(0,2).forEach(function(l,i){g.fillText(l,560,y-50+i*64);});
+    y+=150;g.fillRect(90,y,900,6);
+    g.font='500 40px '+F;g.fillText('what’s yours?',90,H-200);g.font='700 44px '+F;g.fillText(shortUrl('tools/match/'),90,H-140);
+    return new Promise(function(res){cv.toBlob(res,'image/png');});
+  });
+}
+function rvSubmit(){
+  var raw=(document.getElementById('rv-ph')||{}).value||'',ok=!!(document.getElementById('rv-ok')||{}).checked,ph=ML.normPhone(raw);RV.ph=raw;RV.ok=ok;
+  if(!ph){RV.err='that number looks off. try a US mobile, like 555 123 4567';ML.rerender();return;}
+  if(!ok){RV.err='check the box so we’re allowed to text you';ML.rerender();return;}
+  var r=matchRank(),t=typeOf(r[0].m.id);RV.err='';RV.busy=true;ML.rerender();
+  if(window.mlTrack)mlTrack('sms_onboarding_started',{source:'quiz_reveal'});
+  ML.smsJoin(ph,'type','low','modellab.reveal',function(){RV.busy=false;RV.done=true;ML.rerender();},function(m){RV.busy=false;RV.err=m;ML.rerender();},
+    {modellab_type:t.n,investor_age:invAge(),crash_style:crashEra().n,modellab_top_match:t.id});
+}
+document.addEventListener('submit',function(e){if(!e.target.getAttribute||!e.target.getAttribute('data-rvform'))return;e.preventDefault();rvSubmit();});
 function viewMatch(){
   if(hState!=='ready')return loadingView('Match Quiz.','Find the models that fit how you would actually behave.');
   if(Q.done){
     var r=matchRank(),top=r.slice(0,3),avoid=r.slice().reverse().filter(function(x){return x.flag.length;}).slice(0,2),bg=['mint','yellow','peach'];
-    return head('Your matches.','Based on your answers and how each model behaved in real history.')+
+    return '<div class="wrap">'+revealHtml(r)+'</div>'+'<div id="rv-full"></div>'+head('Your matches.','Based on your answers and how each model behaved in real history.')+
     '<div class="stack">'+matchTicket(top[0].m)+'<div class="tl-res">'+top.map(function(x,i){return '<a class="tl-hit" style="background:var(--'+bg[i]+')" href="#m-'+x.m.id+'"><span class="n">'+(i+1)+'</span><div><b>'+esc(x.m.name)+'</b><span class="w">'+esc(x.m.tag)+'</span><span class="w"><em>why it matched:</em> '+esc(matchWhy(x))+'</span><span class="w"><em>where it struggles:</em> '+esc(x.m.worst)+'. '+esc(x.m.cons[0])+'</span><span class="w">'+esc(x.why[0]||'')+'</span>'+(x.flag.length?'<span class="w">Watch out: '+esc(x.flag.join('; '))+'</span>':'')+'</div><span class="v">View →</span></a>';}).join('')+'</div>'+
     '<div class="panel sh nb"><h2 style="font-size:22px">Explore next</h2><p class="b" style="margin-top:8px">Line your top 3 up side by side: philosophy, risk, what you must tolerate, trade-offs.</p><div class="btns" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri sm" data-t-cmp3="'+top.map(function(x){return x.m.id;}).join(',')+'">Compare my top 3</button></div></div>'+
     (avoid.length?'<div class="panel sh"><h2 style="font-size:22px">Likely poor fits</h2><p class="note" style="margin-top:6px">These clashed most with your answers.</p><div class="tl-bars" style="margin-top:8px">'+avoid.map(function(x){return '<p style="margin:10px 0"><b>'+esc(x.m.name)+'</b> <span style="color:var(--muted)">— '+esc(x.flag.join('; '))+'</span></p>';}).join('')+'</div></div>':'')+
@@ -703,13 +789,15 @@ function painQuery(){
 function cap(e,sel){return e.target.closest&&e.target.closest(sel);}
 document.addEventListener('click',function(e){
   var shb=cap(e,'[data-t-share]');if(shb){var kind=shb.getAttribute('data-t-share'),card=kind==='pain'?painCard():matchCard(),o=shb.textContent;shb.textContent='Making image…';shb.disabled=true;
+    if(kind==='type'){typeCard().then(function(b){shb.textContent=o;shb.disabled=false;if(window.mlTrack)mlTrack('type_card_shared',{type:matchRank()[0].m.id});shareOut(b,'my-investor-type.png','my investor type, per ModelLab. what\u2019s yours?',new URL('tools/match/',document.baseURI).href);});return;}
     shareCard(card).then(function(b){shb.textContent=o;shb.disabled=false;shareOut(b,'modellab-'+kind+'.png',kind==='pain'?'I tried the ModelLab pain simulator. Can you hold?':'My ModelLab investing style match.',kind==='pain'?painLink():new URL('tools/match/',document.baseURI).href);});return;}
   var lkb=cap(e,'[data-t-link]');if(lkb){copyTxt(lkb.getAttribute('data-t-link')==='pain'?painLink():new URL('tools/match/',document.baseURI).href,lkb);return;}
+  var rvb=cap(e,'[data-rv]');if(rvb){var d=Number(rvb.getAttribute('data-rv'));RV.i=d===0?0:Math.max(0,Math.min(RV_N-1,RV.i+d));if(window.mlTrack)mlTrack('type_slide',{i:RV.i});ML.rerender();return;}
   var el;
-  if((el=cap(e,'[data-t-q]'))){var j=Number(el.getAttribute('data-t-q'));if(Q.i===0&&window.mlTrack)mlTrack('quiz_started');Q.a[Q.i]=QZ[Q.i].a[j][1];if(Q.i<QZ.length-1)Q.i++;else Q.done=true;qzKeep();if(Q.done){markProg('match');if(window.mlEpAfter)mlEpAfter('quiz');if(window.mlTrack)mlTrack('quiz_completed',{top_match:matchRank()[0].m.id});}ML.rerender();if(Q.done)qzSave();return;}
+  if((el=cap(e,'[data-t-q]'))){var j=Number(el.getAttribute('data-t-q'));if(Q.i===0&&window.mlTrack)mlTrack('quiz_started');Q.a[Q.i]=QZ[Q.i].a[j][1];if(Q.i<QZ.length-1)Q.i++;else Q.done=true;qzKeep();if(Q.done){RV.i=0;markProg('match');if(window.mlTrack)mlTrack('quiz_completed',{top_match:matchRank()[0].m.id});}ML.rerender();if(Q.done)qzSave();return;}
   var c3=cap(e,'[data-t-cmp3]');if(c3){ML.setCmp(c3.getAttribute('data-t-cmp3').split(','));ML.go('#compare');return;}
   if(cap(e,'[data-t-qback]')){Q.i=Math.max(0,Q.i-1);Q.a.length=Q.i;qzKeep();ML.rerender();return;}
-  if(cap(e,'[data-t-qreset]')){Q={i:0,a:[],done:false,saved:0};qzKeep();ML.rerender();window.scrollTo({top:0,behavior:'instant'});return;}
+  if(cap(e,'[data-t-qreset]')){Q={i:0,a:[],done:false,saved:0};RV.i=0;RV.done=false;RV.err='';qzKeep();ML.rerender();window.scrollTo({top:0,behavior:'instant'});return;}
   if((el=cap(e,'[data-t-psc]'))){if(el.disabled)return;P.sc=el.getAttribute('data-t-psc');painReset();ML.rerender();return;}
   if(cap(e,'[data-t-pplay]')){if(!P.hold)return;if(P.pause!=null&&P.k===P.pause&&P.dec==null)return;if(P.done){painReset();}painPlay();return;}
   if(cap(e,'[data-t-pskip]')){if(!P.hold)return;painStop();P.k=P.len;P.done=true;if(P.pause!=null&&P.dec==null){P.dec='hold';P.decK=P.pause;}ML.rerender();return;}
@@ -760,3 +848,4 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){if(e.target.id==='pn-contrib'){P.contrib=Math.max(0,Math.min(100000,Number(e.target.value)||0));painReset();ML.rerender();return;}if(e.target.id==='pn-amt'){P.amt=Math.max(100,Number(e.target.value)||10000);painReset();ML.rerender();}});
 })();
+

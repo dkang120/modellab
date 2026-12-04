@@ -20,7 +20,7 @@
   var STOPS = [
     {n:'00', name:'before you begin',          tool:'why investing is personal',      color:'#B5B5AC', ref:'Hibiya',     to:'#prologue',  match:['prologue','about'],
       prompt:'what made you want to start investing?', buddy:'no rush. read this one first'},
-    {n:'01', name:'know yourself',             tool:'match quiz',                     color:'#FF9500', ref:'Ginza',      to:'#match',     match:['match'],
+    {n:'01', name:'know yourself',             tool:'investor type quiz',             color:'#FF9500', ref:'Ginza',      to:'#match',     match:['match'],
       prompt:'did your #1 match surprise you? why?', buddy:'be honest in the quiz. i use it when the market drops'},
     {n:'02', name:'explore the possibilities', tool:'model library',                  color:'#00AC9B', ref:'Namboku',    to:'#library',   match:['library','m-'],
       prompt:'which belief made the most sense to you, and why?', buddy:'read the why before the returns'},
@@ -208,14 +208,14 @@
   /* ---------- home: concept → buddy → the line → the rest ---------- */
   function homeHero(j){
     return '<section class="jr-hero jr-hero-ride"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hero-in">' +
-      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
+      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">you’re not bad with money. you just haven’t met your type.</h1>' +
       '<div class="jr-sig" aria-hidden="true">' + STOPS.map(function(s, i){ return '<i style="--c:' + s.color + ';--i:' + i + '"></i>'; }).join('') + '<b></b></div>' +
-      '<p class="jr-lede">hop on at any stop. your journal remembers where you’ve been, and your buddy rides along by text.</p>' +
-      '<div class="jr-cta"><a class="jr-btn pri" href="#text">get my text buddy →</a><a class="jr-link" href="#match">or start at stop 01</a></div>' +
+      '<p class="jr-lede">find your investor type in 2 minutes. then get a buddy who texts like a friend who actually remembers you: your goal, your payday, how you handled the last dip.</p>' +
+      '<div class="jr-cta"><a class="jr-btn pri" href="#match">find my type →</a><a class="jr-link" href="#text">or just text me</a></div>' +
       '<p class="jr-fine">free plan · reply STOP anytime · educational only, not investment advice</p></div>' +
       '<div class="jr-phone" aria-label="Example texts from the buddy"><div class="jr-phone-h">' + badge(STOPS[7], 'sm', true) + '<b>modellab buddy</b><small>example texts</small></div>' +
-      '<p class="jr-bub in" style="--d:0">market’s down today. you good?</p><p class="jr-bub out" style="--d:1">kinda wanna sell ngl</p>' +
-      '<p class="jr-bub in" style="--d:2">you wrote at stop 04 you’d hold. still true?</p><p class="jr-bub in" style="--d:3">this is the stop people get off early 🙃</p></div>' +
+      '<p class="jr-bub in" style="--d:0">payday was yesterday. still doing $50 a week?</p><p class="jr-bub out" style="--d:1">ya just did it</p>' +
+      '<p class="jr-bub in" style="--d:2">that’s 6 weeks straight. bargain hunter is locked in 🔒</p><p class="jr-bub in" style="--d:3">also how’d the econ final go</p></div>' +
       '</div><a class="jr-hud" href="#prologue" data-jr-hud="1"><span class="jr-hud-k">next station</span><span class="jr-hud-s"></span><span class="jr-arr" aria-hidden="true">\u2192</span></a></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
   }
   // returning riders: where you left off (only once at least one stop is saved)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="./">
-<title>ModelLab — your investing buddy</title>
+<title>ModelLab — find your investor type</title>
 <meta name="description" content="A friend you text about investing. Find an approach that fits you, and stay calm when the market drops. Free, education only.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -567,9 +567,12 @@ function pollHtml(sel){
 var BD_GOALS=[['monthly','investing every month'],['panic','not panic selling'],['basics','learning the basics'],['model','finding my model']];
 var BD_FREQ=[['low','only when it matters','~2 texts a month'],['weekly','keep me locked in','~4 texts a month']];
 var BD_ROT=['people locking in on their first $1k','people who almost sold in a dip','people investing every payday','people who hate finance bros'];
+function smsConsent(freq){return 'Yes, text me. By checking this box I agree to receive recurring automated marketing texts from ModelLab Text Buddy at this number (about '+(freq==='weekly'?'4':'2')+' a month), and I confirm I\u2019m 18 or older. Consent is not a condition of any purchase. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. Educational only, not investment advice. See our <a href="#sms-terms">SMS Terms</a> and <a href="#privacy">Privacy Policy</a>.';}
+function bdForm(b){return '<form class="bd-form" data-bdform="1" novalidate><label class="sr" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>'+smsConsent(b.freq)+'</span></label><p class="bd-price">'+esc(priceLine())+'</p><button class="bd-go" type="submit">lock in <span>›</span></button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';}
 function viewBuddy(){
   var b=state.bd,mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
-  var mm=mt&&byId[mt],msgs=[['in','hey! 👋'],['in','i’m modellab, your investing buddy, right in your texts'],['in','i text you when markets get wild so you don’t do anything you regret 😅']];
+  var mm=mt&&byId[mt],msgs=[['in','hey! 👋'],['in','i’m modellab, your investing buddy, right in your texts'],['in','i learn your type, your payday and your goals, then text you like a friend who actually remembers 👀']];
+  if(b.step===0&&!b.done)msgs.push(['in','drop your number and i’ll text first 🔒']);
   var acts='';
   if(b.quick){msgs.push(['out','just text me']);msgs.push(['in','bet. drop your number and you’re in 🔒']);}
   if(b.step>=1&&!b.quick)msgs.push(['out','yo let’s do this']);
@@ -584,11 +587,11 @@ function viewBuddy(){
   if(askM&&b.model)msgs.push(['out',b.model==='none'?'not sure yet':byId[b.model].name.toLowerCase()]);
   if(askM&&b.model)msgs.push(['in',b.model==='none'?'all good, we’ll find it together. drop your number and you’re in 🔒':'good pick. drop your number and you’re in 🔒']);
   if(b.done){msgs.push(['out','done ✅']);msgs.push(['in','you’re on the list 🔒']);msgs.push(['in','check your phone 📱 your first text is on the way (i don’t text late at night, so it might land in the morning). reply STOP anytime.']);}
-  if(b.step===0)acts='<button class="bd-go" data-bd="go">Continue <span>›</span></button><button class="bd-skip" data-bd="quick">skip the questions, just text me</button>'+textInHtml();
+  if(b.step===0&&!b.done)acts=bdForm(b)+'<button class="bd-skip" data-bd="go">or personalize it first (3 taps)</button>'+textInHtml();
   else if(b.step===1)acts='<div class="bd-opts">'+BD_GOALS.map(function(g){return '<button class="bd-o" data-bd="goal:'+g[0]+'">'+g[1]+'</button>';}).join('')+'</div>';
   else if(b.step===2)acts='<div class="bd-opts">'+BD_FREQ.map(function(f){return '<button class="bd-o" data-bd="freq:'+f[0]+'">'+f[1]+'<small>'+f[2]+'</small></button>';}).join('')+'</div>';
   else if(askM&&!b.model)acts='<div class="bd-opts">'+['index','all-weather','dividend','growth'].filter(function(id){return byId[id];}).map(function(id){return '<button class="bd-o" data-bd="model:'+id+'">'+esc(byId[id].name.toLowerCase())+'<small>risk '+byId[id].risk+'/5</small></button>';}).join('')+'<button class="bd-o" data-bd="model:none">not sure yet<small>i’ll help you pick</small></button></div><p class="bd-rot"><a href="#match">or take the 2 min match quiz</a></p>';
-  else if(!b.done)acts='<form class="bd-form" data-bdform="1" novalidate><label class="sr" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>Yes, text me. By checking this box I agree to receive recurring automated marketing texts from ModelLab Text Buddy at this number (about '+(b.freq==='weekly'?'4':'2')+' a month), and I confirm I\u2019m 18 or older. Consent is not a condition of any purchase. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. Educational only, not investment advice. See our <a href="#sms-terms">SMS Terms</a> and <a href="#privacy">Privacy Policy</a>.</span></label><p class="bd-price">'+esc(priceLine())+'</p><button class="bd-go" type="submit">lock in <span>›</span></button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';
+  else if(!b.done)acts=bdForm(b);
   else acts='<a class="bd-go" href="#library">browse the library <span>›</span></a>';
   var T0=0,seenN=b.seenN||0,bub=msgs.map(function(x,i){
     var fresh=i>=seenN,d=fresh?T0:0,pre='';
@@ -597,7 +600,7 @@ function viewBuddy(){
     var done=b.done&&x[1]==='done \u2705';
     return pre+'<div class="im '+x[0]+(x[0]==='out'?' pu':'')+(done?' bd-win':'')+(fresh?'':' bd-old')+'" style="animation-delay:'+d.toFixed(2)+'s">'+x[1]+'</div>';}).join('');
   b.seenN=msgs.length;
-  return '<div class="wrap"><div class="buddy"><div class="bd-intro"><p class="eyebrow">modellab text buddy</p><h1>an investing buddy for your first $1k.</h1><p>pick a goal and text frequency. no brokerage connection, no trades, no stock picks.</p></div><div class="bd-chat" aria-live="polite">'+bub+'</div>'+acts+
+  return '<div class="wrap"><div class="buddy"><div class="bd-intro"><p class="eyebrow">modellab text buddy</p><h1>your investing buddy. it actually knows you.</h1><p>it learns your type, your payday and your goals, then texts like a friend. no brokerage connection, no trades, no stock picks.</p></div>'+(b.step===0&&!b.done?acts+'<div class="bd-chat" aria-live="polite">'+bub+'</div>':'<div class="bd-chat" aria-live="polite">'+bub+'</div>'+acts)+
    (b.step===0?(promoOn()?'<p class="bd-promo">launch offer: unlimited replies through '+PROMO_END+' at 11:59 p.m. pacific. then the free plan includes 4 replies a month</p>':'')+'<p class="bd-rot">free plan · for <span id="bdrot">'+BD_ROT[0]+'</span></p>':'')+'</div>'+
    '<section class="bd-know nb"><h2 class="h2"><em>before you sign up</em>what your buddy is</h2><div class="bk-g">'+
    '<div><h3>it can</h3><ul><li>check in when the market drops</li><li>explain your model in plain english</li><li>nudge your plan on payday, if you ask</li><li>answer your questions, any time</li></ul></div>'+
@@ -634,7 +637,7 @@ function smsJoin(ph,goal,freq,source,ok,fail,extra){
      var bad=/phone|number|sms|mobile|country|region/i.test(kd+' '+kc);fail(bad?'that number can\u2019t get our texts. use your US cell number (not Google Voice, a landline or a non-US number)':'couldn\u2019t save that right now. try again in a sec?');});
 }
 function bdSubmit(){
-  var b=state.bd,raw=document.getElementById('bd-ph').value,ph=normPhone(raw),ok=document.getElementById('bd-ok').checked;b.ph=raw;b.ok=ok;
+  var b=state.bd;if(!b.goal)b.goal='model';if(!b.freq)b.freq='low';var raw=document.getElementById('bd-ph').value,ph=normPhone(raw),ok=document.getElementById('bd-ok').checked;b.ph=raw;b.ok=ok;
   if(!ph){b.err='that number looks off. try a US mobile, like 555 123 4567';inlineErr('.bd-err',b.err,'bd-ph')||rerender();return;}
   if(!ok){b.err='check the box so we\u2019re allowed to text you';inlineErr('.bd-err',b.err,'bd-ok')||rerender();return;}
   b.err='';var bx=(b.model&&b.model!=='none')?{buddy_model:b.model,modellab_top_match:b.model}:(b.model?{buddy_model:'unsure'}:null);smsJoin(ph,b.goal,b.freq,'modellab.text',function(){if(b.drop)mlTrack('lab_drop_sms_signup_succeeded',{model:b.drop});b.done=true;rerender();paintPop();},function(m){b.err=m;b.fails=(b.fails||0)+1;rerender();},bx);
@@ -972,7 +975,7 @@ function render(keep){
   if(typeof epAuto==='function')epAuto();
 }
 function routeFor(h){h=(h||'').replace(/^#/,'');var p=h.split('/'),r=ROUTES[p[0]];return (r&&typeof r==='object'&&p[0].charAt(0)!=='_')?{r:r,arg:p.slice(1).join('/')}:null;}
-var _seen={};function trackForms(){var f=[['[data-bdform]','text_page'],['[data-nwform]','now_page'],['[data-popform]','popup']];for(var i=0;i<f.length;i++){var k=f[i][1]+'|'+curH();if(!_seen[k]&&document.querySelector(f[i][0])){_seen[k]=1;mlTrack('sms_form_seen',{source:f[i][1]});}}}
+var _seen={};function trackForms(){var f=[['[data-bdform]','text_page'],['[data-rvform]','quiz_reveal'],['[data-nwform]','now_page'],['[data-popform]','popup']];for(var i=0;i<f.length;i++){var k=f[i][1]+'|'+curH();if(!_seen[k]&&document.querySelector(f[i][0])){_seen[k]=1;mlTrack('sms_form_seen',{source:f[i][1]});}}}
 function jumpTo(y){window.scrollTo({top:y,left:0,behavior:'instant'});}
 function rerender(){var y=window.scrollY;render(true);jumpTo(y);}
 document.addEventListener('click',function(e){
@@ -1005,7 +1008,7 @@ document.addEventListener('click',function(e){
     if(hr.charAt(0)==='#'&&hr.length>1){e.preventDefault();go(hr);return;}
     if(u.origin===location.origin&&u.pathname.indexOf(BASE)===0&&!/\.[a-z0-9]+$/i.test(u.pathname)&&!u.hash){e.preventDefault();go(fromPath(decodeURIComponent(u.pathname).slice(BASE.length)));return;}}
   var pb=t.closest('[data-pop]');if(pb){var pv=pb.getAttribute('data-pop');if(pv==='open'){POP.open=true;}else if(pv==='close'){POP.open=false;if(!POP.done){try{localStorage.setItem('ml_pop_snooze',String(Date.now()+3*864e5));}catch(x){}}}else if(pv==='snooze'){POP.open=false;try{localStorage.setItem('ml_pop_snooze',String(Date.now()+7*864e5));}catch(x){}}else if(pv==='yes'){POP.step=1;}paintPop();if(pv==='yes'){var pi=document.getElementById('tp-ph');if(pi)pi.focus();}return;}
-  var bdb=t.closest('[data-bd]');if(bdb){var v=bdb.getAttribute('data-bd'),bb=state.bd;if(v==='go'){bb.step=1;mlTrack('sms_onboarding_started',{source:'text_page'});}else if(v==='quick'){bb.quick=true;bb.goal='model';bb.freq='low';bb.step=3;mlTrack('sms_quick_path',{});}else if(v.indexOf('goal:')===0){bb.goal=v.slice(5);bb.step=2;mlTrack('sms_goal_selected',{goal:bb.goal});}else if(v.indexOf('freq:')===0){bb.freq=v.slice(5);bb.step=3;mlTrack('sms_frequency_selected',{frequency:bb.freq});}else if(v.indexOf('model:')===0){var mv=v.slice(6);bb.model=(mv==='none'||byId[mv])?mv:'none';mlTrack('sms_model_selected',{model:bb.model});}rerender();var ch=document.querySelector('.bd-chat');if(ch)ch.lastElementChild.scrollIntoView({block:'nearest'});return;}
+  var bdb=t.closest('[data-bd]');if(bdb){var v=bdb.getAttribute('data-bd'),bb=state.bd;if(v==='go'){bb.step=1;bb.quick=false;bb.err='';mlTrack('sms_onboarding_started',{source:'text_page'});}else if(v==='quick'){bb.quick=true;bb.goal='model';bb.freq='low';bb.step=3;mlTrack('sms_quick_path',{});}else if(v.indexOf('goal:')===0){bb.goal=v.slice(5);bb.step=2;mlTrack('sms_goal_selected',{goal:bb.goal});}else if(v.indexOf('freq:')===0){bb.freq=v.slice(5);bb.step=3;mlTrack('sms_frequency_selected',{frequency:bb.freq});}else if(v.indexOf('model:')===0){var mv=v.slice(6);bb.model=(mv==='none'||byId[mv])?mv:'none';mlTrack('sms_model_selected',{model:bb.model});}rerender();var ch=document.querySelector('.bd-chat');if(ch)ch.lastElementChild.scrollIntoView({block:'nearest'});return;}
   var nwb=t.closest('[data-nw]');if(nwb){var nv=nwb.getAttribute('data-nw'),nk=nv.split(':')[0];state.nw[nk]=nv.slice(nk.length+1);state.nw.persona=-1;rerender();return;}
   var nwp=t.closest('[data-nwp]');if(nwp){var pi2=Number(nwp.getAttribute('data-nwp')),pd=NW_P[pi2][2];for(var pk in pd)state.nw[pk]=pd[pk];state.nw.persona=pi2;rerender();if(window.innerWidth<900){var no=document.querySelector('.nw-out');if(no)no.scrollIntoView({behavior:'smooth',block:'start'});}return;}
   if(t.closest('[data-nwshare]')){nwShare();return;}
@@ -1059,7 +1062,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&POP.open&&!
 window.addEventListener('hashchange',function(){if(location.hash.length>1){history.replaceState(null,'',BASE+toPath(location.hash));}state.menu=false;render();});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('popstate',function(e){state.menu=false;var y=(e.state&&e.state.y)||0;render(true);jumpTo(y);requestAnimationFrame(function(){if(Math.abs(window.scrollY-y)>2)jumpTo(y);});});
-window.ML={setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
+window.ML={setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,smsJoin:smsJoin,normPhone:normPhone,smsConsent:smsConsent,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
 render();
 loadLive();
 epAuto();
