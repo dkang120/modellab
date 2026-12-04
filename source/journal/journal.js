@@ -212,7 +212,7 @@
   function textHref(){ var t = ML.textIn || {}; return (t.number && canText()) ? 'sms:' + t.number + '?&body=' + encodeURIComponent(t.keyword || 'LAB') : '#text'; }
   function textBtn(label){ var h = textHref(), sms = h.indexOf('sms:') === 0; return '<a class="jr-btn pri jr-textbtn" href="' + h + '"' + (sms ? ' data-textin="1"' : '') + '>' + label + '</a>'; }
   function homeHero(){
-    return '<section class="jr-hero jr-hero-ride jr-hero-c"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hc">' +
+    return '<section class="jr-hero jr-hero-c jr-clean"><div class="jr-glow" aria-hidden="true"></div><div class="wrap jr-hc">' +
       '<h1 class="jr-h1 jr-mega">your own investing buddy. <span>just text it.</span></h1>' +
       '<p class="jr-lede">it knows your investor type, remembers your payday, and keeps you calm when the market drops. <b>free.</b></p>' +
       '<div class="jr-cta">' + textBtn('text the buddy') + '</div>' +
@@ -257,7 +257,7 @@
   }
   function decorateHome(){
     var hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero() + dayHtml() + receipt();
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = homeHero() + dayHtml() + receipt();
     var nav = view.querySelector('.home-nav');
     if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
     // keep the home short: only the FAQ survives from production; the rest lives on its own pages

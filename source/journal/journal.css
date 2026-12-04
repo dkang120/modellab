@@ -503,3 +503,8 @@ body.jr.home section.s:has(.faq) .jr-tag{justify-content:center;text-align:cente
 /* hero legibility: the line art sits back behind the centered headline */
 .jr-hero-c .jr-tunnel{opacity:.38}
 .jr-hero-c .jr-scrim{background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(14,17,23,.92) 0%,rgba(14,17,23,.7) 55%,rgba(14,17,23,0) 100%)!important}
+/* clean landing (Dec 4): no status strip, no line art on home; one soft buddy-purple glow behind the headline (Pally's single blush glow, in the journal's buddy color) */
+.jr-clean{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 96px);display:flex;flex-direction:column;justify-content:center;padding:40px 0 64px}
+.jr-glow{position:absolute;z-index:-1;left:50%;top:46%;width:min(1100px,140vw);height:min(720px,90vh);transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(143,118,214,.30),rgba(143,118,214,.10) 55%,rgba(143,118,214,0) 100%);filter:blur(20px)}
+@media(max-width:999px){.jr-clean{min-height:calc(100svh - 120px);padding:24px 0 48px}}
