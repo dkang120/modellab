@@ -151,7 +151,7 @@ function legend(items){return '<div class="tl-leg">'+items.map(function(a){retur
 function statBox(label,val,sub,cls){return '<div class="pt '+(cls||'na')+'"><small>'+label+'</small><b>'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>';}
 function note(t){return '<p class="note">'+t+'</p>';}
 function histNote(){return 'Built from long-run proxy series (Kenneth French Data Library, FRED Treasury yields, monthly gold and commodity prices), not each fund’s own returns. Total return for stocks, estimated for bonds, price only for gold and commodities. Annual rebalancing, no fees or taxes. Past results do not predict future results. Educational only, not investment advice.';}
-function head(title,sub,steps){return '<div class="wrap"><div class="phead"><h1 class="display">'+title+'</h1><p class="sub">'+sub+'</p>'+(steps||'')+'</div>';}
+function head(title,sub,steps){return '<div class="wrap"><div class="phead'+(ML.curH()==='#match'?' jr-page-intro':'')+'"><h1 class="display">'+title+'</h1><p class="sub">'+sub+'</p>'+(steps||'')+'</div>';}
 function loadingView(title,sub){
   ensureHist();
   return head(title,sub)+'<div class="stack"><div class="panel sh" aria-busy="true"><p class="b">'+(hState==='error'?'History data could not be loaded. Reload the page to try again.':'Loading 100 years of market history…')+'</p></div></div></div>';

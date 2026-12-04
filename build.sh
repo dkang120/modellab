@@ -3,7 +3,7 @@
 set -euo pipefail
 rm -rf dist && mkdir dist
 cp source/index.html source/style.css source/tools.js source/seo.js source/motion.js dist/
-cp source/og.png source/favicon.svg source/favicon.ico source/apple-touch-icon.png source/icon-192.png source/icon-512.png source/site.webmanifest source/404.html dist/
+cp source/og.png source/favicon.svg source/favicon.ico source/apple-touch-icon.png source/icon-192.png source/icon-512.png source/site.webmanifest source/404.html source/text-buddy-qr.png dist/
 cp -r source/fonts dist/fonts
 # Lab Drop email art (hero/board per drop, phone + rings shared), referenced by the Klaviyo flow
 mkdir -p dist/email && cp source/email/*.png dist/email/ 2>/dev/null || true

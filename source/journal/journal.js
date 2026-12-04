@@ -67,7 +67,7 @@
     return '<ol class="jr-line' + (big ? ' big' : '') + '" aria-label="The line: chapters in any order">' + STOPS.map(function(s, i){
       var on = !!j.stops[s.n], done = on && !!j.notes[s.n], here = cur && cur.n === s.n, last = i === STOPS.length - 1;
       return '<li class="jr-stop' + (on ? ' on' : '') + (done ? ' done' : '') + (here ? ' here' : '') + (last ? ' end' : '') + '" style="--c:' + s.color + ';--i:' + i + ';--nx:' + (STOPS[i+1] ? STOPS[i+1].color : s.color) + '">' +
-        '<a href="' + s.to + '">' + badge(s, big ? 'lg' : '', on) +
+        '<a href="' + s.to + '"' + (big ? '' : ' aria-label="' + esc(s.name) + '"') + (here ? ' aria-current="page"' : '') + '>' + badge(s, big ? 'lg' : '', on) +
         '<span class="jr-sn"><b>' + esc(s.name) + '</b>' + (big ? '<small>' + esc(s.tool) + '</small>' : '') +
         (here ? '<em class="jr-here">you are here</em>' : (on ? '<em class="jr-date">' + esc(j.stops[s.n]) + (done ? ' · written' : '') + '</em>' : '')) + '</span></a></li>';
     }).join('') + '<li class="jr-train-car" aria-hidden="true"></li></ol>' + (big ? legend() : '');
@@ -232,24 +232,6 @@
           '<div class="jr-phone" aria-label="Example texts">' + d[3].map(function(x, k){ return '<p class="jr-bub ' + x[0] + '" style="--d:' + k + '">' + esc(x[1]) + '</p>'; }).join('') + '</div></article>';
       }).join('') + '</div><p class="jr-fine jr-center">example texts. yours are about your type and your life</p></section>';
   }
-  function receipt(){
-    var promo = ML.promoOn && ML.promoOn(), end = ML.PROMO_END || 'dec 31, 2026', trial = ML.TRIAL_DAYS || 3;
-    var rows = [
-      ['texting it like a friend', 'incl.'], ['+ no app to install', ''],
-      ['your investor type, built in', 'incl.'],
-      ['remembers payday, goals, your last dip', 'incl.'],
-      ['a calm check-in when the market drops', 'incl.'],
-      ['a new lab drop every 2 weeks', 'incl.'],
-      ['replies when you text back', promo ? 'unlimited' : 'incl.'],
-      [promo ? '+ unlimited through ' + end + ', then 4 a month' : '+ ' + trial + ' days unlimited, then 4 a month', '']
-    ];
-    return '<section class="wrap jr-sec jr-price" aria-labelledby="jr-price-h"><h2 class="jr-h2 jr-center" id="jr-price-h">free to start.</h2><p class="jr-sub jr-center">no card, no waitlist, no app</p>' +
-      '<div class="jr-rcpt" role="table" aria-label="What the free plan includes"><p class="jr-rcpt-t"><b>MODELLAB BUDDY</b><span>card on file: none</span></p>' +
-      rows.map(function(r){ return '<p class="jr-rcpt-r' + (r[1] ? '' : ' sub') + '" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell">' + esc(r[1]) + '</span></p>'; }).join('') +
-      '<p class="jr-rcpt-r tot" role="row"><span role="cell">subtotal</span><span role="cell">$0.00</span></p><p class="jr-rcpt-r tot big" role="row"><span role="cell">TOTAL</span><span role="cell">$0.00</span></p>' +
-      '<p class="jr-rcpt-thx">thank you for not panic-selling.</p></div>' +
-      '<p class="jr-fine jr-center">want more replies later? pro is $4.99/mo for up to 100. cancel anytime. msg &amp; data rates may apply</p></section>';
-  }
   function yourMove(){
     return '<section class="wrap jr-sec jr-move"><h2 class="jr-h1 jr-center">your move.</h2><p class="jr-lede jr-center">everything on this page starts with one text.</p>' +
       '<div class="jr-cta jr-center">' + textBtn('text the buddy') + '</div><a class="jr-link jr-alt" href="#match">or find your investor type first</a>' +
@@ -257,7 +239,7 @@
   }
   function decorateHome(){
     var hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = homeHero() + dayHtml() + receipt();
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = homeHero() + dayHtml() + ML.buddyPricing();
     var nav = view.querySelector('.home-nav');
     if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
     // keep the home short: only the FAQ survives from production; the rest lives on its own pages
@@ -285,8 +267,8 @@
     var p = document.createElement('p'); p.className = 'jr-eyebrow jr-tag'; p.textContent = text;
     var h = sec.querySelector('h2'); (h ? h.parentNode : sec).insertBefore(p, h || sec.firstChild);
   }
-  /* ---------- after every render: band on top, journal tail at the bottom ---------- */
-  var busy = false, lastStop = null, firstRender = true;
+  /* ---------- place the journal below the main task ---------- */
+  var busy = false, firstRender = true;
   var inPlace = false; // true when the app re-renders the same page in place (a quiz pick, a chip): no page-change motion
   function decorate(){
     if (busy || view.querySelector('[data-jr]')) return;
@@ -297,20 +279,21 @@
       document.body.style.setProperty('--stop', s ? s.color : '#8F76D6');
       document.body.classList.toggle('jr-dip', market().lv > 0);
       if (h === '#home' || h === '#' || !h) { decorateHome(); }
-      else {
-        var top = document.createElement('div'); top.setAttribute('data-jr', 'top');
-        var first = s && !j.stops[s.n];
-        if (s && first) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
-        top.innerHTML = statusBar(s) + (s ? band(s, j) : '') + (h === '#journal' ? notice() : '');
-        var nav = view.querySelector('.navrow'); var anchor = nav ? nav.closest('.wrap') || nav : null;
-        if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
-        if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
-        if (s && first) { stamp(s); var bb = top.querySelector('.jr-band-in .jr-badge'); bb && bb.classList.add('pop'); }
-        if (s && !firstRender && !inPlace && lastStop !== s.n) { if (window.MLMetro) window.MLMetro.doors(s.color); else train(s); }
+      else if (s) {
+        if (!j.stops[s.n]) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
+        var extras = document.createElement('details');
+        extras.className = 'jr-extras';
+        extras.setAttribute('data-jr', 'extras');
+        extras.innerHTML = '<summary>investor journal</summary>' + statusBar(s) + band(s, j) + tail(s, j);
+        view.appendChild(extras);
+      } else {
+        var top = document.createElement('div');
+        top.setAttribute('data-jr', 'top');
+        if (h === '#journal') top.innerHTML = statusBar(null) + notice();
+        view.insertBefore(top, view.firstChild);
       }
       if (!firstRender && !inPlace && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
       firstRender = false;
-      lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
       reveal(); setTimeout(runTrains, 80);
       if (window.MLMetro) requestAnimationFrame(function(){ window.MLMetro.boardDone(); });
@@ -321,25 +304,13 @@
   function toPath(h){ h = (h || '').replace(/^#/, ''); if (!h || h === 'home') return ''; if (h.indexOf('m-') === 0) return 'models/' + h.slice(2) + '/'; var n = h.split('/')[0]; return (TOOLN.indexOf(n) > -1 ? 'tools/' : '') + h.replace(/\/+$/, '') + '/'; }
 
   /* ---------- motion (all off under reduced motion) ---------- */
-  // stamp: "stop saved" toast pops in like a ticket punch
-  function stamp(s){
-    var el = document.createElement('div'); el.className = 'jr-toast'; el.setAttribute('role', 'status'); el.style.setProperty('--c', s.color);
-    el.innerHTML = badge(s, '', true) + '<span>stop ' + s.n + ' saved to your journal</span>';
-    document.body.appendChild(el); setTimeout(function(){ el.classList.add('out'); }, 2600); setTimeout(function(){ el.remove(); }, 2850);
-  }
-  // train: a band in the new line color sweeps across when you change stops
-  function train(s){
-    if (REDUCED) return;
-    var el = document.createElement('div'); el.className = 'jr-train'; el.style.setProperty('--c', s.color); el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 450);
-  }
   // reveal: stops arrive left to right, sections rise in as they scroll into view
   var io = ('IntersectionObserver' in window && !REDUCED) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: 0.12}) : null;
   // nothing already on screen at first paint plays an entrance; later stops (after navigating) arrive
   var firstPaint = true;
   function reveal(){
     view.querySelectorAll('.jr-line, .jr-sec, .jr-tail, .jr-rules li, .jr-card').forEach(function(el){
-      if (!io || (firstPaint && el.getBoundingClientRect().top < innerHeight)) return;
+      if (el.closest('.jr-extras') || !io || (firstPaint && el.getBoundingClientRect().top < innerHeight)) return;
       el.classList.add('rv'); io.observe(el);
     });
     firstPaint = false;
