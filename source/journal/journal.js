@@ -208,9 +208,9 @@
   /* ---------- home: concept → buddy → the line → the rest ---------- */
   function homeHero(j){
     return '<section class="jr-hero jr-hero-ride"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hero-in">' +
-      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">you’re not bad with money. you just don’t know your investor type yet.</h1>' +
+      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
       '<div class="jr-sig" aria-hidden="true">' + STOPS.map(function(s, i){ return '<i style="--c:' + s.color + ';--i:' + i + '"></i>'; }).join('') + '<b></b></div>' +
-      '<p class="jr-lede">find your investor type in 2 minutes. then get texts built around it, from a buddy that remembers your goal, your payday and how you handled the last dip.</p>' +
+      '<p class="jr-lede">find your investor type in 2 minutes. then get texts built around it.</p>' +
       '<div class="jr-cta"><a class="jr-btn pri" href="#match">find my type →</a><a class="jr-link" href="#text">or just text me</a></div>' +
       '<p class="jr-fine">free plan · reply STOP anytime · educational only, not investment advice</p></div>' +
       '<div class="jr-phone" aria-label="Example texts from the buddy"><div class="jr-phone-h">' + badge(STOPS[7], 'sm', true) + '<b>modellab buddy</b><small>example texts</small></div>' +
