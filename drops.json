@@ -2,7 +2,7 @@
   "_about": "Lab Drop queue. The weekly scheduled task builds the next 'queued' model, publishes it, sends the drop, then marks it 'live'. Edit order/dates here.",
   "send_time_pt": "09:00",
   "email_list": "WwRjNL",
-  "email_template": "SgJZRE",
+  "email_template": "SnjRZA",
   "sms_segment_weekly": "XKsb8u",
   "done": [
     {
@@ -106,5 +106,13 @@
       "drop_date": "2027-02-11",
       "status": "queued"
     }
-  ]
+  ],
+  "send_via": {
+    "flow": "SZkUCd",
+    "flow_name": "ModelLab Lab Drop (auto)",
+    "trigger_metric": "Lab Drop Published (WW9t8U)",
+    "email_template_in_flow": "SnjRZA",
+    "template_source": "email/labdrop_template.html",
+    "send_time": "next 09:00 America/Los_Angeles after the event"
+  }
 }

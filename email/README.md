@@ -9,6 +9,6 @@ How a drop sends:
 2. Commit + push; the build copies them to `https://modellab.hidanielkang.com/email/`.
 3. Record a **"Lab Drop Published"** event (Klaviyo bulk_create_events) for every profile in list `WwRjNL` and segment `XKsb8u`, `unique_id` = `labdrop-<n>`, with properties:
    `n, n_pad, id, name, preheader, subject_hook, idea, built, tint, risk, effort, holds, sms_text`
-4. The flow waits until Thursday 9:00 AM Pacific, emails list members (template `labdrop_template.html`, design spec in `SPEC.md`) and texts weekly texters `sms_text`.
+4. The flow (SZkUCd) waits until the next 9:00 AM Pacific (Thursday when events go in Wednesday evening), emails list members (template SnjRZA in the flow, source `labdrop_template.html`; edit both if the design changes, design spec in `SPEC.md`) and texts weekly texters `sms_text`.
 
 Design: measured 1:1 from Prada's "Timecapsule Drop #62" email (see SPEC.md). `tint` = the drop's line color at ~22% over #0E1117 (Namboku #00AC9B → #0B3334).
