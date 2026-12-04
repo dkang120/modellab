@@ -205,19 +205,69 @@
   ML.routes.prologue = {view: viewPrologue};
   ML.routes.journal = {view: viewJournal, nav: 'journal'};
 
-  /* ---------- home: concept → buddy → the line → the rest ---------- */
-  function homeHero(j){
-    return '<section class="jr-hero jr-hero-ride"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hero-in">' +
-      '<div><p class="jr-eyebrow">the investor’s journal</p><h1 class="jr-h1 xl">every investor takes a different line.</h1>' +
-      '<div class="jr-sig" aria-hidden="true">' + STOPS.map(function(s, i){ return '<i style="--c:' + s.color + ';--i:' + i + '"></i>'; }).join('') + '<b></b></div>' +
-      '<p class="jr-lede">find your investor type in 2 minutes. then get texts built around it.</p>' +
-      '<div class="jr-cta"><a class="jr-btn pri" href="#match">find my type →</a><a class="jr-link" href="#text">or just text me</a></div>' +
-      '<p class="jr-fine">free plan · reply STOP anytime · educational only, not investment advice</p></div>' +
-      '<div class="jr-phone" aria-label="Example texts from the buddy"><div class="jr-phone-h">' + badge(STOPS[7], 'sm', true) + '<b>modellab buddy</b><small>example texts</small></div>' +
-      '<p class="jr-bub in" style="--d:0">payday was yesterday. still doing $50 a week?</p><p class="jr-bub out" style="--d:1">ya just did it</p>' +
-      '<p class="jr-bub in" style="--d:2">that’s 6 weeks straight. bargain hunter is locked in 🔒</p><p class="jr-bub in" style="--d:3">also how’d the econ final go</p></div>' +
-      '</div><a class="jr-hud" href="#prologue" data-jr-hud="1"><span class="jr-hud-k">next station</span><span class="jr-hud-s"></span><span class="jr-arr" aria-hidden="true">\u2192</span></a></section><section class="wrap jr-sec jr-home-line"><div class="jr-sec-h"><h2 class="jr-h2">the line</h2><p class="jr-sub">8 stops · any order · ends with your buddy</p></div>' + lineMap(j, null, true) + '</section>';
+  /* ---------- home: text-first, Pally-clear. hero -> a day of texts -> what it costs -> faq -> your move ---------- */
+  // The main button opens a text to the buddy with the signup keyword typed in, when ML.textIn.number is set
+  // (Klaviyo's LAB keyword handles consent + the confirmation text). Until then it goes to the #text signup page.
+  function textHref(){ var t = ML.textIn || {}; return t.number ? 'sms:' + t.number + '?&body=' + encodeURIComponent(t.keyword || 'LAB') : '#text'; }
+  function textBtn(label){ var h = textHref(), sms = h.indexOf('sms:') === 0; return '<a class="jr-btn pri jr-textbtn" href="' + h + '"' + (sms ? ' data-textin="1"' : '') + '>' + label + '</a>'; }
+  function homeHero(){
+    return '<section class="jr-hero jr-hero-ride jr-hero-c"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hc">' +
+      '<h1 class="jr-h1 jr-mega">your own investing buddy. <span>just text it.</span></h1>' +
+      '<p class="jr-lede">it knows your investor type, remembers your payday, and keeps you calm when the market drops. <b>free.</b></p>' +
+      '<div class="jr-cta">' + textBtn('text the buddy') + '</div>' +
+      '<a class="jr-link jr-alt" href="#match">or find your investor type first</a>' +
+      '<p class="jr-fine">no app · no card · reply STOP anytime · educational only, not investment advice</p>' +
+      '</div></section>';
   }
+  var DAY = [
+    ['08:02', 'payday', 'still doing $50?', [['in','payday 👀 still doing $50 this week?'],['out','ya just did it'],['in','that’s 6 paydays in a row. streak 🔥']]],
+    ['12:40', 'the market drops', 'you good?', [['in','market’s down 6% from the top. pretty normal tbh. you good?'],['out','kinda want to sell everything'],['in','pause first. you said this money is for 5+ years out. your plan > the headlines'],['out','ok holding 🔒']]],
+    ['21:15', 'the dumb question', 'what even is an etf', [['out','ok dumb q what even is an etf'],['in','not dumb. it’s one thing you buy that holds a bunch of companies at once'],['in','like a playlist instead of one song'],['out','ohhh ok']]]
+  ];
+  function dayHtml(){
+    return '<section class="wrap jr-sec jr-day" aria-labelledby="jr-day-h"><h2 class="jr-h2 jr-center" id="jr-day-h">one text away from staying invested.</h2>' +
+      '<div class="jr-day-g">' + DAY.map(function(d){
+        return '<article class="jr-day-c"><p class="jr-eyebrow"><span class="jr-time">' + d[0] + '</span> · ' + esc(d[1]) + '</p><h3>' + esc(d[2]) + '</h3>' +
+          '<div class="jr-phone" aria-label="Example texts">' + d[3].map(function(x, k){ return '<p class="jr-bub ' + x[0] + '" style="--d:' + k + '">' + esc(x[1]) + '</p>'; }).join('') + '</div></article>';
+      }).join('') + '</div><p class="jr-fine jr-center">example texts. yours are about your type and your life</p></section>';
+  }
+  function receipt(){
+    var promo = ML.promoOn && ML.promoOn(), end = ML.PROMO_END || 'dec 31, 2026', trial = ML.TRIAL_DAYS || 3;
+    var rows = [
+      ['texting it like a friend', 'incl.'], ['+ no app to install', ''],
+      ['your investor type, built in', 'incl.'],
+      ['remembers payday, goals, your last dip', 'incl.'],
+      ['a calm check-in when the market drops', 'incl.'],
+      ['a new lab drop every 2 weeks', 'incl.'],
+      ['replies when you text back', promo ? 'unlimited' : 'incl.'],
+      [promo ? '+ unlimited through ' + end + ', then 4 a month' : '+ ' + trial + ' days unlimited, then 4 a month', '']
+    ];
+    return '<section class="wrap jr-sec jr-price" aria-labelledby="jr-price-h"><h2 class="jr-h2 jr-center" id="jr-price-h">free to start.</h2><p class="jr-sub jr-center">no card, no waitlist, no app</p>' +
+      '<div class="jr-rcpt" role="table" aria-label="What the free plan includes"><p class="jr-rcpt-t"><b>MODELLAB BUDDY</b><span>card on file: none</span></p>' +
+      rows.map(function(r){ return '<p class="jr-rcpt-r' + (r[1] ? '' : ' sub') + '" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell">' + esc(r[1]) + '</span></p>'; }).join('') +
+      '<p class="jr-rcpt-r tot" role="row"><span role="cell">subtotal</span><span role="cell">$0.00</span></p><p class="jr-rcpt-r tot big" role="row"><span role="cell">TOTAL</span><span role="cell">$0.00</span></p>' +
+      '<p class="jr-rcpt-thx">thank you for not panic-selling.</p></div>' +
+      '<p class="jr-fine jr-center">want more replies later? pro is $4.99/mo for up to 100. cancel anytime. msg &amp; data rates may apply</p></section>';
+  }
+  function yourMove(){
+    return '<section class="wrap jr-sec jr-move"><h2 class="jr-h1 jr-center">your move.</h2><p class="jr-lede jr-center">everything on this page starts with one text.</p>' +
+      '<div class="jr-cta jr-center">' + textBtn('text the buddy') + '</div><a class="jr-link jr-alt" href="#match">or find your investor type first</a>' +
+      '<p class="jr-fine jr-center">built by <a href="https://hidanielkang.com" target="_blank" rel="noopener">daniel kang</a>, a business marketing student · <a href="#about">how modellab works</a></p></section>';
+  }
+  function decorateHome(){
+    var hero = view.querySelector('.mm-page');
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero() + dayHtml() + receipt();
+    var nav = view.querySelector('.home-nav');
+    if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
+    // keep the home short: only the FAQ survives from production; the rest lives on its own pages
+    ['.doors', 'section.ld', 'section.hb', '.ctaband'].forEach(function(q){ var el = view.querySelector(q); if (el) el.remove(); });
+    var faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section');
+    if (faq) { tag(faq, 'info desk', true); wrap.appendChild(faq); }
+    var mv = document.createElement('div'); mv.innerHTML = yourMove(); wrap.appendChild(mv.firstChild);
+    var cv = wrap.querySelector('.jr-tunnel');
+    if (cv && window.MLMetro) window.MLMetro.mount(cv, {stops: STOPS, level: market().lv, onNext: function(){}});
+  }
+
   // returning riders: where you left off (only once at least one stop is saved)
   function resume(j){
     var c = count(j); if (!c) return '';
@@ -234,34 +284,6 @@
     var p = document.createElement('p'); p.className = 'jr-eyebrow jr-tag'; p.textContent = text;
     var h = sec.querySelector('h2'); (h ? h.parentNode : sec).insertBefore(p, h || sec.firstChild);
   }
-  function decorateHome(){
-    var j = load(), hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = statusBar(null) + homeHero(j);
-    var nav = view.querySelector('.home-nav');
-    if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
-    var doors = view.querySelector('.doors'); if (doors) doors.remove(); // the line replaces the three doors
-    // Home reads like the journal, in order: cover (00) -> where you left off -> the map -> this week's drop (02)
-    // -> the terminal: your buddy (07) -> info desk -> last call. Production sections are moved, not rebuilt.
-    var hero = wrap.querySelector('.jr-hero'), line = wrap.querySelector('.jr-home-line');
-    var ld = view.querySelector('section.ld'), hb = view.querySelector('section.hb'), faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section'), cta = view.querySelector('.ctaband');
-    var after = document.createElement('div'); after.innerHTML = resume(j) + notice();
-    while (after.firstChild) hero.parentNode.insertBefore(after.firstChild, line);
-    var tail = [ld, hb, faq].filter(Boolean), anchor = line.nextSibling;
-    tail.forEach(function(el){ line.parentNode.insertBefore(el, anchor); });
-    if (cta && faq && cta.previousElementSibling !== faq) { /* last call stays last, where production puts it */ }
-    tag(ld, 'J02 \u00b7 this week\u2019s lab drop'); tag(hb, 'J07 \u00b7 the terminal: your buddy'); tag(faq, 'info desk', true);
-    var cv = wrap.querySelector('.jr-tunnel'), hud = wrap.querySelector('[data-jr-hud]');
-    if (cv && window.MLMetro) {
-      window.MLMetro.mount(cv, {stops: STOPS, level: market().lv, onNext: function(st){
-        if (!hud || !hud.isConnected) return;
-        hud.setAttribute('href', BASEP + toPath(st.to));
-        hud.setAttribute('aria-label', 'Next station: stop ' + st.n + ', ' + st.name);
-        var box = hud.querySelector('.jr-hud-s'); box.innerHTML = badge(st, 'sm', true) + '<b>' + esc(st.name) + '</b>';
-        hud.style.setProperty('--c', st.color); hud.classList.remove('tick'); void hud.offsetWidth; hud.classList.add('tick');
-      }});
-    }
-  }
-
   /* ---------- after every render: band on top, journal tail at the bottom ---------- */
   var busy = false, lastStop = null, firstRender = true;
   var inPlace = false; // true when the app re-renders the same page in place (a quiz pick, a chip): no page-change motion

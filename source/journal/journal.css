@@ -463,3 +463,43 @@ body.jr.home section.s:has(.faq) .jr-tag{justify-content:center;text-align:cente
 .itp-go[disabled]{opacity:.6}
 .itp-err{color:#0E1117;font-weight:700;min-height:0;margin:0}
 @media (prefers-reduced-motion:reduce){.itp-card,.itp-bars i.now:after{animation:none}}
+
+/* ===== home v3 (Dec 4 2026): text-first, one clear action (Pally pattern). Same tokens, same type, same motion. ===== */
+.jr-center{text-align:center;margin-left:auto;margin-right:auto;justify-content:center}
+.jr-hero-c .jr-hc{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center}
+.jr-mega{font-size:clamp(48px,9.6vw,120px);line-height:.98;letter-spacing:-.035em;max-width:13ch;margin:0 auto}
+.jr-mega span{display:block;color:var(--buddy-ink)}
+.jr-hero-c .jr-lede{margin:24px auto 0;max-width:560px;text-align:center}
+.jr-hero-c .jr-lede b{color:var(--signal)}
+.jr-hero-c .jr-cta{justify-content:center;margin-top:32px}
+.jr-textbtn{min-width:240px}
+.jr-alt{display:inline-block;margin-top:16px;font-size:15px}
+.jr-hero-c .jr-fine{text-align:center}
+.jr-day .jr-h2,.jr-price .jr-h2{font-size:clamp(28px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em}
+.jr-day-g{display:grid;gap:20px;margin-top:36px}
+@media(min-width:900px){.jr-day-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.jr-day-c h3{margin:6px 0 14px;font:700 22px/1.2 var(--helv);letter-spacing:-.01em}
+.jr-day-c .jr-phone{display:flex;max-width:none;min-height:250px}
+.jr-time{font-variant-numeric:tabular-nums;color:var(--buddy-ink)}
+.jr-day .jr-fine{margin-top:16px}
+.jr-rcpt{max-width:440px;margin:32px auto 0;background:var(--signal);color:var(--night);border-radius:4px;padding:24px 24px 20px;font:400 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+  -webkit-mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 100%/14px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 100%/14px 100% repeat-x}
+.jr-rcpt-t{display:flex;justify-content:space-between;gap:12px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px dashed rgba(14,17,23,.35);font-size:12px;letter-spacing:.04em}
+.jr-rcpt-r{display:flex;justify-content:space-between;gap:16px;margin:0;padding:5px 0}
+.jr-rcpt-r.sub{padding-top:0;color:#4A4F5C;font-size:13px}
+.jr-rcpt-r.tot{border-top:1px dashed rgba(14,17,23,.35);margin-top:8px;padding-top:10px}
+.jr-rcpt-r.tot.big{border-top:0;margin-top:0;padding-top:2px;font-weight:700;font-size:17px}
+.jr-rcpt-thx{margin:16px 0 8px;text-align:center;font-weight:700}
+.jr-price .jr-fine{max-width:440px}
+.jr-move{padding-top:72px;padding-bottom:72px;text-align:center}
+.jr-move .jr-h1{font-size:clamp(44px,8vw,88px);letter-spacing:-.03em}
+.jr-move .jr-cta{margin-top:28px}
+@media(max-width:999px){
+  .jr-hero-c.jr-hero-ride{min-height:min(640px,88vh);display:flex;flex-direction:column;justify-content:center;padding:48px 0}
+  .jr-hero-c .jr-hc{padding-top:0}
+  .jr-day-c .jr-phone{display:flex;min-height:0}
+  .jr-textbtn{width:100%;max-width:340px}
+}
+/* hero legibility: the line art sits back behind the centered headline */
+.jr-hero-c .jr-tunnel{opacity:.38}
+.jr-hero-c .jr-scrim{background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(14,17,23,.92) 0%,rgba(14,17,23,.7) 55%,rgba(14,17,23,0) 100%)!important}
