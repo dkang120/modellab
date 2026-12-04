@@ -3,7 +3,7 @@
 // rulebook voice -> we create a "Buddy Reply" event in Klaviyo -> a Klaviyo flow texts it back.
 import { RULEBOOK, contextBlock } from "./prompt.js";
 
-const KEYWORDS = /^(stop|stopall|unsubscribe|cancel|end|quit|help|info|start|unstop|yes)$/i;
+const KEYWORDS = /^(stop|stopall|unsubscribe|cancel|end|quit|help|info|start|unstop|yes|lab)$/i;  // lab = text-to-join keyword: Klaviyo answers it, the AI stays quiet
 const GSM = /^[A-Za-z0-9 \r\n@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\\[~\]|€]*$/;
 
 function smsCredits(text) {
