@@ -208,7 +208,8 @@
   /* ---------- home: text-first, Pally-clear. hero -> a day of texts -> what it costs -> faq -> your move ---------- */
   // The main button opens a text to the buddy with the signup keyword typed in, when ML.textIn.number is set
   // (Klaviyo's LAB keyword handles consent + the confirmation text). Until then it goes to the #text signup page.
-  function textHref(){ var t = ML.textIn || {}; return t.number ? 'sms:' + t.number + '?&body=' + encodeURIComponent(t.keyword || 'LAB') : '#text'; }
+  function canText(){ return /iPhone|iPad|iPod|Android|Macintosh/i.test(navigator.userAgent || ''); } // Windows/Linux can't open a text: send them to the signup page
+  function textHref(){ var t = ML.textIn || {}; return (t.number && canText()) ? 'sms:' + t.number + '?&body=' + encodeURIComponent(t.keyword || 'LAB') : '#text'; }
   function textBtn(label){ var h = textHref(), sms = h.indexOf('sms:') === 0; return '<a class="jr-btn pri jr-textbtn" href="' + h + '"' + (sms ? ' data-textin="1"' : '') + '>' + label + '</a>'; }
   function homeHero(){
     return '<section class="jr-hero jr-hero-ride jr-hero-c"><canvas class="jr-tunnel" aria-hidden="true"></canvas><div class="jr-scrim" aria-hidden="true"></div><div class="wrap jr-hc">' +

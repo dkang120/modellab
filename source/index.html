@@ -357,7 +357,7 @@ function hl(soft,main){return '<h2 class="h2"><em>'+soft+'</em>'+main+'</h2>';}
 /* ---------- views ---------- */
 /* ---------- example buddy threads (home + text page): show the personality before asking for a number ---------- */
 // Text-in signup ("text LAB to ...") on the Klaviyo toll-free number. Klaviyo's LAB keyword handles consent + the confirmation text. Set number to '' to hide it.
-var TEXT_IN={number:'',display:'',keyword:'LAB'};
+var TEXT_IN={number:'+18336530604',display:'(833) 653-0604',keyword:'LAB'};
 function textInHtml(){if(!TEXT_IN.number)return '';return '<p class="bd-textin">or text <b>'+esc(TEXT_IN.keyword)+'</b> to <a href="sms:'+esc(TEXT_IN.number)+'?&body='+encodeURIComponent(TEXT_IN.keyword)+'" data-textin="1">'+esc(TEXT_IN.display)+'</a></p>';}
 var BX={i:0,t:null,user:false};
 function buddyEx(dip){return [
