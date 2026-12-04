@@ -676,11 +676,12 @@ body.sec-tools .sq-bars i.cur{background:linear-gradient(90deg,#7b3be8 35%,#dede
 .bd-form{display:flex;flex-direction:column;gap:12px}
 .bd-form input[type=tel]{height:60px;border-radius:18px;border:1px solid var(--line);background:#fff;padding:0 20px;font:500 20px var(--inter);color:var(--ink);outline:0}
 .bd-form input[type=tel]:focus{border-color:#7b3be8;box-shadow:0 0 0 3px #efe8fd}
+.bd-label{font-weight:700;font-size:14px}
 .bd-cons{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:17px;color:var(--muted);cursor:pointer}
 .bd-cons input{margin-top:2px;width:18px;height:18px;accent-color:#7b3be8;flex:none}
 .bd-err{margin:0;min-height:18px;color:var(--down);font-size:14px}
+.bd-err:empty{display:none}
 .bd-rot{text-align:center;margin:0;color:var(--muted);font-size:14px}
-#bdrot{transition:opacity .25s}
 .gb-text{font-family:var(--inter);font-size:14px;font-weight:600;color:#6a35e0;text-decoration:none}
 .gb-text:hover{text-decoration:underline}
 @media(min-width:641px){.tier-r{flex-wrap:wrap;overflow:visible}}
@@ -699,7 +700,6 @@ body.sec-tools .sq-bars i.cur{background:linear-gradient(90deg,#7b3be8 35%,#dede
 /* ================= text buddy everywhere ================= */
 /* nav highlight */
 .nav-hl{color:#6a35e0!important;font-weight:500;gap:6px}
-.nav-hl i{font-style:normal;font-family:var(--inter);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#993bd8,#683ff1);border-radius:6px;padding:2px 6px}
 .navrow a[data-nav=text]{color:#6a35e0}
 /* side popup */
 #tpop{position:fixed;right:20px;bottom:20px;z-index:60;font-family:var(--inter)}
@@ -885,12 +885,10 @@ body.sec-tools .sq-bars i.cur{background:linear-gradient(90deg,#7b3be8 35%,#dede
 .try-row a,.try-row .lk{color:#6a35e0;font-weight:500;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-weight:500;cursor:pointer}
 .bd-alt{margin:6px 0 0;font-size:14px;color:var(--muted,#666)}
 /* unslop preview (Charles): flat "new" label, no fake unread dot, no duplicate buddy launcher on the landing hero */
-.nav-hl i{background:none;color:#6a35e0;padding:0;font-size:12px;letter-spacing:0;text-transform:lowercase;font-weight:500}
 .tp-dot{display:none}
 body.home .tp-launch{display:none}
 
 /* launch-week promo line on the text buddy page */
-.bd-promo{margin:14px auto 0;width:fit-content;padding:6px 14px;border-radius:999px;background:#efe7ff;color:#5b33c9;font-size:13px;font-weight:500}
 .bd-price{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
 
 /* audit fixes (Nov 25) */
@@ -1077,7 +1075,7 @@ html:has(.mm-screen){scroll-snap-type:y proximity}
    All built from existing tokens: line #e9e9eb, blue #7c4def, bubble #dedee2, mono labels. ===== */
 :root{--nb:linear-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/22px 22px}
 .nb{position:relative;background:var(--nb),#fff;border:1px solid var(--line);border-radius:28px}
-.ld .h2,.ld .sub,.bd-know .h2,.scn .h2,.scn .sub{text-align:left}
+.ld .h2,.ld .sub,.scn .h2,.scn .sub{text-align:left}
 .ld .sub,.scn .sub{margin-left:0}
 .gly{width:22px;height:22px;flex:none}
 /* tube meters (risk/effort) */
@@ -1153,18 +1151,6 @@ html:has(.mm-screen){scroll-snap-type:y proximity}
 }
 .mm-trust.built{margin-top:8px;white-space:normal}
 .mm-trust.built a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-/* text buddy: what it is */
-.bd-know{padding:36px;margin:48px 0 0}
-.bk-g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
-.bk-g>div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
-.bk-g h3{margin:0 0 8px;font:400 11px/14px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
-.bk-g ul{margin:0;padding-left:16px;font-size:14px;line-height:21px}
-.bk-g li+li{margin-top:4px}
-.bk-try{margin-top:22px}
-.bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.bk-chips .im{margin:0}
-@media(max-width:900px){.bk-g{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.bd-know{padding:22px 16px}.bk-g{grid-template-columns:1fr}}
 /* quiz */
 .sq-why{margin:10px 0 4px;padding:10px 14px;border-radius:16px;background:#f4f3f7;font-size:14px;line-height:20px}
 .sq-why summary{cursor:pointer;color:var(--blue);font:400 11px/14px var(--mono);letter-spacing:.1em;text-transform:uppercase}

@@ -162,15 +162,6 @@ body.jr :focus-visible{outline:2px solid var(--signal);outline-offset:3px;border
 .jr-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-bottom:56px}
 
 /* ---------- motion ---------- */
-.jr-toast{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;gap:12px;align-items:center;background:var(--car);color:var(--signal);border:2px solid var(--c);font:700 14px var(--helv);padding:10px 16px 10px 10px;border-radius:200px;box-shadow:0 12px 32px -12px rgba(0,0,0,.6);animation:jr-punch .28s cubic-bezier(.32,.72,0,1) both}
-.jr-toast .jr-badge{--s:32px}
-.jr-toast.out{animation:jr-out .2s ease forwards}
-@keyframes jr-punch{0%{transform:scale(.95) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
-@keyframes jr-out{to{transform:translateY(12px);opacity:0}}
-.jr-train{position:fixed;left:0;right:0;top:0;height:6px;z-index:70;pointer-events:none;background:var(--c);transform:translateX(-100%);animation:jr-train .4s cubic-bezier(.32,.72,0,1) forwards}
-.jr-train:after{content:"";position:fixed;inset:0;background:var(--c);opacity:0;animation:jr-flash .4s ease forwards}
-@keyframes jr-train{0%{transform:translateX(-100%)}55%{transform:translateX(0)}100%{transform:translateX(100%)}}
-@keyframes jr-flash{0%{opacity:0}30%{opacity:.08}100%{opacity:0}}
 .rv{opacity:0;transform:translateY(12px);transition:opacity .35s ease-out,transform .35s cubic-bezier(.32,.72,0,1)}
 .rv.in{opacity:1;transform:none}
 .jr-line.rv .jr-stop{opacity:0;transform:translateY(8px)}
@@ -183,8 +174,7 @@ body.jr :focus-visible{outline:2px solid var(--signal);outline-offset:3px;border
 @keyframes jr-text{0%{opacity:0;transform:translateY(8px) scale(.95)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   .rv,.jr-line.rv .jr-stop,.jr-line.rv .jr-stop:after{opacity:1!important;transform:none!important;transition:none!important}
-  .jr-bub,.jr-toast,.jr-toast.out,.jr-dot{animation:none!important}
-  .jr-toast.out{opacity:0}
+  .jr-bub,.jr-dot{animation:none!important}
   .jr-btn,.jr-nx,.jr-badge{transition:none}
 }
 
@@ -290,10 +280,6 @@ html:has(body.jr){scroll-snap-type:none}
 #view.jr-enter > *:nth-child(n+4){animation-delay:120ms}
 @keyframes jr-rise{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 
-/* new stop: its badge pops like a ticket punch */
-.jr-badge.pop{animation:jr-pop .45s cubic-bezier(.34,1.4,.64,1) both .15s}
-@keyframes jr-pop{0%{transform:scale(.95) rotate(-6deg)}55%{transform:scale(1.12) rotate(2deg)}100%{transform:none}}
-
 /* primary button: a light sweep on hover */
 .jr-btn.pri{position:relative;overflow:hidden;isolation:isolate}
 .jr-btn.pri:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 30%,rgba(143,118,214,.28) 50%,transparent 70%);transform:translateX(-100%)}
@@ -340,7 +326,7 @@ html:has(body.jr){scroll-snap-type:none}
 }
 @media (prefers-reduced-motion:reduce){
   html:has(body.jr){scroll-snap-type:none}
-  .jr-sig i,.jr-sig b,#view.jr-enter > *,.jr-badge.pop{animation:none!important}
+  .jr-sig i,.jr-sig b,#view.jr-enter > *{animation:none!important}
   .jr-sig b{display:none}
   .jr-btn.pri:after{display:none}
 }
@@ -400,13 +386,7 @@ html:has(body.jr){scroll-snap-type:none}
 @media(hover:hover){.jr-hud:hover{border-color:var(--c)}}
 
 /* doors: two panels open from a seam in the new line color (380ms ease-out) */
-.jr-doors{position:fixed;inset:0;z-index:150;display:flex;pointer-events:none}
-.jr-doors i{flex:1;background:#0E1117;transition:transform .38s cubic-bezier(.32,.72,0,1) .06s}
-.jr-doors i:first-child{box-shadow:inset -3px 0 0 var(--c)}
-.jr-doors i:last-child{box-shadow:inset 3px 0 0 var(--c)}
-.jr-doors.open i:first-child{transform:translateX(-101%)}
-.jr-doors.open i:last-child{transform:translateX(101%)}
-@media (prefers-reduced-motion:reduce){.jr-doors{display:none}.jr-hud.tick .jr-hud-s{animation:none}}
+@media (prefers-reduced-motion:reduce){.jr-hud.tick .jr-hud-s{animation:none}}
 /* desktop: the buddy phone is glass so the ride shows through it */
 @media(min-width:700px){
   .jr-hero-ride .jr-phone{background:rgba(22,26,34,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -516,3 +496,40 @@ body.jr header.top,body.jr header.top a,body.jr .site-footer,body.jr .site-foote
 body.jr header.top .logo{font-weight:700!important;letter-spacing:-.02em!important}
 body.jr header.top .navl a{font-weight:500!important;letter-spacing:0!important}
 body.jr .site-footer-logo span{font-family:"Instrument Sans",var(--helv)!important;font-style:italic!important;font-weight:600!important;letter-spacing:-.035em!important}
+
+/* Interior pages share the homepage's type scale, spacing, and lavender accent. */
+body.jr .jr-page-intro{padding:clamp(30px,5vw,66px) 0 clamp(20px,3vw,34px)}
+body.jr .nw-hd.jr-page-intro{margin:0 auto}
+body.jr .jr-page-intro h1,
+body.jr .bd-intro h1{margin:0;color:var(--signal);font:700 clamp(36px,6vw,66px)/1.04 var(--helv);letter-spacing:-.035em;text-wrap:balance}
+body.jr .jr-page-intro .sub,
+body.jr .bd-intro > p:last-child{margin:16px auto 0;max-width:36rem;color:var(--dim);font-size:clamp(16px,2vw,19px);line-height:1.5;text-wrap:pretty}
+
+.bd-hero{position:relative;isolation:isolate;padding:clamp(28px,6vw,76px) 0 0}
+.bd-hero::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:350px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 36%,rgba(143,118,214,.20),transparent 70%)}
+body.jr .bd-hero .buddy{width:100%;max-width:48rem;padding:0;align-items:center;gap:24px}
+body.jr .bd-intro{margin:0}
+.bd-intro h1 span{display:block;color:var(--buddy-ink)}
+.bd-hero .buddy > :not(.bd-intro){width:100%;max-width:29rem}
+body.jr .bd-form input[type=tel]{height:52px;border-radius:12px;background:var(--car);border-color:#656B7B;font-size:17px}
+body.jr .bd-form input[type=tel]:focus{border-color:var(--buddy-ink);box-shadow:0 0 0 2px rgba(187,170,247,.25)}
+body.jr .bd-form input::placeholder{color:#A6ABB8}
+body.jr .bd-cons{font-size:13px;line-height:1.45}
+body.jr .bd-cons a,.bd-textin a{color:var(--buddy-ink)}
+body.jr .bd-price{margin:0;color:var(--dim)}
+body.jr .bd-go{min-height:56px;height:auto;background:var(--signal);color:var(--night);font:700 17px/1 var(--helv)}
+body.jr .bd-go:hover{background:var(--buddy-ink)}
+.bd-links{text-align:center}
+.bd-links .bd-skip{min-height:44px;margin:0 auto;color:var(--signal);font-weight:700}
+.bd-links .bd-textin{margin:4px 0 0}
+.bd-know.faq{max-width:44rem;margin:clamp(36px,6vw,64px) auto 0}
+.bd-know .h2{text-align:center;margin-bottom:8px}
+.bd-know.faq details{padding:4px 16px;background:transparent;border:0;border-bottom:1px solid var(--rail);box-shadow:none}
+.bd-know.faq summary{gap:12px;min-height:48px}
+.bd-know.faq details p{margin:0 0 16px}
+
+.jr-extras{max-width:1120px;width:calc(100% - 40px);margin:clamp(40px,7vw,84px) auto 36px;border-block:1px solid var(--rail)}
+.jr-extras > summary{padding:16px 8px;cursor:pointer;color:var(--dim);font-size:15px;font-weight:700}
+.jr-extras .jr-band{border-bottom-width:1px}
+@media print{.jr-extras{display:none}}

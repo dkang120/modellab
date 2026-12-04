@@ -67,7 +67,7 @@
     return '<ol class="jr-line' + (big ? ' big' : '') + '" aria-label="The line: chapters in any order">' + STOPS.map(function(s, i){
       var on = !!j.stops[s.n], done = on && !!j.notes[s.n], here = cur && cur.n === s.n, last = i === STOPS.length - 1;
       return '<li class="jr-stop' + (on ? ' on' : '') + (done ? ' done' : '') + (here ? ' here' : '') + (last ? ' end' : '') + '" style="--c:' + s.color + ';--i:' + i + ';--nx:' + (STOPS[i+1] ? STOPS[i+1].color : s.color) + '">' +
-        '<a href="' + s.to + '">' + badge(s, big ? 'lg' : '', on) +
+        '<a href="' + s.to + '"' + (big ? '' : ' aria-label="' + esc(s.name) + '"') + (here ? ' aria-current="page"' : '') + '>' + badge(s, big ? 'lg' : '', on) +
         '<span class="jr-sn"><b>' + esc(s.name) + '</b>' + (big ? '<small>' + esc(s.tool) + '</small>' : '') +
         (here ? '<em class="jr-here">you are here</em>' : (on ? '<em class="jr-date">' + esc(j.stops[s.n]) + (done ? ' · written' : '') + '</em>' : '')) + '</span></a></li>';
     }).join('') + '<li class="jr-train-car" aria-hidden="true"></li></ol>' + (big ? legend() : '');
@@ -285,8 +285,8 @@
     var p = document.createElement('p'); p.className = 'jr-eyebrow jr-tag'; p.textContent = text;
     var h = sec.querySelector('h2'); (h ? h.parentNode : sec).insertBefore(p, h || sec.firstChild);
   }
-  /* ---------- after every render: band on top, journal tail at the bottom ---------- */
-  var busy = false, lastStop = null, firstRender = true;
+  /* ---------- place the journal below the main task ---------- */
+  var busy = false, firstRender = true;
   var inPlace = false; // true when the app re-renders the same page in place (a quiz pick, a chip): no page-change motion
   function decorate(){
     if (busy || view.querySelector('[data-jr]')) return;
@@ -297,20 +297,21 @@
       document.body.style.setProperty('--stop', s ? s.color : '#8F76D6');
       document.body.classList.toggle('jr-dip', market().lv > 0);
       if (h === '#home' || h === '#' || !h) { decorateHome(); }
-      else {
-        var top = document.createElement('div'); top.setAttribute('data-jr', 'top');
-        var first = s && !j.stops[s.n];
-        if (s && first) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
-        top.innerHTML = statusBar(s) + (s ? band(s, j) : '') + (h === '#journal' ? notice() : '');
-        var nav = view.querySelector('.navrow'); var anchor = nav ? nav.closest('.wrap') || nav : null;
-        if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
-        if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
-        if (s && first) { stamp(s); var bb = top.querySelector('.jr-band-in .jr-badge'); bb && bb.classList.add('pop'); }
-        if (s && !firstRender && !inPlace && lastStop !== s.n) { if (window.MLMetro) window.MLMetro.doors(s.color); else train(s); }
+      else if (s) {
+        if (!j.stops[s.n]) { j.stops[s.n] = today(); save(j); track('journal_stop', {stop: s.n}); }
+        var extras = document.createElement('details');
+        extras.className = 'jr-extras';
+        extras.setAttribute('data-jr', 'extras');
+        extras.innerHTML = '<summary>investor journal</summary>' + statusBar(s) + band(s, j) + tail(s, j);
+        view.appendChild(extras);
+      } else {
+        var top = document.createElement('div');
+        top.setAttribute('data-jr', 'top');
+        if (h === '#journal') top.innerHTML = statusBar(null) + notice();
+        view.insertBefore(top, view.firstChild);
       }
       if (!firstRender && !inPlace && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
       firstRender = false;
-      lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
       reveal(); setTimeout(runTrains, 80);
       if (window.MLMetro) requestAnimationFrame(function(){ window.MLMetro.boardDone(); });
@@ -321,25 +322,13 @@
   function toPath(h){ h = (h || '').replace(/^#/, ''); if (!h || h === 'home') return ''; if (h.indexOf('m-') === 0) return 'models/' + h.slice(2) + '/'; var n = h.split('/')[0]; return (TOOLN.indexOf(n) > -1 ? 'tools/' : '') + h.replace(/\/+$/, '') + '/'; }
 
   /* ---------- motion (all off under reduced motion) ---------- */
-  // stamp: "stop saved" toast pops in like a ticket punch
-  function stamp(s){
-    var el = document.createElement('div'); el.className = 'jr-toast'; el.setAttribute('role', 'status'); el.style.setProperty('--c', s.color);
-    el.innerHTML = badge(s, '', true) + '<span>stop ' + s.n + ' saved to your journal</span>';
-    document.body.appendChild(el); setTimeout(function(){ el.classList.add('out'); }, 2600); setTimeout(function(){ el.remove(); }, 2850);
-  }
-  // train: a band in the new line color sweeps across when you change stops
-  function train(s){
-    if (REDUCED) return;
-    var el = document.createElement('div'); el.className = 'jr-train'; el.style.setProperty('--c', s.color); el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 450);
-  }
   // reveal: stops arrive left to right, sections rise in as they scroll into view
   var io = ('IntersectionObserver' in window && !REDUCED) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold: 0.12}) : null;
   // nothing already on screen at first paint plays an entrance; later stops (after navigating) arrive
   var firstPaint = true;
   function reveal(){
     view.querySelectorAll('.jr-line, .jr-sec, .jr-tail, .jr-rules li, .jr-card').forEach(function(el){
-      if (!io || (firstPaint && el.getBoundingClientRect().top < innerHeight)) return;
+      if (el.closest('.jr-extras') || !io || (firstPaint && el.getBoundingClientRect().top < innerHeight)) return;
       el.classList.add('rv'); io.observe(el);
     });
     firstPaint = false;

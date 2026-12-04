@@ -32,7 +32,7 @@ window.mlTrack=function(n,p){try{window.posthog&&posthog.capture(n,p||{});}catch
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to main content</a>
-<header class="top"><a class="logo" href="#home" aria-label="ModelLab home"><svg viewBox="0 0 48 20.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 5C10 5 12 17 21 17C31 17 33 4 45 4"/><circle cx="3" cy="5" r="2.6" fill="currentColor" stroke="none"/><circle cx="45" cy="4" r="2.6" fill="currentColor" stroke="none"/></svg>modellab</a><nav class="navl" aria-label="Primary"><a href="#match" data-nav="match">Find your type</a><a href="#library" data-nav="library">Library</a><a href="#now" data-nav="now">Now what?</a></nav><nav class="navl navr" aria-label="Featured"><a href="#text" data-nav="text" class="nav-hl">text buddy <i>new</i></a></nav></header>
+<header class="top"><a class="logo" href="#home" aria-label="ModelLab home"><svg viewBox="0 0 48 20.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 5C10 5 12 17 21 17C31 17 33 4 45 4"/><circle cx="3" cy="5" r="2.6" fill="currentColor" stroke="none"/><circle cx="45" cy="4" r="2.6" fill="currentColor" stroke="none"/></svg>modellab</a><nav class="navl" aria-label="Primary"><a href="#match" data-nav="match">Find your type</a><a href="#library" data-nav="library">Library</a><a href="#now" data-nav="now">Now what?</a></nav><nav class="navl navr" aria-label="Featured"><a href="#text" data-nav="text" class="nav-hl">text buddy</a></nav></header>
 <main id="view" tabindex="-1"></main>
 <div id="foot"></div>
 <script>
@@ -321,12 +321,12 @@ function handle(m){return '@'+m.id.replace(/-/g,'');}
 function isNew(id){return LABDROP.some(function(d){return d.id===id;});}
 
 function footer(home){
-  var L=[['library','Library'],['match','Find your type'],['now','Now what?'],['compare','Compare'],['tools','More tools'],['about','How it works']].map(function(a){return '<a href="#'+a[0]+'">'+a[1]+'</a>';}).join('');
+  var L=[['library','Library'],['match','Find your type'],['now','Now what?'],['compare','Compare'],['tools','More tools'],['about','How it works'],['journal','My journal']].map(function(a){return '<a href="#'+a[0]+'">'+a[1]+'</a>';}).join('');
   return '<footer class="site-footer"><div class="site-footer-in"><div class="site-footer-top"><nav class="site-footer-links" aria-label="Site">'+L+'</nav></div>'+
    '<div class="site-footer-bottom"><div class="site-footer-legal"><p>© 2026 ModelLab · made by <a href="https://hidanielkang.com" target="_blank" rel="noopener">Daniel Kang</a></p><p>Educational only · not investment advice</p><p class="legal-links"><a href="#text">Text buddy</a> · <a href="#sms-terms">SMS Terms</a> · <a href="#privacy">Privacy</a> · <a href="#data">Your data</a></p></div><a class="site-footer-logo" href="#home" aria-label="ModelLab home">'+LOGO+'<span>modellab</span></a></div>'+
    '<p class="site-footer-src">'+esc(srcTxt())+' Example portfolios are hypothetical. Educational only, not investment advice.</p></div></footer>';
 }
-function navrow(){return '<div class="wrap"><nav class="navrow" aria-label="Primary">'+[['text','Text buddy <i>new</i>'],['match','Find your type'],['library','Library'],['now','Now what?']].map(function(a){return '<a href="#'+a[0]+'" data-nav="'+a[0]+'"'+(a[0]==='text'?' class="nav-hl"':'')+'>'+a[1]+'</a>';}).join('')+'</nav></div>';}
+function navrow(){return '<div class="wrap"><nav class="navrow" aria-label="Primary">'+[['text','Text buddy'],['match','Find your type'],['library','Library'],['now','Now what?']].map(function(a){return '<a href="#'+a[0]+'" data-nav="'+a[0]+'"'+(a[0]==='text'?' class="nav-hl"':'')+'>'+a[1]+'</a>';}).join('')+'</nav></div>';}
 
 /* ---------- landing stage ---------- */
 var HERO={i:0,timer:null,to:null};
@@ -460,7 +460,7 @@ function viewLibrary(){
   var ld=LABDROP[LABDROP.length-1],lm=byId[ld.id];
   var rows=[5,4,3,2,1].map(function(lv){var ms=list.filter(function(m){return m[key]===lv;});
     return '<div class="tier t'+lv+(ms.length?'':' is-empty')+'"><div class="tier-l"><b>'+T[1][lv-1]+'</b><small>'+T[0]+' '+lv+'/5</small></div><div class="tier-r">'+(ms.length?ms.map(tCard).join(''):'<span class="tier-empty">none yet</span>')+'</div></div>';}).join('');
-  return '<div class="wrap"><div class="phead"><h1 class="display">The library.</h1><p class="sub">every investing model, ranked in a tier list. tap one to see what it owns</p>'+
+  return '<div class="wrap"><div class="phead jr-page-intro"><h1 class="display">The library.</h1><p class="sub">every investing model, ranked in a tier list. tap one to see what it owns</p>'+
    '<a class="lib-new" data-drop="'+ld.n+'" href="#m-'+ld.id+'">'+av(lm,'sm',true)+'<span><b>new line open</b> · '+esc(lm.name)+' · Lab Drop #'+ld.n+'</span><i>→</i></a></div>'+
    '<nav class="learn" aria-label="Learn by"><span>learn by</span><a href="#now">foundations<small>what to do first</small></a><button data-jump=".tierlist">strategies<small>every model below</small></button><a href="#pain">behavior<small>feel a real crash</small></a><a href="#now/drop">market scenarios<small>when it drops</small></a><a href="#compare">comparisons<small>side by side</small></a></nav>'+
    '<div class="tl-ctrl"><label class="lsearch"><span class="sr">Search models</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lib-q" type="search" placeholder="search models, funds or ideas" value="'+esc(state.q||'')+'" autocomplete="off"></label>'+(qq?'<p class="lsearch-n">'+list.length+' match'+(list.length===1?'':'es')+'</p>':'')+'<div class="seg" role="group" aria-label="Tier by"><span>tier by</span>'+seg+'</div><div class="chips" role="group" aria-label="Filter by family">'+chips+'</div></div>'+
@@ -566,13 +566,12 @@ function pollHtml(sel){
 }
 var BD_GOALS=[['monthly','investing every month'],['panic','not panic selling'],['basics','learning the basics'],['model','finding my model']];
 var BD_FREQ=[['low','only when it matters','~2 texts a month'],['weekly','keep me locked in','~4 texts a month']];
-var BD_ROT=['the autopilots','the bargain hunters','people investing every payday','people who hate finance bros'];
 function smsConsent(freq){return 'Yes, text me. By checking this box I agree to receive recurring automated marketing texts from ModelLab Text Buddy at this number (about '+(freq==='weekly'?'4':'2')+' a month), and I confirm I\u2019m 18 or older. Consent is not a condition of any purchase. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. Educational only, not investment advice. See our <a href="#sms-terms">SMS Terms</a> and <a href="#privacy">Privacy Policy</a>.';}
-function bdForm(b){return '<form class="bd-form" data-bdform="1" novalidate><label class="sr" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>'+smsConsent(b.freq)+'</span></label><p class="bd-price">'+esc(priceLine())+'</p><button class="bd-go" type="submit">lock in <span>›</span></button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';}
+function bdForm(b){return '<form class="bd-form" data-bdform="1" novalidate><label class="bd-label" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>'+smsConsent(b.freq)+'</span></label><p class="bd-price">'+esc(priceLine())+'</p><button class="bd-go" type="submit">text me</button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';}
 function viewBuddy(){
   var b=state.bd,mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
   var mm=mt&&byId[mt],msgs=[['in','hey! 👋'],['in','i’m modellab, your investing buddy, right in your texts'],['in','i learn your type, your payday and your goals, then text you about them 👀']];
-  if(b.step===0&&!b.done)msgs.push(['in','drop your number and i’ll text first 🔒']);
+  var isIntro=b.step===0&&!b.done;
   var acts='';
   if(b.quick){msgs.push(['out','just text me']);msgs.push(['in','bet. drop your number and you’re in 🔒']);}
   if(b.step>=1&&!b.quick)msgs.push(['out','yo let’s do this']);
@@ -587,28 +586,27 @@ function viewBuddy(){
   if(askM&&b.model)msgs.push(['out',b.model==='none'?'not sure yet':byId[b.model].name.toLowerCase()]);
   if(askM&&b.model)msgs.push(['in',b.model==='none'?'all good, we’ll find it together. drop your number and you’re in 🔒':'good pick. drop your number and you’re in 🔒']);
   if(b.done){msgs.push(['out','done ✅']);msgs.push(['in','you’re on the list 🔒']);msgs.push(['in','check your phone 📱 your first text is on the way (i don’t text late at night, so it might land in the morning). reply STOP anytime.']);}
-  if(b.step===0&&!b.done)acts=bdForm(b)+'<button class="bd-skip" data-bd="go">or personalize it first (3 taps)</button>'+textInHtml();
+  if(isIntro)acts=bdForm(b)+'<div class="bd-links"><button class="bd-skip" data-bd="go">personalize my texts</button>'+textInHtml()+'</div>';
   else if(b.step===1)acts='<div class="bd-opts">'+BD_GOALS.map(function(g){return '<button class="bd-o" data-bd="goal:'+g[0]+'">'+g[1]+'</button>';}).join('')+'</div>';
   else if(b.step===2)acts='<div class="bd-opts">'+BD_FREQ.map(function(f){return '<button class="bd-o" data-bd="freq:'+f[0]+'">'+f[1]+'<small>'+f[2]+'</small></button>';}).join('')+'</div>';
   else if(askM&&!b.model)acts='<div class="bd-opts">'+['index','all-weather','dividend','growth'].filter(function(id){return byId[id];}).map(function(id){return '<button class="bd-o" data-bd="model:'+id+'">'+esc(byId[id].name.toLowerCase())+'<small>risk '+byId[id].risk+'/5</small></button>';}).join('')+'<button class="bd-o" data-bd="model:none">not sure yet<small>i’ll help you pick</small></button></div><p class="bd-rot"><a href="#match">or take the 2 min match quiz</a></p>';
   else if(!b.done)acts=bdForm(b);
   else acts='<a class="bd-go" href="#library">browse the library <span>›</span></a>';
-  var T0=0,seenN=b.seenN||0,bub=msgs.map(function(x,i){
+  var T0=0,seenN=b.seenN||0,bub=isIntro?'':msgs.map(function(x,i){
     var fresh=i>=seenN,d=fresh?T0:0,pre='';
     if(fresh&&x[0]==='in'){pre='<div class="im in bd-dots" aria-hidden="true" style="--d:'+T0.toFixed(2)+'s"><i></i><i></i><i></i></div>';d=T0+.45;}
     if(fresh)T0=d+.2;
     var done=b.done&&x[1]==='done \u2705';
     return pre+'<div class="im '+x[0]+(x[0]==='out'?' pu':'')+(done?' bd-win':'')+(fresh?'':' bd-old')+'" style="animation-delay:'+d.toFixed(2)+'s">'+x[1]+'</div>';}).join('');
-  b.seenN=msgs.length;
-  return '<div class="wrap"><div class="buddy"><div class="bd-intro"><p class="eyebrow">modellab text buddy</p><h1>your investing buddy, with a memory.</h1><p>texts built around your type, your goal and your payday. no brokerage connection, no trades, no stock picks.</p></div>'+(b.step===0&&!b.done?acts+'<div class="bd-chat" aria-live="polite">'+bub+'</div>':'<div class="bd-chat" aria-live="polite">'+bub+'</div>'+acts)+
-   (b.step===0?(promoOn()?'<p class="bd-promo">launch offer: unlimited replies through '+PROMO_END+' at 11:59 p.m. pacific. then the free plan includes 4 replies a month</p>':'')+'<p class="bd-rot">free plan · for <span id="bdrot">'+BD_ROT[0]+'</span></p>':'')+'</div>'+
-   '<section class="bd-know nb"><h2 class="h2"><em>before you sign up</em>what your buddy is</h2><div class="bk-g">'+
-   '<div><h3>it can</h3><ul><li>check in when the market drops</li><li>explain your model in plain english</li><li>nudge your plan on payday, if you ask</li><li>answer your questions, any time</li></ul></div>'+
-   '<div><h3>it can\u2019t</h3><ul><li>tell you to buy or sell anything</li><li>see your bank or brokerage accounts</li><li>trade or move money for you</li><li>replace a licensed advisor</li></ul></div>'+
-   '<div><h3>how it\u2019s personal</h3><ul><li>uses your quiz match, your goal and how often you want texts</li><li>remembers what you text it, so replies fit you</li><li>an AI buddy, built and checked by daniel</li></ul></div>'+
-   '<div><h3>what it keeps</h3><ul><li>your number and the answers above</li><li>your texts, to reply well</li><li>never sold. reply STOP to leave. <a href="#privacy">privacy</a></li></ul></div></div>'+
-   '<div class="bk-try"><p class="eyebrow">text it things like</p><div class="bk-chips"><span class="im out pu">why is the market down?</span><span class="im out pu">explain my model in one text</span><span class="im out pu">should i change my strategy?</span><span class="im out pu">help me review my plan</span></div><p class="note">it won\u2019t pick stocks for you. it helps you think it through</p></div></section>'+
-   (b.done?'':'<section class="bx-sec"><h2 class="h2">what it actually texts you</h2><p class="sub center">a buddy that matches your energy, not a newsletter</p>'+exHtml()+'</section>')+'</div>';
+  if(!isIntro)b.seenN=msgs.length;
+  return '<div class="wrap"><div class="bd-hero"><div class="buddy"><div class="bd-intro"><h1>your investing buddy. <span>right in your texts.</span></h1><p>get check-ins and answers built around your investor type, your goal, and your payday.</p></div>'+
+   (isIntro?'':'<div class="bd-chat" aria-live="polite">'+bub+'</div>')+acts+'</div></div>'+
+   (b.done?'':'<section class="bx-sec"><h2 class="h2">what it texts you</h2>'+exHtml()+'</section>')+
+   '<section class="bd-know faq" aria-labelledby="bd-know-h"><h2 class="h2" id="bd-know-h">before you sign up</h2>'+
+   '<details><summary>what can it help with?</summary><p>it can check in when the market drops, explain your model in plain english, nudge your plan on payday if you ask, and answer your questions.</p></details>'+
+   '<details><summary>can it see my accounts or tell me what to buy?</summary><p>it can’t see your bank or brokerage accounts, trade or move money for you, tell you what to buy or sell, or replace a licensed advisor.</p></details>'+
+   '<details><summary>how does it personalize my texts?</summary><p>it uses your quiz match, your goal and how often you want texts. it remembers what you text so replies fit you. it’s an AI buddy built and checked by daniel.</p></details>'+
+   '<details><summary>what data does it keep?</summary><p>it keeps your number, your signup answers and the texts you send so it can reply. your data is never sold. reply STOP to leave. <a href="#privacy">privacy policy</a></p></details></section></div>';
 }
 /* show a form error without redrawing: keeps the keyboard up and the chat from replaying */
 function inlineErr(sel,msg,focusId){var e=document.querySelector(sel);if(!e)return false;e.textContent=msg;var f=focusId&&document.getElementById(focusId);if(f)f.focus({preventScroll:true});return true;}
@@ -616,7 +614,7 @@ function normPhone(v){var ph=(v||'').replace(/[^\d+]/g,'');if(ph.charAt(0)!=='+'
 // Launch promo: unlimited buddy replies through Dec 31, 2026 (ends Jan 1, 2027 00:00 Pacific). Copy flips back by itself; keep in sync with buddy/wrangler.toml PROMO_UNTIL.
 // After it ends, each new number gets its own TRIAL_DAYS of unlimited replies (buddy/wrangler.toml TRIAL_DAYS).
 var PROMO_UNTIL=Date.parse('2027-01-01T08:00:00Z'),PROMO_END='dec 31, 2026',TRIAL_DAYS=3;function promoOn(){return Date.now()<PROMO_UNTIL;}
-function priceLine(){return promoOn()?'free: unlimited replies through '+PROMO_END+', then 4 replies/mo \u00b7 pro: $4.99/mo for 100':'free: '+TRIAL_DAYS+' days of unlimited replies, then 4/mo \u00b7 pro: $4.99/mo for 100 \u00b7 cancel anytime';}
+function priceLine(){return promoOn()?'free: unlimited replies through '+PROMO_END+' at 11:59 p.m. pacific, then 4 replies/mo \u00b7 pro: $4.99/mo for 100':'free: '+TRIAL_DAYS+' days of unlimited replies, then 4/mo \u00b7 pro: $4.99/mo for 100 \u00b7 cancel anytime';}
 function buddyIn(){try{return localStorage.getItem('ml_buddy')==='1';}catch(e){return false;}}
 function smsJoin(ph,goal,freq,source,ok,fail,extra){
   var mt=null,em=null,rt=null,pn=null;try{mt=localStorage.getItem('ml_match');em=localStorage.getItem('ml_email');rt=localStorage.getItem('ml_route');pn=localStorage.getItem('ml_pain');}catch(e){}
@@ -722,7 +720,7 @@ function viewNow(){
       '<label class="tp-cons"><input type="checkbox" id="nw-ok"'+(n.ok?' checked':'')+'><span>Yes, text me. I agree to recurring automated marketing texts from ModelLab Text Buddy (about 2 a month) and I\u2019m 18+. Not a condition of purchase. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. <a href="#sms-terms">SMS Terms</a> \u00b7 <a href="#privacy">Privacy</a></span></label><p class="tp-err" role="alert">'+esc(n.err||'')+'</p></form></div>';
     out=bub+'<div class="nw-res">'+modelCard+card+'</div>'+sms;
   }
-  return '<div class="wrap nw"><header class="nw-hd"><p class="eyebrow">new \u00b7 your personalized investing tool</p><h1 class="h1">now what?</h1><p class="sub">tell us what you\u2019ve got. get the order of moves most people in your spot consider, plus the model that fits.</p></header>'+
+  return '<div class="wrap nw"><header class="nw-hd jr-page-intro"><h1 class="h1">now what?</h1><p class="sub">tell us what you\u2019ve got. get the order of moves most people in your spot consider, plus the model that fits.</p></header>'+
    '<p class="nw-l nw-l0">tap your situation</p>'+per+'<div class="nw-grid"><div class="nw-ask">'+qs+'<a class="nw-own" href="#overlap">\uD83D\uDCCB already own stocks or funds? paste them in the Overlap Checker \u2192</a></div><div class="nw-out" aria-live="polite">'+out+'</div></div>'+
    scenHtml()+'<p class="note nw-disc">General, rule-based steps for education, not personal investment advice. The order follows common guidance (cushion, high-interest debt, employer match, then invest) and the model pick uses only the risk and effort ratings shown on each model. Your situation may differ; consider a licensed professional for advice.</p></div>';
 }
@@ -839,7 +837,6 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){epClose('esc');return;}
   if(e.key==='Tab'){var c=document.querySelector('.ep-card');if(!c)return;var f=[].slice.call(c.querySelectorAll('button,input,a[href]')).filter(function(n){return !n.disabled;});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
 });
-var BDR=0;setInterval(function(){var el=document.getElementById('bdrot');if(el){BDR=(BDR+1)%BD_ROT.length;el.style.opacity=0;setTimeout(function(){el.textContent=BD_ROT[BDR];el.style.opacity=1;},250);}},2600);
 var LEGAL_UPDATED='November 17, 2026',CONTACT_URL='https://hidanielkang.com';
 function legalPage(title,sub,body){return '<div class="wrap"><article class="legal"><h1 class="display">'+title+'</h1><p class="sub">'+sub+' · Last updated '+LEGAL_UPDATED+'</p>'+body+'</article></div>';}
 function viewSmsTerms(){

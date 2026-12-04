@@ -5,7 +5,7 @@
    - Market weather: the same S&P 500 drawdown the buddy's dip texts use. 5%+ off the high: crossing lines go
      dashed (MTA: partial service) and dim, and everything runs slower (62% / 45% / 30% speed at 5 / 10 / 20%).
    - Pauses off screen and in background tabs. Reduced motion or a low-memory phone: one still frame.
-   Exposes window.MLMetro = {mount(canvas, opts), boardDone(), doors(color)}. */
+   Exposes window.MLMetro = {mount(canvas, opts), boardDone()}. */
 (function(){
   'use strict';
   var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -138,15 +138,5 @@
   setTimeout(boardDone, 4200);                                        // hard cap
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.jb-skip')) { var b = document.getElementById('jr-boot'); if (b) { b.classList.add('lift', 'open', 'fast'); try { sessionStorage.setItem('ml_boarded', '1'); } catch(x){} setTimeout(function(){ b.remove(); }, 500); } } });
 
-  /* Doors: on a stop change, two panels with a seam in the new line color open from the middle (380ms, ease-out). */
-  function doors(color){
-    if (REDUCED) return;
-    var el = document.createElement('div'); el.className = 'jr-doors'; el.setAttribute('aria-hidden', 'true'); el.style.setProperty('--c', color);
-    el.innerHTML = '<i></i><i></i>';
-    document.body.appendChild(el);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('open'); }); });
-    setTimeout(function(){ el.remove(); }, 700);
-  }
-
-  window.MLMetro = {mount: mount, boardDone: boardDone, doors: doors};
+  window.MLMetro = {mount: mount, boardDone: boardDone};
 })();
