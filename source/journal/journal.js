@@ -232,24 +232,6 @@
           '<div class="jr-phone" aria-label="Example texts">' + d[3].map(function(x, k){ return '<p class="jr-bub ' + x[0] + '" style="--d:' + k + '">' + esc(x[1]) + '</p>'; }).join('') + '</div></article>';
       }).join('') + '</div><p class="jr-fine jr-center">example texts. yours are about your type and your life</p></section>';
   }
-  function receipt(){
-    var promo = ML.promoOn && ML.promoOn(), end = ML.PROMO_END || 'dec 31, 2026', trial = ML.TRIAL_DAYS || 3;
-    var rows = [
-      ['texting it like a friend', 'incl.'], ['+ no app to install', ''],
-      ['your investor type, built in', 'incl.'],
-      ['remembers payday, goals, your last dip', 'incl.'],
-      ['a calm check-in when the market drops', 'incl.'],
-      ['a new lab drop every 2 weeks', 'incl.'],
-      ['replies when you text back', promo ? 'unlimited' : 'incl.'],
-      [promo ? '+ unlimited through ' + end + ', then 4 a month' : '+ ' + trial + ' days unlimited, then 4 a month', '']
-    ];
-    return '<section class="wrap jr-sec jr-price" aria-labelledby="jr-price-h"><h2 class="jr-h2 jr-center" id="jr-price-h">free to start.</h2><p class="jr-sub jr-center">no card, no waitlist, no app</p>' +
-      '<div class="jr-rcpt" role="table" aria-label="What the free plan includes"><p class="jr-rcpt-t"><b>MODELLAB BUDDY</b><span>card on file: none</span></p>' +
-      rows.map(function(r){ return '<p class="jr-rcpt-r' + (r[1] ? '' : ' sub') + '" role="row"><span role="cell">' + esc(r[0]) + '</span><span role="cell">' + esc(r[1]) + '</span></p>'; }).join('') +
-      '<p class="jr-rcpt-r tot" role="row"><span role="cell">subtotal</span><span role="cell">$0.00</span></p><p class="jr-rcpt-r tot big" role="row"><span role="cell">TOTAL</span><span role="cell">$0.00</span></p>' +
-      '<p class="jr-rcpt-thx">thank you for not panic-selling.</p></div>' +
-      '<p class="jr-fine jr-center">want more replies later? pro is $4.99/mo for up to 100. cancel anytime. msg &amp; data rates may apply</p></section>';
-  }
   function yourMove(){
     return '<section class="wrap jr-sec jr-move"><h2 class="jr-h1 jr-center">your move.</h2><p class="jr-lede jr-center">everything on this page starts with one text.</p>' +
       '<div class="jr-cta jr-center">' + textBtn('text the buddy') + '</div><a class="jr-link jr-alt" href="#match">or find your investor type first</a>' +
@@ -257,7 +239,7 @@
   }
   function decorateHome(){
     var hero = view.querySelector('.mm-page');
-    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = homeHero() + dayHtml() + receipt();
+    var wrap = document.createElement('div'); wrap.setAttribute('data-jr', 'home'); wrap.innerHTML = homeHero() + dayHtml() + ML.buddyPricing();
     var nav = view.querySelector('.home-nav');
     if (hero && hero.parentNode) { hero.parentNode.replaceChild(wrap, hero); } /* the app's hero ticker stops itself once #mmdeck is gone */ else view.insertBefore(wrap, nav ? nav.nextSibling : view.firstChild);
     // keep the home short: only the FAQ survives from production; the rest lives on its own pages

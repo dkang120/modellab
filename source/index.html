@@ -358,7 +358,22 @@ function hl(soft,main){return '<h2 class="h2"><em>'+soft+'</em>'+main+'</h2>';}
 /* ---------- example buddy threads (home + text page): show the personality before asking for a number ---------- */
 // Text-in signup ("text LAB to ...") on the Klaviyo toll-free number. Klaviyo's LAB keyword handles consent + the confirmation text. Set number to '' to hide it.
 var TEXT_IN={number:'+18336530604',display:'(833) 653-0604',keyword:'LAB'};
-function textInHtml(){if(!TEXT_IN.number)return '';return '<p class="bd-textin">or text <b>'+esc(TEXT_IN.keyword)+'</b> to <a href="sms:'+esc(TEXT_IN.number)+'?&body='+encodeURIComponent(TEXT_IN.keyword)+'" data-textin="1">'+esc(TEXT_IN.display)+'</a></p>';}
+function smsHref(){return 'sms:'+TEXT_IN.number+'?&body='+encodeURIComponent(TEXT_IN.keyword);}
+function textInHtml(){
+  if(!TEXT_IN.number)return '';
+  return '<div class="bd-textin"><a class="bd-go" href="'+esc(smsHref())+'" data-textin="1">open my messages</a><p>send <b>'+esc(TEXT_IN.keyword)+'</b> to <b>'+esc(TEXT_IN.display)+'</b> to start.</p></div>';
+}
+function buddyQr(){
+  if(!TEXT_IN.number)return '';
+  return '<details class="bd-qr"><summary>start on your phone</summary><div><img src="text-buddy-qr.png" alt="" width="104" height="104" loading="lazy"><p>scan with your camera, then tap <b>open my messages</b>.<br>or text <b>'+esc(TEXT_IN.keyword)+'</b> to <b>'+esc(TEXT_IN.display)+'</b>.</p></div></details>';
+}
+function buddyMemoryDemo(){
+  return '<aside class="bd-demo" aria-labelledby="bd-demo-h"><h2 id="bd-demo-h">a payday check-in</h2>'+
+    '<div class="bd-demo-thread"><p><span class="sr">You: </span>i get paid every other friday. remind me to check in on my savings goal?</p>'+
+    '<p><span class="sr">ModelLab: </span>got it. every other friday.</p>'+
+    '<p><span class="sr">ModelLab, next payday: </span>payday 👋 how’s that savings goal going?</p></div>'+
+    '<p class="bd-demo-note">example conversation</p></aside>';
+}
 var BX={i:0,t:null,user:false};
 function buddyEx(dip){return [
   ['market dips',dip||[['in','market’s down 10% from the top. pretty normal tbh. you good?'],['out','ngl kinda nervous'],['in','real talk, the index fund has fallen further before and came back. your plan > the headlines'],['out','ok holding 🔒'],['in','that’s the energy. new drop friday 🧪']]],
@@ -373,7 +388,7 @@ function exHtml(dip){
   return '<div class="bx">'+tabs+'<div class="hb-phone"><div class="hb-top"><span class="av sm ring"><span>'+LOGO+'</span></span><b>modellab buddy</b></div>'+thr+'</div><p class="bx-note">'+(ex[i][0]==='from a test run'?'real buddy replies from a simulated test run (the person texting was an AI test persona, not a real user)':'example texts. yours are about your type and your life')+'</p></div>';
 }
 function bxShow(i){BX.i=i;document.querySelectorAll('.bx').forEach(function(b){b.querySelectorAll('.bx-tab').forEach(function(t,k){t.setAttribute('aria-selected',String(k===i));});b.querySelectorAll('.bx-thr').forEach(function(t,k){t.hidden=k!==i;});});}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bx]');if(t){BX.user=true;bxShow(Number(t.getAttribute('data-bx')));mlTrack('buddy_example_tab',{tab:t.textContent,page:curH()});return;}var x=e.target.closest&&e.target.closest('[data-textin]');if(x)mlTrack('sms_textin_click',{page:curH()});});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bx]');if(t){BX.user=true;bxShow(Number(t.getAttribute('data-bx')));mlTrack('buddy_example_tab',{tab:t.textContent,page:curH()});return;}var x=e.target.closest&&e.target.closest('[data-textin]');if(x)mlTrack('sms_textin_click',{page:curH(),entry:new URLSearchParams(location.search).get('start')==='sms'?'qr':'site'});});
 setInterval(function(){if(BX.user||document.hidden||!document.querySelector('.bx'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;bxShow((BX.i+1)%5);},6500);
 function buddySection(){
   var mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}var mm=(mt&&byId[mt])||byId['index'];
@@ -567,7 +582,7 @@ function pollHtml(sel){
 var BD_GOALS=[['monthly','investing every month'],['panic','not panic selling'],['basics','learning the basics'],['model','finding my model']];
 var BD_FREQ=[['low','only when it matters','~2 texts a month'],['weekly','keep me locked in','~4 texts a month']];
 function smsConsent(freq){return 'Yes, text me. By checking this box I agree to receive recurring automated marketing texts from ModelLab Text Buddy at this number (about '+(freq==='weekly'?'4':'2')+' a month), and I confirm I\u2019m 18 or older. Consent is not a condition of any purchase. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. Educational only, not investment advice. See our <a href="#sms-terms">SMS Terms</a> and <a href="#privacy">Privacy Policy</a>.';}
-function bdForm(b){return '<form class="bd-form" data-bdform="1" novalidate><label class="bd-label" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>'+smsConsent(b.freq)+'</span></label><p class="bd-price">'+esc(priceLine())+'</p><button class="bd-go" type="submit">text me</button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';}
+function bdForm(b){return '<form class="bd-form" data-bdform="1" novalidate><label class="bd-label" for="bd-ph">Mobile number</label><input id="bd-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(b.ph||'')+'"><label class="bd-cons"><input type="checkbox" id="bd-ok"'+(b.ok?' checked':'')+'><span>'+smsConsent(b.freq)+'</span></label><p class="bd-price">free to start. <button type="button" class="bd-plan-link" data-jump=".jr-price">see plans</button></p><button class="bd-go" type="submit">text me</button><p class="bd-err" role="alert">'+esc(b.err||'')+'</p>'+(b.fails?'<p class="bd-alt">no luck? <a class="lk" href="#follow-cta">get the weekly Lab Drop by email instead</a></p>':'')+'</form>';}
 function viewBuddy(){
   var b=state.bd,mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
   var mm=mt&&byId[mt],msgs=[['in','hey! 👋'],['in','i’m modellab, your investing buddy, right in your texts'],['in','i learn your type, your payday and your goals, then text you about them 👀']];
@@ -586,7 +601,10 @@ function viewBuddy(){
   if(askM&&b.model)msgs.push(['out',b.model==='none'?'not sure yet':byId[b.model].name.toLowerCase()]);
   if(askM&&b.model)msgs.push(['in',b.model==='none'?'all good, we’ll find it together. drop your number and you’re in 🔒':'good pick. drop your number and you’re in 🔒']);
   if(b.done){msgs.push(['out','done ✅']);msgs.push(['in','you’re on the list 🔒']);msgs.push(['in','check your phone 📱 your first text is on the way (i don’t text late at night, so it might land in the morning). reply STOP anytime.']);}
-  if(isIntro)acts=bdForm(b)+'<div class="bd-links"><button class="bd-skip" data-bd="go">personalize my texts</button>'+textInHtml()+'</div>';
+  if(isIntro)acts='<div class="bd-start"><div class="bd-start-actions">'+textInHtml()+
+    '<p class="bd-form-heading">have the buddy text you first</p>'+bdForm(b)+
+    '<button class="bd-skip" data-bd="go">personalize my texts</button>'+
+    '<p class="bd-memory-note">the buddy can remember goals and reminders you share. <a href="#data">request a copy or reset</a></p></div><div>'+buddyMemoryDemo()+buddyQr()+'</div></div>';
   else if(b.step===1)acts='<div class="bd-opts">'+BD_GOALS.map(function(g){return '<button class="bd-o" data-bd="goal:'+g[0]+'">'+g[1]+'</button>';}).join('')+'</div>';
   else if(b.step===2)acts='<div class="bd-opts">'+BD_FREQ.map(function(f){return '<button class="bd-o" data-bd="freq:'+f[0]+'">'+f[1]+'<small>'+f[2]+'</small></button>';}).join('')+'</div>';
   else if(askM&&!b.model)acts='<div class="bd-opts">'+['index','all-weather','dividend','growth'].filter(function(id){return byId[id];}).map(function(id){return '<button class="bd-o" data-bd="model:'+id+'">'+esc(byId[id].name.toLowerCase())+'<small>risk '+byId[id].risk+'/5</small></button>';}).join('')+'<button class="bd-o" data-bd="model:none">not sure yet<small>i’ll help you pick</small></button></div><p class="bd-rot"><a href="#match">or take the 2 min match quiz</a></p>';
@@ -599,9 +617,9 @@ function viewBuddy(){
     var done=b.done&&x[1]==='done \u2705';
     return pre+'<div class="im '+x[0]+(x[0]==='out'?' pu':'')+(done?' bd-win':'')+(fresh?'':' bd-old')+'" style="animation-delay:'+d.toFixed(2)+'s">'+x[1]+'</div>';}).join('');
   if(!isIntro)b.seenN=msgs.length;
-  return '<div class="wrap"><div class="bd-hero"><div class="buddy"><div class="bd-intro"><h1>your investing buddy. <span>right in your texts.</span></h1><p>get check-ins and answers built around your investor type, your goal, and your payday.</p></div>'+
+  return '<div class="wrap"><div class="bd-hero'+(new URLSearchParams(location.search).get('start')==='sms'?' bd-scan':'')+'"><div class="buddy"><div class="bd-intro"><h1>your investing buddy. <span>right in your texts.</span></h1><p>get check-ins and answers built around your investor type, your goal, and your payday.</p></div>'+
    (isIntro?'':'<div class="bd-chat" aria-live="polite">'+bub+'</div>')+acts+'</div></div>'+
-   (b.done?'':'<section class="bx-sec"><h2 class="h2">what it texts you</h2>'+exHtml()+'</section>')+
+   (b.done?'':'<section class="bx-sec"><h2 class="h2">more example texts</h2>'+exHtml()+'</section>')+buddyPricing()+
    '<section class="bd-know faq" aria-labelledby="bd-know-h"><h2 class="h2" id="bd-know-h">before you sign up</h2>'+
    '<details><summary>what can it help with?</summary><p>it can check in when the market drops, explain your model in plain english, nudge your plan on payday if you ask, and answer your questions.</p></details>'+
    '<details><summary>can it see my accounts or tell me what to buy?</summary><p>it can’t see your bank or brokerage accounts, trade or move money for you, tell you what to buy or sell, or replace a licensed advisor.</p></details>'+
@@ -614,7 +632,15 @@ function normPhone(v){var ph=(v||'').replace(/[^\d+]/g,'');if(ph.charAt(0)!=='+'
 // Launch promo: unlimited buddy replies through Dec 31, 2026 (ends Jan 1, 2027 00:00 Pacific). Copy flips back by itself; keep in sync with buddy/wrangler.toml PROMO_UNTIL.
 // After it ends, each new number gets its own TRIAL_DAYS of unlimited replies (buddy/wrangler.toml TRIAL_DAYS).
 var PROMO_UNTIL=Date.parse('2027-01-01T08:00:00Z'),PROMO_END='dec 31, 2026',TRIAL_DAYS=3;function promoOn(){return Date.now()<PROMO_UNTIL;}
-function priceLine(){return promoOn()?'free: unlimited replies through '+PROMO_END+' at 11:59 p.m. pacific, then 4 replies/mo \u00b7 pro: $4.99/mo for 100':'free: '+TRIAL_DAYS+' days of unlimited replies, then 4/mo \u00b7 pro: $4.99/mo for 100 \u00b7 cancel anytime';}
+function buddyPricing(){
+  var intro=promoOn()?'Through '+PROMO_END+' at 11:59 p.m. Pacific, the Free plan has a 300-reply fair-use limit per month.': 'New numbers get '+TRIAL_DAYS+' days of replies before the regular Free limit, subject to a 300-reply monthly fair-use limit.';
+  return '<section class="wrap jr-sec jr-price" aria-labelledby="jr-price-h"><h2 class="jr-h2 jr-center" id="jr-price-h">free to start.</h2>'+
+    '<p class="jr-sub jr-center">no app or card needed for the free plan</p><table class="jr-plan"><caption class="sr">Text Buddy plans</caption>'+
+    '<thead><tr><th scope="col">Plan</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>'+
+    '<tbody><tr><th scope="row">Monthly cost</th><td>$0</td><td>$4.99</td></tr>'+
+    '<tr><th scope="row">Personal replies per month</th><td>Up to 4</td><td>Up to 100</td></tr></tbody></table>'+
+    '<p class="jr-fine jr-center">'+esc(intro)+' Each personal answer to an incoming text counts as one reply. Scheduled texts are separate. Message and data rates may apply.</p></section>';
+}
 function buddyIn(){try{return localStorage.getItem('ml_buddy')==='1';}catch(e){return false;}}
 function smsJoin(ph,goal,freq,source,ok,fail,extra){
   var mt=null,em=null,rt=null,pn=null;try{mt=localStorage.getItem('ml_match');em=localStorage.getItem('ml_email');rt=localStorage.getItem('ml_route');pn=localStorage.getItem('ml_pain');}catch(e){}
@@ -859,16 +885,59 @@ function viewPrivacy(){
   '<h2>What we collect</h2><ul><li><b>Email address</b>, if you follow @modellab by email.</li><li><b>Mobile number</b>, if you join the text buddy, plus the goal and texting frequency you pick, the time you gave consent and the version of the consent wording.</li><li><b>Quiz results</b>, such as your top Match Quiz model, if you’ve followed or joined the text buddy.</li><li><b>On your device only</b>: your browser stores settings like whether you’ve followed, tools you’ve finished and poll picks. This stays in your browser and isn’t sent to us.</li></ul>'+
   '<h2>How we use it</h2><ul><li>To send the emails and texts you signed up for, including the weekly Lab Drop.</li><li>To tailor those messages, for example mentioning your Match Quiz model.</li><li>If you buy Pro, to know your number is on the Pro plan. <b>Stripe</b> processes the payment; we never see or store your card number.</li></ul><p>We don’t use your information for anything else, and we don’t sell it.</p>'+
   '<h2>Text messages</h2><p>We do not sell or share your mobile number or SMS opt-in consent with third parties or affiliates for their marketing or promotional purposes. Text messaging data is only shared with the service provider that sends our messages, so it can deliver them. See our <a href="#sms-terms">SMS Terms</a>.</p>'+
-  '<h2>Who processes it for us</h2><ul><li><b>Klaviyo</b> stores email and SMS subscriptions and sends our messages.</li><li><b>GitHub Pages</b> hosts the website.</li><li><b>Anthropic</b> (Claude) writes the text buddy\u2019s replies when you text us. It receives your message, your recent texts with us, and the preferences you picked (like your goal or quiz result), not your name or email.</li><li><b>PostHog</b> measures how people use the website (pages visited, quiz and signup steps, and which ad or link brought you here) so we can improve it. It does not receive your phone number or email.</li>'+(META_PIXEL_ID?'<li><b>Meta</b> (Facebook/Instagram) gets a page view and, if you join the text buddy, a signup event, so we can tell which of our ads work. It never receives your phone number or email.</li>':'')+'<li><b>Stripe</b> handles Pro plan payments, receipts and cancellations. We get your phone number and plan status from it, never your card number.</li><li><b>Cloudflare</b> runs the small service that passes your text to Anthropic and keeps a short history of your recent texts with us for up to 60 days.</li></ul>'+
-  '<h2>Your choices</h2><ul><li>Unsubscribe from email with the link in any email.</li><li>Reply STOP to any text to stop texts.</li><li>To ask what we hold about you, or to have it deleted, contact us through <a href="'+CONTACT_URL+'" target="_blank" rel="noopener">hidanielkang.com</a>.</li></ul>'+
-  '<h2>How long we keep it</h2><p>We keep your email or number while you’re subscribed. After you unsubscribe, we keep only the record that you opted out, so we don’t contact you again.</p>'+
+  '<h2>Who processes it for us</h2><ul><li><b>Klaviyo</b> stores email and SMS subscriptions and sends our messages.</li><li><b>GitHub Pages</b> hosts the website.</li><li><b>Anthropic</b> (Claude) writes the text buddy\u2019s replies when you text us. It receives your message, your recent texts with us, and the preferences you picked (like your goal or quiz result), not your name or email.</li><li><b>PostHog</b> measures how people use the website (pages visited, quiz and signup steps, and which ad or link brought you here) so we can improve it. It does not receive your phone number or email.</li>'+(META_PIXEL_ID?'<li><b>Meta</b> (Facebook/Instagram) gets a page view and, if you join the text buddy, a signup event, so we can tell which of our ads work. It never receives your phone number or email.</li>':'')+'<li><b>Stripe</b> handles Pro plan payments, receipts and cancellations. We get your phone number and plan status from it, never your card number.</li><li><b>Cloudflare</b> runs the small service that passes your text to Anthropic and keeps a short history of recent texts for up to 60 days. Saved buddy notes, such as goals and reminder dates, can remain for up to 180 days after the last update.</li></ul>'+
+  '<h2>Your choices</h2><ul><li>Unsubscribe from email with the link in any email.</li><li>Reply STOP to any text to stop texts.</li><li>To request a copy or reset of your saved buddy notes, visit <a href="#data">Your data</a>. For broader data requests, contact us through <a href="'+CONTACT_URL+'" target="_blank" rel="noopener">hidanielkang.com</a>.</li></ul>'+
+  '<h2>How long we keep it</h2><p>We keep your email or number while you’re subscribed. After you unsubscribe, we keep an opt-out record so we don’t contact you again. The retention periods for recent texts and saved buddy notes are listed above.</p>'+
   '<h2>Age</h2><p>ModelLab isn’t directed at children under 13, and the text buddy is for people 18 and older.</p>'+
   '<h2>Changes</h2><p>If this policy changes, we’ll update the date above.</p>');
 }
+var STARTER_TEXTS=[
+  ['Learn a term','What’s an ETF? Explain it like I’m new to investing.'],
+  ['Set a reminder','Remind me to check my savings goal every other Friday.'],
+  ['Talk through a drop','The market is down and I’m nervous. Help me think through my plan.']
+];
+function buddyStarterTools(){
+  return '<section class="panel bd-guides" aria-labelledby="bd-starters-h"><h2 id="bd-starters-h">try one of these texts</h2>'+
+    '<p class="b">already getting texts from the buddy? copy a prompt into your conversation.</p><ul class="bd-starters">'+
+    STARTER_TEXTS.map(function(item,i){return '<li><div><b>'+esc(item[0])+'</b><p>'+esc(item[1])+'</p></div><button type="button" class="btn light sm" data-bd-copy="'+i+'" aria-label="Copy: '+esc(item[0])+'">copy</button></li>';}).join('')+
+    '</ul><p class="note" id="bd-copy-status" role="status"></p><a class="jr-link" href="#text">get text buddy</a></section>'+
+    '<details class="panel bd-calendar"><summary>add a payday reminder to your calendar</summary>'+
+    '<p class="b">download a calendar reminder for 9 a.m. local time. the date stays on this device and won’t change your text settings.</p>'+
+    '<form data-bd-calendar><label>next payday<input type="date" name="payday" required></label>'+
+    '<label>repeat<select name="repeat"><option value="once">just once</option><option value="weekly">every week</option><option value="biweekly">every other week</option><option value="monthly">same day each month</option></select></label>'+
+    '<button type="submit" class="btn pri sm">download .ics</button><p class="note">Monthly reminders skip months that don’t have the selected day.</p></form></details>';
+}
+document.addEventListener('click',function(e){
+  var copy=e.target.closest('[data-bd-copy]');
+  if(!copy)return;
+  var status=document.getElementById('bd-copy-status'),text=STARTER_TEXTS[Number(copy.dataset.bdCopy)][1];
+  function failed(){status.textContent='Couldn’t copy automatically. Select the prompt to copy it.';}
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){status.textContent='Copied. Paste it into your texts.';},failed);
+  else failed();
+});
+document.addEventListener('submit',function(e){
+  var form=e.target;
+  if(!form.matches('[data-bd-calendar]'))return;
+  e.preventDefault();
+  var vals=new FormData(form),date=vals.get('payday'),repeat=vals.get('repeat');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  var rules={weekly:'FREQ=WEEKLY',biweekly:'FREQ=WEEKLY;INTERVAL=2',monthly:'FREQ=MONTHLY;BYMONTHDAY='+Number(date.slice(-2))};
+  var uid=(crypto.randomUUID?crypto.randomUUID():Date.now())+'@modellab.hidanielkang.com';
+  var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ModelLab//Payday reminder//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:'+uid,'DTSTAMP:'+stamp,'DTSTART:'+date.replace(/-/g,'')+'T090000','SUMMARY:Payday check-in',
+    'DESCRIPTION:Take a minute to review your savings goal.','TRANSP:TRANSPARENT'];
+  if(rules[repeat])lines.push('RRULE:'+rules[repeat]);
+  lines.push('BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Payday check-in','END:VALARM','END:VEVENT','END:VCALENDAR','');
+  var url=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+  var link=document.createElement('a');
+  link.href=url;link.download='modellab-payday.ics';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+});
 function viewAbout(){
   var links=[['#text','text buddy \uD83D\uDD12','an investing buddy, with a memory'],['#library','the library','every model, as a portfolio'],['#match','investor type quiz','your type, investor age and crash era in 2 minutes'],['#now','now what?','what to do with the money you have'],['#tools','more tools','pain simulator, stress test, goal simulator and more'],[unlocked()?'#m-'+LABDROP[LABDROP.length-1].id:'#follow-cta','lab drop','a new model every week'+(unlocked()?' · latest: '+byId[LABDROP[LABDROP.length-1].id].name:' · follow to get it')],['https://hidanielkang.com','made by daniel kang','hidanielkang.com']];
   return '<div class="wrap"><div class="bio"><span class="av xl ring"><span>'+LOGO+'</span></span><h1 class="bio-h">@modellab</h1><p class="bio-t">find your investor type. then get texts built around it.</p>'+
-   '<div class="bio-l">'+links.map(function(l){var ext=l[0].indexOf('http')===0;return '<a class="bio-a" href="'+l[0]+'"'+(ext?' target="_blank" rel="noopener"':'')+'><b>'+l[1]+'</b><small>'+l[2]+'</small></a>';}).join('')+'</div>'+(unlocked()?'':'<div id="follow-cta"></div>'+gatePanel('follow @modellab','Get the Lab Drop every week and unlock live prices.','about'))+'</div><div class="about">'+
+   '<div class="bio-l">'+links.map(function(l){var ext=l[0].indexOf('http')===0;return '<a class="bio-a" href="'+l[0]+'"'+(ext?' target="_blank" rel="noopener"':'')+'><b>'+l[1]+'</b><small>'+l[2]+'</small></a>';}).join('')+'</div>'+(unlocked()?'':'<div id="follow-cta"></div>'+gatePanel('follow @modellab','Get the Lab Drop every week and unlock live prices.','about'))+'</div><div class="about">'+buddyStarterTools()+
    '<div class="panel" style="background:var(--lilac)"><h2>Why it exists</h2><p class="b">Most money apps talk at you. ModelLab starts with you: your investor type, built on a real rule-based strategy, and a buddy that remembers your goals, your payday and how you handled the last dip. Behind every type is a real portfolio with its belief, its rules and its tradeoffs, so you understand what you are signing up for before you decide anything.</p></div>'+
    '<div class="panel"><h2>What you can do here</h2><ul><li>Read how each investing model thinks, in plain language.</li><li>See an example portfolio, its weights, and a dollar calculator.</li><li>Check price snapshots from the latest close.</li><li>Compare models side by side and find the ones closest to how you think about risk.</li><li>Take the Investor Type quiz, live through a real crash in the Pain Simulator, stress test every model, and turn one into a dollar-by-dollar plan.</li><li>Test your own mix against up to 100 years of history.</li></ul></div>'+
    '<div class="panel"><h2>How it can help you</h2><ul><li>Learn faster, without jargon.</li><li>Understand what each style asks of you in risk and effort.</li><li>The website is free to browse with no signup. Text Buddy has a free plan and an optional $4.99/month Pro plan.</li></ul></div>'+
@@ -894,6 +963,10 @@ function viewData(){
   return '<div class="wrap"><div class="phead"><h1 class="display">Your data.</h1><p class="sub">what ModelLab knows about you, and how to take it back</p></div><div class="stack">'+
    '<div class="panel sh"><h2>On this device</h2><p class="b" style="margin-bottom:12px">saved in your browser only. we can’t see it, and it never leaves your device</p>'+rows+
     '<div class="btns" style="margin-top:16px"><button class="btn light sm" data-dt="copy"'+(ks.length?'':' disabled')+'>copy it all</button><button class="btn light sm" data-dt="clear"'+(ks.length?'':' disabled')+'>clear it all</button></div><p class="note" id="dt-msg" aria-live="polite"></p></div>'+
+   '<div class="panel sh bd-memory"><h2>Text Buddy memory</h2><p class="b">The buddy uses saved notes like goals and reminder dates to personalize replies. This is separate from the investor journal on this browser.</p>'+
+    '<div class="btns"><a class="btn light sm" href="mailto:modellab@hidanielkang.com?subject=Review%20my%20Text%20Buddy%20memory">request a copy</a>'+
+    '<a class="btn light sm" href="mailto:modellab@hidanielkang.com?subject=Clear%20my%20Text%20Buddy%20memory">request a reset</a></div>'+
+    '<p class="note">We verify your number before sharing or clearing saved buddy notes. A memory reset leaves your subscription and text delivery settings in place.</p></div>'+
    '<div class="panel sh"><h2>Email and phone</h2><ul><li>if you signed up for texts (or followed by email back when that was offered), your number or email is stored with Klaviyo, the service that sends our emails and texts, along with the answers you picked (like your goal or quiz result)</li>'+
     '<li><b>stop texts:</b> reply STOP to any text</li><li><b>stop emails:</b> click unsubscribe at the bottom of any email</li>'+
     '<li><b>see or delete everything:</b> email <a href="mailto:modellab@hidanielkang.com">modellab@hidanielkang.com</a> (modellab@hidanielkang.com) and we’ll send you a copy or delete it, usually within a few days</li></ul>'+
@@ -1059,7 +1132,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&POP.open&&!
 window.addEventListener('hashchange',function(){if(location.hash.length>1){history.replaceState(null,'',BASE+toPath(location.hash));}state.menu=false;render();});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('popstate',function(e){state.menu=false;var y=(e.state&&e.state.y)||0;render(true);jumpTo(y);requestAnimationFrame(function(){if(Math.abs(window.scrollY-y)>2)jumpTo(y);});});
-window.ML={textIn:TEXT_IN,promoOn:promoOn,PROMO_END:PROMO_END,TRIAL_DAYS:TRIAL_DAYS,setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,smsJoin:smsJoin,normPhone:normPhone,smsConsent:smsConsent,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
+window.ML={textIn:TEXT_IN,buddyPricing:buddyPricing,promoOn:promoOn,PROMO_END:PROMO_END,TRIAL_DAYS:TRIAL_DAYS,setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,smsJoin:smsJoin,normPhone:normPhone,smsConsent:smsConsent,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
 render();
 loadLive();
 epAuto();
