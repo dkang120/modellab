@@ -264,6 +264,7 @@
 
   /* ---------- after every render: band on top, journal tail at the bottom ---------- */
   var busy = false, lastStop = null, firstRender = true;
+  var inPlace = false; // true when the app re-renders the same page in place (a quiz pick, a chip): no page-change motion
   function decorate(){
     if (busy || view.querySelector('[data-jr]')) return;
     busy = true;
@@ -282,9 +283,9 @@
         if (anchor && anchor.parentNode === view) view.insertBefore(top, anchor.nextSibling); else view.insertBefore(top, view.firstChild);
         if (s && h !== '#journal') { var t = document.createElement('div'); t.setAttribute('data-jr', 'tail'); t.innerHTML = tail(s, j); view.appendChild(t); }
         if (s && first) { stamp(s); var bb = top.querySelector('.jr-band-in .jr-badge'); bb && bb.classList.add('pop'); }
-        if (s && !firstRender && lastStop !== s.n) { if (window.MLMetro) window.MLMetro.doors(s.color); else train(s); }
+        if (s && !firstRender && !inPlace && lastStop !== s.n) { if (window.MLMetro) window.MLMetro.doors(s.color); else train(s); }
       }
-      if (!firstRender && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
+      if (!firstRender && !inPlace && !REDUCED) { view.classList.remove('jr-enter'); void view.offsetWidth; view.classList.add('jr-enter'); setTimeout(function(){ view.classList.remove('jr-enter'); }, 700); }
       firstRender = false;
       lastStop = s ? s.n : null;
       view.querySelectorAll('[data-jr] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
@@ -347,6 +348,9 @@
   });
 
   /* ---------- hook: the app replaces #view on every render; decorate right after ---------- */
+  /* decorate synchronously inside the app's render, before it restores the scroll position.
+     Before this, the scroll was restored against the undecorated page, so in-page clicks jumped. */
+  ML.afterRender = function(keep){ inPlace = !!keep; try { decorate(); } finally { inPlace = false; } };
   new MutationObserver(function(){ decorate(); }).observe(view, {childList: true});
   if (/^#(journal|prologue)/.test(ML.curH())) ML.rerender(); else decorate();
 })();

@@ -966,6 +966,7 @@ function render(keep){
   paintPop();document.body.classList.toggle('home',home);document.body.classList.toggle('sec-tools',nav==='tools');fixLinks();glClose();if(!home)glossary();
   if(window.seoFor){var sx=seoFor(curH(),MODELS),dm=document.querySelector('meta[name=description]');document.title=sx.title;if(dm)dm.setAttribute('content',sx.desc);}
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-nav')===nav);});
+  if(window.ML&&ML.afterRender)ML.afterRender(keep);
   if(!keep)jumpTo(0);
   if(rt&&rt.r.after)rt.r.after(rt.arg);
   if(typeof epAuto==='function')epAuto();
