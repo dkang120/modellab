@@ -21,7 +21,7 @@
     {n:'00', name:'before you begin',          tool:'why investing is personal',      color:'#B5B5AC', ref:'Hibiya',     to:'#prologue',  match:['prologue','about'],
       prompt:'what made you want to start investing?', buddy:'no rush. read this one first'},
     {n:'01', name:'know yourself',             tool:'investor type quiz',             color:'#FF9500', ref:'Ginza',      to:'#match',     match:['match'],
-      prompt:'did your #1 match surprise you? why?', buddy:'be honest in the quiz. i use it when the market drops'},
+      prompt:'did your type call you out? how?', buddy:'be honest. your type is how i’ll text you'},
     {n:'02', name:'explore the possibilities', tool:'model library',                  color:'#00AC9B', ref:'Namboku',    to:'#library',   match:['library','m-'],
       prompt:'which belief made the most sense to you, and why?', buddy:'read the why before the returns'},
     {n:'03', name:'look beneath the surface',  tool:'compare · overlap checker',      color:'#009BBF', ref:'Tozai',      to:'#compare',   match:['compare','overlap'],

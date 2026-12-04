@@ -13,11 +13,11 @@ var D={
  build:['Build Your Own | ModelLab','Pick holdings and weights, test them against decades of history and compare with any model. Educational only.'],
  goal:['Goal Simulator | ModelLab','Monte Carlo simulator for investing goals. See the typical, rough and good outcomes for any model, with editable assumptions. Educational only.'],
  now:['Now What? | ModelLab','Tell us what you have, get the order of moves most people in your spot consider, plus the investing model that fits. Educational, not advice.'],
- text:['Text Buddy | ModelLab','Free texts from ModelLab that check in when markets get wild, so you stay locked in. Educational only, not investment advice.'],
+ text:['Text Buddy | ModelLab','An investing buddy that knows your type, your goal and your payday, and texts like a friend. Free plan. Educational only, not investment advice.'],
  'sms-terms':['SMS Terms | ModelLab','Terms for ModelLab Text Buddy text messages: what we send, how often, cost, and how to reply STOP or HELP.'],
  data:['Your Data | ModelLab','See what ModelLab stores about you, copy it, or delete it. Email, phone and on-device data explained.'],
  privacy:['Privacy | ModelLab','How ModelLab collects, uses and protects your email, mobile number and other information.'],
- about:['About | ModelLab','ModelLab is an educational project that shows investing philosophies as example portfolios. Not investment advice.']
+ about:['About | ModelLab','ModelLab helps you find your investor type, built on real rule-based strategies, with a text buddy that actually knows you. Educational, not investment advice.']
 };
 function seoFor(h,M){
   h=(h||'#home').replace(/^#/,'')||'home';

@@ -325,7 +325,7 @@ function rvSubmit(){
 }
 document.addEventListener('submit',function(e){if(!e.target.getAttribute||!e.target.getAttribute('data-rvform'))return;e.preventDefault();rvSubmit();});
 function viewMatch(){
-  if(hState!=='ready')return loadingView('Match Quiz.','Find the models that fit how you would actually behave.');
+  if(hState!=='ready')return loadingView('What\u2019s your investor type?','Six questions, two minutes. Your type, your investor age and your crash era.');
   if(Q.done){
     var r=matchRank(),top=r.slice(0,3),avoid=r.slice().reverse().filter(function(x){return x.flag.length;}).slice(0,2),bg=['mint','yellow','peach'];
     return '<div class="wrap">'+revealHtml(r)+'</div>'+'<div id="rv-full"></div>'+head('Your matches.','Based on your answers and how each model behaved in real history.')+
@@ -337,7 +337,7 @@ function viewMatch(){
     note('Drops and recovery times use the proxy history from Feb 1992 to today. '+histNote())+'</div></div>';
   }
   var q=QZ[Q.i];
-  return head('Match Quiz.','Six questions about how you would actually behave.')+
+  return head('What\u2019s your investor type?','Six questions, two minutes. Answer how you would actually behave, not how you wish you would.')+
    '<div class="stack"><div class="panel sh tl-q story-q"><div class="sq-bars" role="progressbar" aria-valuemin="0" aria-valuemax="'+QZ.length+'" aria-valuenow="'+Q.i+'">'+QZ.map(function(x,j){return '<i class="'+(j<Q.i?'done':(j===Q.i?'cur':''))+'"></i>';}).join('')+'</div>'+
    '<div class="sq-who"><span class="av sm">'+ML.LOGO+'</span><b>@modellab</b><span>· question '+(Q.i+1)+' of '+QZ.length+'</span></div><div class="im in sq-q">'+esc(q.q)+'</div><details class="sq-why"><summary>why we ask</summary><p>'+esc(QZ_WHY[q.k]||'')+'</p></details><p class="sq-hint">tap your answer</p><div class="tl-opts">'+
    q.a.map(function(a,j){return '<button class="tl-opt" data-t-q="'+j+'">'+esc(a[0])+(a[2]?'<small>'+esc(a[2])+'</small>':'')+'</button>';}).join('')+'</div>'+
