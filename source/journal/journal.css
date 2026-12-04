@@ -508,3 +508,11 @@ body.jr.home section.s:has(.faq) .jr-tag{justify-content:center;text-align:cente
 .jr-glow{position:absolute;z-index:-1;left:50%;top:46%;width:min(1100px,140vw);height:min(720px,90vh);transform:translate(-50%,-50%);pointer-events:none;
   background:radial-gradient(closest-side,rgba(143,118,214,.30),rgba(143,118,214,.10) 55%,rgba(143,118,214,0) 100%);filter:blur(20px)}
 @media(max-width:999px){.jr-clean{min-height:calc(100svh - 120px);padding:24px 0 48px}}
+/* header + footer type (Dec 4): Instrument Sans, chosen by Daniel. Body and the hero headline stay Helvetica Neue. */
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
+body.jr header.top,body.jr header.top a,body.jr .site-footer,body.jr .site-footer a{font-family:"Instrument Sans",var(--helv)!important}
+body.jr header.top .logo{font-weight:700!important;letter-spacing:-.02em!important}
+body.jr header.top .navl a{font-weight:500!important;letter-spacing:0!important}
+body.jr .site-footer-logo span{font-family:"Instrument Sans",var(--helv)!important;font-style:italic!important;font-weight:600!important;letter-spacing:-.035em!important}
