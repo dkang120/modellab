@@ -1,7 +1,7 @@
 /* Per-route title and description. Used by the browser (index.html) and by scripts/build_pages.mjs. */
 (function(root){
 var D={
- home:['ModelLab — find your investor type','Find your investor type and investor age in 2 minutes, then get a free text buddy that remembers your goal, your payday and your type. Education only.'],
+ home:['ModelLab — find your investor type','Find your investor type and investor age in 2 minutes, then get free texts built around your type, your goal and your payday. Education only.'],
  library:['Model Library | ModelLab','Browse investing styles like index, value, growth, dividend and all-weather, each with an example portfolio. Educational only.'],
  compare:['Compare Models | ModelLab','Compare up to four investing models on risk, effort, growth and holdings, and find the style that fits you. Educational only.'],
  tools:['Tools | ModelLab','Match a model to how you behave, live through a real market crash, then get a plan you can act on. Educational only.'],
@@ -13,11 +13,11 @@ var D={
  build:['Build Your Own | ModelLab','Pick holdings and weights, test them against decades of history and compare with any model. Educational only.'],
  goal:['Goal Simulator | ModelLab','Monte Carlo simulator for investing goals. See the typical, rough and good outcomes for any model, with editable assumptions. Educational only.'],
  now:['Now What? | ModelLab','Tell us what you have, get the order of moves most people in your spot consider, plus the investing model that fits. Educational, not advice.'],
- text:['Text Buddy | ModelLab','An investing buddy that knows your type, your goal and your payday, and texts like a friend. Free plan. Educational only, not investment advice.'],
+ text:['Text Buddy | ModelLab','An investing buddy with a memory: texts built around your type, your goal and your payday. Free plan. Educational only, not investment advice.'],
  'sms-terms':['SMS Terms | ModelLab','Terms for ModelLab Text Buddy text messages: what we send, how often, cost, and how to reply STOP or HELP.'],
  data:['Your Data | ModelLab','See what ModelLab stores about you, copy it, or delete it. Email, phone and on-device data explained.'],
  privacy:['Privacy | ModelLab','How ModelLab collects, uses and protects your email, mobile number and other information.'],
- about:['About | ModelLab','ModelLab helps you find your investor type, built on real rule-based strategies, with a text buddy that actually knows you. Educational, not investment advice.']
+ about:['About | ModelLab','ModelLab helps you find your investor type, built on real rule-based strategies, with a text buddy that remembers your goals. Educational, not investment advice.']
 };
 function seoFor(h,M){
   h=(h||'#home').replace(/^#/,'')||'home';

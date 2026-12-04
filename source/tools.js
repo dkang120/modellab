@@ -259,6 +259,7 @@ var TYPES={
  permanent:{n:'the prepper',v:'ready for every kind of economy',c:'B5B5AC'},
  'all-weather':{n:'the weatherproof',v:'built to stay calm in any storm',c:'009BBF'}
 };
+function lc1(x){x=String(x||'');return x.charAt(0).toLowerCase()+x.slice(1);}
 function typeOf(id){var m=ML.byId[id]||{},t=TYPES[id]||{};return {id:id,n:t.n||String(m.name||'').toLowerCase(),v:t.v||m.tag||'',c:'#'+(t.c||'FF9500'),m:m};}
 /* investor age: how old your answers "invest". more drop tolerance, a longer runway and more growth = younger. for fun, not a rating */
 function invAge(){var T=Q.a[0]||0.2,Y=Q.a[1]||5,G=Q.a[3]||3,yr={2:0,5:6,10:12,20:18}[Y];if(yr==null)yr=6;
@@ -275,14 +276,14 @@ function revealSlides(r){
    '<p class="itp-k">your investor age</p><p class="itp-num">'+age+'</p><p class="itp-v">you invest like you’re '+age+'. '+esc(ageLine(age))+'</p><p class="itp-s">from how you said you’d handle drops, time and growth</p>',
    '<p class="itp-k">your crash era</p><p class="itp-big">'+esc(cr.n)+'</p><p class="itp-v">'+esc(cr.v)+'</p><p class="itp-s">your type’s toughest stretch historically: '+esc(String(t.m.worst||'').toLowerCase())+'</p>',
    '<p class="itp-k">your type’s top 5</p><ol class="itp-list">'+hold.map(function(h){return '<li><b>'+esc(h[0])+'</b><span>'+esc(h[1])+'</span><i>'+h[2]+'%</i></li>';}).join('')+'</ol><p class="itp-s">the example portfolio, not a pick for you. educational only</p>',
-   '<p class="itp-k">your people</p><p class="itp-v itp-pair"><span>gets you</span><b>'+esc(fr.n)+'</b></p><p class="itp-v itp-pair"><span>chaos with</span><b>'+esc(wo.n)+'</b></p><p class="itp-s">send it to a friend and see what they get</p>'+
+   '<p class="itp-k">your type, in two lines</p><p class="itp-v itp-pair"><span>superpower</span><b>'+esc(lc1(t.m.pros&&t.m.pros[0]))+'</b></p><p class="itp-v itp-pair"><span>blind spot</span><b>'+esc(lc1(t.m.cons&&t.m.cons[0]))+'</b></p><p class="itp-s">send it to a friend and compare types</p>'+
      '<div class="itp-btns"><button class="itp-b" data-t-share="type">save my card</button><button class="itp-b ghost" data-t-link="match">copy quiz link</button></div>',
    revealSignup(t)
   ];
 }
 function revealSignup(t){
-  if(RV.done)return '<p class="itp-k">you’re in 🔒</p><p class="itp-big">check your phone</p><p class="itp-v">your buddy already knows you’re '+esc(t.n)+'. first text is on the way. reply STOP anytime</p>';
-  return '<p class="itp-k">one more thing</p><p class="itp-big">your buddy already knows your type</p><p class="itp-v">want it to text you like a friend who gets '+esc(t.n)+'? free, about 2 texts a month</p>'+
+  if(RV.done)return '<p class="itp-k">you’re in 🔒</p><p class="itp-big">check your phone</p><p class="itp-v">your first text is on the way, built for '+esc(t.n)+'. reply STOP anytime</p>';
+  return '<p class="itp-k">one more thing</p><p class="itp-big">get texts built for '+esc(t.n)+'</p><p class="itp-v">a buddy that remembers your type, your goal and your payday. free, about 2 texts a month</p>'+
    '<form class="itp-form" data-rvform="1" novalidate><label class="sr" for="rv-ph">Mobile number</label><input id="rv-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" value="'+esc(RV.ph)+'">'+
    '<label class="bd-cons itp-cons"><input type="checkbox" id="rv-ok"'+(RV.ok?' checked':'')+'><span>'+ML.smsConsent('low')+'</span></label>'+
    '<button class="itp-go" type="submit"'+(RV.busy?' disabled':'')+'>'+(RV.busy?'locking in…':'text me')+' ›</button><p class="bd-err itp-err" role="alert">'+esc(RV.err)+'</p></form>';
@@ -309,7 +310,9 @@ function typeCard(){
     y+=80;g.fillRect(90,y,900,6);y+=110;
     g.font='500 40px '+F;g.fillText('investor age',90,y);g.fillText('crash era',560,y);y+=110;
     g.font='800 110px '+F;g.fillText(String(age),84,y);g.font='800 58px '+F;wrapLines(g,cr.n,440).slice(0,2).forEach(function(l,i){g.fillText(l,560,y-50+i*64);});
-    y+=150;g.fillRect(90,y,900,6);
+    y+=150;g.fillRect(90,y,900,6);y+=100;
+    g.font='500 40px '+F;g.fillText('superpower',90,y);g.fillText('blind spot',560,y);y+=70;
+    g.font='700 42px '+F;wrapLines(g,lc1(t.m.pros&&t.m.pros[0]),420).slice(0,3).forEach(function(l,i){g.fillText(l,90,y+i*52);});wrapLines(g,lc1(t.m.cons&&t.m.cons[0]),420).slice(0,3).forEach(function(l,i){g.fillText(l,560,y+i*52);});
     g.font='500 40px '+F;g.fillText('what’s yours?',90,H-200);g.font='700 44px '+F;g.fillText(shortUrl('tools/match/'),90,H-140);
     return new Promise(function(res){cv.toBlob(res,'image/png');});
   });
