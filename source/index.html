@@ -804,14 +804,28 @@ function epBlocked(){
   if(buddyIn())return true;try{if(localStorage.getItem('ml_email'))return true;var t=Number(localStorage.getItem('ml_ep_snooze')||0);if(Date.now()<t)return true;}catch(e){return true;}
   return false;
 }
+function epTicket(){
+  /* "this week's ticket": the newest Lab Drop printed as a JR-style paper ticket, same as the boarding intro. Updates itself from LABDROP. */
+  var ld=LABDROP[LABDROP.length-1],m=MODELS.filter(function(x){return x.id===ld.id;})[0]||{name:'Lab Drop'};
+  var d=new Date(),mo=d.getMonth()+1,dy=d.getDate(),pl='J'+(ld.n<10?'0':'')+ld.n;
+  var pat=new Array(120).join('MODELLAB ');
+  return '<div class="ep-art ep-tix" aria-hidden="true"><div class="ep-tk"><div class="ep-pat">'+pat+'</div><div class="ep-in">'+
+    '<p class="ep-top"><b>NEXT TRAIN</b><span>LAB DROP #'+ld.n+'</span></p>'+
+    '<p class="ep-dest"><small>DESTINATION</small><b>'+esc(m.name.toUpperCase())+'</b></p>'+
+    '<p class="ep-row"><span>PLATFORM</span><span>'+pl+'</span></p>'+
+    '<p class="ep-row"><span>STATUS</span><span>NOW BOARDING</span></p>'+
+    '<p class="ep-row"><span>NEXT DEPARTURE</span><span>NEXT WEEK</span></p>'+
+    '<p class="ep-foot"><span>'+mo+'.'+(dy<10?'-'+dy:dy)+' '+d.getFullYear()+'</span><span>No. '+(mo<10?'0':'')+mo+(dy<10?'0':'')+dy+'-'+pl+'</span></p>'+
+    '</div><p class="ep-stamp"><span>NEW</span><em>LINE</em><span>'+(EP.done?'VALID':'#'+ld.n)+'</span></p></div></div>';
+}
 function epHtml(){
   var ld=LABDROP[LABDROP.length-1];
-  var art='<div class="ep-art" aria-hidden="true"><span class="ep-pill">new line open · Lab Drop #'+ld.n+'</span><span class="ep-bub"><i class="ep-b1">new line just opened \uD83E\uDDEA</i><i class="ep-b2">ok show me</i></span><span class="ep-word">'+LOGO+'<b>modellab</b></span></div>';
+  var art=epTicket();
   var body=EP.done
-    ?'<div class="ep-copy"><h2 id="ep-t">you’re in 🔒</h2><p>check your inbox, your welcome email is on the way. then one new investing model a week, explained like a friend would.</p><a class="ep-alt" href="#text" data-ep="close">want it by text too? get your buddy →</a></div>'
-    :'<div class="ep-copy"><h2 id="ep-t">welcome to modellab</h2><p>get the Lab Drop: a new line opens every week. one investing model, explained in plain English.</p>'+
-     '<form class="ep-f" data-epform="1" novalidate><label class="sr" for="ep-em">Email</label><input id="ep-em" type="email" inputmode="email" autocomplete="email" placeholder="Email" value="'+esc(EP.last||'')+'"'+(EP.err?' aria-invalid="true" aria-describedby="ep-err"':'')+'>'+
-     '<button class="ep-go" type="submit"'+(EP.busy?' disabled':'')+'>'+(EP.busy?'one sec…':'sign up')+'</button><p class="ep-err" id="ep-err" role="alert">'+esc(EP.err)+'</p></form>'+
+    ?'<div class="ep-copy"><p class="ep-eye">you’re on the list</p><h2 id="ep-t">your ticket’s on the way.</h2><p>check your inbox for the welcome email. then a new line opens every week: one investing model, explained like a friend would.</p><a class="ep-alt" href="#text" data-ep="close">want it by text too? get your buddy →</a></div>'
+    :'<div class="ep-copy"><p class="ep-eye">lab drop #'+ld.n+' · now boarding</p><h2 id="ep-t">a new line opens <span>every week.</span></h2><p>one investing model a week, explained in plain english. get next week’s ticket in your inbox.</p>'+
+     '<form class="ep-f" data-epform="1" novalidate><label class="sr" for="ep-em">Email</label><input id="ep-em" type="email" inputmode="email" autocomplete="email" placeholder="your email" value="'+esc(EP.last||'')+'"'+(EP.err?' aria-invalid="true" aria-describedby="ep-err"':'')+'>'+
+     '<button class="ep-go" type="submit"'+(EP.busy?' disabled':'')+'>'+(EP.busy?'one sec…':'get my ticket')+'</button><p class="ep-err" id="ep-err" role="alert">'+esc(EP.err)+'</p></form>'+
      '<p class="ep-note">free · unsubscribe anytime · educational only · <a href="#privacy" data-ep="close">privacy</a></p></div>';
   return '<div class="ep-back" data-ep="back"></div><div class="ep-card" role="dialog" aria-modal="true" aria-labelledby="ep-t"><button class="ep-x" data-ep="close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>'+art+body+'</div>';
 }
