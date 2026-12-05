@@ -334,8 +334,9 @@ html:has(body.jr){scroll-snap-type:none}
 }
 @media(max-width:699px){.jr-band .jr-band-in .jr-badge{--s:44px}.jr-band .jr-band-in .jr-badge b{display:inline}.jr-band .jr-band-in .jr-badge i{font-size:13px}}
 
-/* ===== v4: the ride — boarding screen, tunnel hero, next-station sign, doors ===== */
-/* boarding screen, choreographed (storyboard in metro.js). CSS fallback hides it at 5s even if scripts fail */
+/* ===== v4: the ride — boarding ticket, tunnel hero, next-station sign, doors ===== */
+/* boarding ticket (Dec 4): a JR-style paper ticket feeds up out of a slot, gets stamped "all aboard", lifts, doors open.
+   Storyboard in metro.js. CSS fallback hides it at 5s even if scripts fail. */
 #jr-boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;animation:jb-auto 0s linear 5s forwards}
 @keyframes jb-auto{to{visibility:hidden;opacity:0;pointer-events:none}}
 .jb-doors{position:absolute;inset:0;display:flex}
@@ -345,30 +346,39 @@ html:has(body.jr){scroll-snap-type:none}
 #jr-boot.open .jb-doors i:first-child{transform:translateX(-101%)}
 #jr-boot.open .jb-doors i:last-child{transform:translateX(101%)}
 #jr-boot.fast .jb-doors i{transition-duration:.4s}
-.jb-board{position:relative;width:min(420px,calc(100vw - 48px));background:#161A22;border:1px solid #2A2F3A;border-radius:4px;padding:22px 22px 18px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#F0F2F6;box-shadow:0 30px 80px -30px rgba(0,0,0,.8);animation:jb-in .35s cubic-bezier(.32,.72,0,1) both}
-@keyframes jb-in{0%{opacity:0;transform:translateY(10px) scale(.97)}100%{opacity:1;transform:none}}
-#jr-boot.lift .jb-board,#jr-boot.lift .jb-skip{animation:jb-out .28s cubic-bezier(.32,.72,0,1) forwards}
-@keyframes jb-out{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px) scale(.98)}}
-.jb-k{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:700 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#CDD1D9}
-.jb-dot{width:10px;height:10px;border-radius:50%;background:#41DCA5}
-.jb.dip .jb-dot{background:#FFB54D}
-.jb-aboard{margin-left:auto;font-style:normal;color:#F0F2F6;opacity:0;animation:jb-aboard .3s ease 2.25s both}
-@keyframes jb-aboard{to{opacity:1}}
-.jb-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:10px 0;border-top:1px solid #2A2F3A}
-.jb-row span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#CDD1D9}
-.jb-row b{display:flex;gap:2px;font:700 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
-.jb-row b i{display:inline-block;min-width:.72em;text-align:center;font-style:normal;background:#0E1117;border-radius:2px;padding:5px 1px;animation:jb-flip .34s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(var(--rd) + var(--i) * 30ms)}
-.jb-row[style*="--r:0"]{--rd:.25s}.jb-row[style*="--r:1"]{--rd:.65s}.jb-row[style*="--r:2"]{--rd:.9s}
-.jb-row b i.sp{background:none;min-width:.4em}
-.jb.dip .jb-st i{color:#FFB54D}
-@keyframes jb-flip{0%{transform:perspective(160px) rotateX(-88deg);opacity:0}100%{transform:none;opacity:1}}
-/* the train crosses at a constant speed (linear), and each segment lights the moment the train reaches it */
-.jb-track{position:relative;display:flex;gap:3px;height:6px;margin-top:16px}
-.jb-track i{flex:1;border-radius:3px;background:var(--c);opacity:.18;animation:jb-lit .15s ease both;animation-delay:calc(1.35s + var(--i) * 112ms)}
-@keyframes jb-lit{to{opacity:1}}
-.jb-track b{position:absolute;top:50%;left:0;width:20px;height:11px;margin-top:-5.5px;border-radius:200px;background:#F0F2F6;border:2px solid #161A22;animation:jb-car .9s linear 1.35s both}
-@keyframes jb-car{from{left:0}to{left:calc(100% - 20px)}}
-.jb-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 18px;border-radius:200px;border:1px solid #7A808A;background:#0E1117;color:#F0F2F6;font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;animation:jb-in .35s ease .5s both}
+/* same buddy-purple glow as the home hero (.jr-glow), so the ticket sits where the headline will land */
+.jb-glow{position:absolute;left:50%;top:46%;width:min(1100px,140vw);height:min(720px,90vh);transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(143,118,214,.30),rgba(143,118,214,.10) 55%,rgba(143,118,214,0) 100%);filter:blur(20px);animation:jb-fade .6s ease both}
+@keyframes jb-fade{from{opacity:0}}
+/* the slot: a dark rail the ticket feeds up out of (clips the ticket below the rail) */
+.jb-slot{position:relative;padding:12px 12px 0;overflow:hidden;border-bottom:3px solid #2A2F3A}
+.jb-ticket{position:relative;width:min(420px,calc(100vw - 56px));min-height:min(214px,52vw);display:flex;flex-direction:column;border-radius:3px;background:#E9E6F4;color:#15161A;overflow:hidden;
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,"JetBrains Mono",monospace;font-weight:700;box-shadow:0 24px 60px -24px rgba(0,0,0,.8);
+  animation:jb-feed .9s cubic-bezier(.3,.7,.2,1) .15s both}
+/* fed in two pushes, like a ticket machine */
+@keyframes jb-feed{0%{transform:translateY(102%)}45%{transform:translateY(42%)}58%{transform:translateY(42%)}100%{transform:none}}
+.jb-pat{position:absolute;inset:-4px;overflow:hidden;color:#B9B0DE;font:700 11px/13px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.5px;word-break:break-all;opacity:.55;pointer-events:none}
+.jb-in{position:relative;flex:1;box-sizing:border-box;padding:clamp(10px,3.4vw,14px) clamp(12px,4.2vw,18px) clamp(8px,2.8vw,12px);display:flex;flex-direction:column;font-size:clamp(10px,2.9vw,12px);letter-spacing:.04em}
+.jb-in p{margin:0}
+.jb-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #15161A;padding-bottom:6px}
+.jb-top b{font-size:clamp(14px,4vw,17px);font-weight:800;letter-spacing:.32em}
+.jb-top span{font-size:clamp(9px,2.6vw,11px);letter-spacing:.08em}
+.jb-dest{margin:clamp(6px,2.4vw,10px) 0 clamp(4px,2vw,8px)!important;display:flex;align-items:baseline;gap:12px}
+.jb-dest small{font-size:clamp(9px,2.6vw,11px);letter-spacing:.06em}
+.jb-dest b{font-size:clamp(19px,6vw,25px);font-weight:800}
+.jb-row{display:grid;grid-template-columns:38% 1fr;margin-top:clamp(3px,1.4vw,6px)!important}
+.jb.dip .jb-st{color:#A3460F}
+.jb-foot{margin-top:auto!important;padding-top:clamp(6px,2vw,10px);display:flex;justify-content:space-between;font-size:clamp(9px,2.6vw,11px)}
+/* station ink stamp */
+.jb-stamp{position:absolute;right:5%;bottom:15%;width:clamp(60px,17vw,86px);aspect-ratio:1;margin:0;border-radius:50%;border:2.5px solid rgba(123,92,214,.85);color:rgba(123,92,214,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 clamp(9px,2.6vw,11px)/1.25 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.1em;
+  transform:rotate(-14deg);animation:jb-stamp .16s ease-out 1.45s both}
+.jb-stamp:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(123,92,214,.7)}
+.jb-stamp em{font-style:normal;font-size:clamp(11px,3.1vw,13px);letter-spacing:.06em;margin:2px 0}
+@keyframes jb-stamp{0%{opacity:0;transform:rotate(-14deg) scale(1.3)}100%{opacity:1;transform:rotate(-14deg) scale(1)}}
+#jr-boot.lift .jb-slot,#jr-boot.lift .jb-skip,#jr-boot.lift .jb-glow{animation:jb-out .28s cubic-bezier(.32,.72,0,1) forwards}
+@keyframes jb-out{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
+.jb-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 18px;border-radius:200px;border:1px solid #7A808A;background:#0E1117;color:#F0F2F6;font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;animation:jb-fade .35s ease .5s both}
 @media (prefers-reduced-motion:reduce){#jr-boot{display:none}}
 
 /* tunnel hero */

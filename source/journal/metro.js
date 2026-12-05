@@ -120,13 +120,13 @@
     return {};
   }
 
-  /* Boarding screen: markup is in the page (so it paints first); this only decides when the doors open. */
+  /* Boarding ticket: markup is in the page (so it paints first); this only decides when the doors open. */
   var bootAt = 0; // the storyboard is timed from navigation start, the same clock the CSS animations follow
   function boardDone(){
     var b = document.getElementById('jr-boot'); if (!b || b.classList.contains('open')) return;
     /* storyboard (ms from first paint):
-       0 board rises in · 250 destination flips · 650 platform · 900 status · 1350-2250 train crosses, track lights in step
-       2250 "all aboard" + hold · 2650 board lifts · 2950 doors slide open (800ms) · 3750 gone */
+       150-1050 ticket feeds up out of the slot (two pushes) · 1450 "all aboard" stamp
+       hold · 2300 ticket lifts · 2550 doors slide open (800ms) · 3400 gone */
     var wait = Math.max(0, TIMING.lift - (performance.now() - bootAt));
     setTimeout(function(){
       b.classList.add('lift');
@@ -134,7 +134,7 @@
       setTimeout(function(){ b.remove(); }, TIMING.gone - TIMING.lift);
     }, wait);
   }
-  var TIMING = {lift: 2650, doors: 2950, gone: 3800};
+  var TIMING = {lift: 2300, doors: 2550, gone: 3400};
   setTimeout(boardDone, 4200);                                        // hard cap
   document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.jb-skip')) { var b = document.getElementById('jr-boot'); if (b) { b.classList.add('lift', 'open', 'fast'); try { sessionStorage.setItem('ml_boarded', '1'); } catch(x){} setTimeout(function(){ b.remove(); }, 500); } } });
 

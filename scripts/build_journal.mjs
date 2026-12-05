@@ -80,23 +80,33 @@ fs.copyFileSync(path.join(SRC, 'journal', 'metro.js'), path.join(OUT, 'metro.js'
 const v = crypto.createHash('sha1').update(css).update(read(path.join(SRC, 'journal', 'journal.css')))
   .update(read(path.join(SRC, 'journal', 'journal.js'))).update(read(path.join(SRC, 'journal', 'metro.js'))).digest('hex').slice(0, 8);
 
-// Boarding screen (first visit per session): a departure board that paints before the app, then doors open.
+// Boarding screen (first visit per session): a paper ticket (measured off a JR ticket) dispenses, gets stamped, then doors open.
 const dd = (JSON.parse(read('data.json')).spyDrawdown) || {};
 const pct = +dd.pct || 0, lvl = pct <= -20 ? 3 : pct <= -10 ? 2 : pct <= -5 ? 1 : 0;
 const STATUS = ['NORMAL SERVICE', 'MINOR DELAYS', 'DELAYS', 'SEVERE DELAYS'][lvl];
 // Status is real: S&P 500 distance from its high at the last close (data.json, refreshed weekdays).
 const ASOF = dd.lastDate ? new Date(dd.lastDate + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).toLowerCase() : '';
 const DDTXT = pct ? (pct > -0.5 ? 'AT ITS HIGH' : `${pct.toFixed(1).replace('-', '−')}% FROM HIGH`) : 'NO DATA';
-const LINE = ['#B5B5AC', '#FF9500', '#00AC9B', '#009BBF', '#F62E36', '#C1A470', '#00BB85', '#8F76D6'];
-const flap = t => { let k = 0; return t.split('').map(ch => ch === ' ' ? '<i class="sp"></i>' : `<i style="--i:${k++}">${ch}</i>`).join(''); };
+// Printed like a real JR ticket: date + serial come from the same last-close date as the S&P row.
+const LD = dd.lastDate ? dd.lastDate.split('-') : null;
+const TDATE = LD ? `${+LD[1]}.${LD[2].replace(/^0/, '-')} ${LD[0]}` : '';
+const TSER = LD ? `No. ${LD[1]}${LD[2]}-J00` : 'No. J00';
+const TSTAMP = LD ? `${LD[1]}.${LD[2]}` : '';
 const BOOT = `<div id="jr-boot" class="jb${lvl ? ' dip' : ''}">
 <div class="jb-doors" aria-hidden="true"><i></i><i></i></div>
-<div class="jb-board" aria-hidden="true"><p class="jb-k"><span class="jb-dot"></span>next train<em class="jb-aboard">all aboard</em></p>
-<p class="jb-row" style="--r:0"><span>destination</span><b>${flap('YOUR OWN LINE')}</b></p>
-<p class="jb-row" style="--r:1"><span>platform</span><b>${flap('J00')}</b></p>
-<p class="jb-row" style="--r:2"><span>status</span><b class="jb-st">${flap(STATUS)}</b></p>
-<p class="jb-row" style="--r:3"><span>s&amp;p 500 · ${ASOF}</span><b>${flap(DDTXT)}</b></p>
-<div class="jb-track">${LINE.map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}<b></b></div></div>
+<div class="jb-glow" aria-hidden="true"></div>
+<div class="jb-slot" aria-hidden="true"><div class="jb-ticket">
+<div class="jb-pat">${'MODELLAB '.repeat(150)}</div>
+<div class="jb-in">
+<p class="jb-top"><b>NEXT TRAIN</b><span>MODELLAB LINE</span></p>
+<p class="jb-dest"><small>DESTINATION</small><b>YOUR OWN LINE</b></p>
+<p class="jb-row"><span>PLATFORM</span><span>J00</span></p>
+<p class="jb-row"><span>STATUS</span><span class="jb-st">${STATUS}</span></p>
+<p class="jb-row"><span>S&amp;P 500 · ${ASOF.toUpperCase()}</span><span>${DDTXT}</span></p>
+<p class="jb-foot"><span>${TDATE}</span><span>${TSER}</span></p>
+</div>
+<p class="jb-stamp"><span>ALL</span><em>ABOARD</em><span>${TSTAMP}</span></p>
+</div></div>
 <button class="jb-skip" type="button">skip intro</button>
 </div>
 <script>try{var _h=location.hash.replace('#',''),_deep=(_h&&_h!=='home')||location.pathname.split('/').filter(Boolean).length>0;if(_deep||sessionStorage.getItem('ml_boarded')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('jr-boot').remove();}catch(e){}</script>`;
