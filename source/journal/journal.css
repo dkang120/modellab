@@ -645,3 +645,28 @@ body.jr .bd-go:hover{background:var(--buddy-ink)}
 #epop .ep-copy .ep-note{margin:14px 0 0;font-size:13px;line-height:1.45;color:#7A808A}
 #epop .ep-copy .ep-alt{margin-top:20px;font-size:15px}
 @media (min-width:900px){#epop .ep-tix .ep-tk{width:min(460px,80%)}}
+
+/* Library: built-in Lab Drop signup (Dec 4). A ticket stub + the popup's type, always on the page (Klaviyo: run a pop-up AND an embedded form). */
+.ldin{display:grid;gap:20px;align-items:center;margin:48px 0 8px;padding:24px;background:#161A22;border:1px solid #2A2F3A;border-radius:4px;position:relative;overflow:hidden;isolation:isolate}
+.ldin::before{content:"";position:absolute;z-index:-1;left:-10%;top:50%;width:60%;height:200%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(143,118,214,.22),rgba(143,118,214,0))}
+.ldin-tk{justify-self:start;display:flex;flex-direction:column;gap:4px;padding:14px 16px;min-width:200px;border-radius:3px;background:#E9E6F4;color:#15161A;transform:rotate(-3deg);
+  font-family:"SF Mono",ui-monospace,Menlo,Consolas,"JetBrains Mono",monospace;font-weight:700;font-size:12px;letter-spacing:.04em;box-shadow:0 18px 40px -18px rgba(0,0,0,.8);
+  background-image:repeating-linear-gradient(135deg,rgba(143,118,214,.10) 0 2px,transparent 2px 7px)}
+.ldin-tk b{font-size:15px;letter-spacing:.28em;border-bottom:1.5px solid #15161A;padding-bottom:5px;margin-bottom:4px}
+.ldin-tk small{font-size:11px;color:#4A4E58}
+.ldin-c .ep-eye{margin:0 0 8px}
+.ldin-c h2{margin:0;font:700 clamp(26px,4vw,36px)/1.04 var(--helv);letter-spacing:-.03em;color:#F0F2F6}
+.ldin-c h2 span{color:#BBAAF7}
+.ldin-f{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ldin-f input{flex:1 1 220px;min-width:0;height:52px;box-sizing:border-box;border-radius:200px;border:1px solid #2A2F3A;background:#0E1117;color:#F0F2F6;padding:0 20px;font:400 16px var(--helv);outline:0}
+.ldin-f input::placeholder{color:#7A808A}
+.ldin-f input:focus{border-color:#BBAAF7;box-shadow:0 0 0 3px rgba(187,170,247,.22)}
+.ldin-f input[aria-invalid=true]{border-color:#FF6B6B}
+.ldin-f button{flex:0 0 auto;height:52px;padding:0 26px;border-radius:200px;border:0;background:#F0F2F6;color:#0E1117;font:700 16px/1 var(--helv);cursor:pointer}
+.ldin-f button:disabled{opacity:.6}
+.ldin-err{margin:8px 0 0;font-size:13px;color:#FF8A8A}
+.ldin-err:empty{display:none}
+.ldin-note{margin:12px 0 0;font-size:13px;line-height:1.45;color:#7A808A}
+.ldin-note a{color:#BBAAF7}
+.ldin-ok{margin:14px 0 0;font-size:16px;color:#CDD1D9}
+@media (min-width:800px){.ldin{grid-template-columns:auto 1fr;gap:40px;padding:32px 40px}.ldin-tk{min-width:230px}}

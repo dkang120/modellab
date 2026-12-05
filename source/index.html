@@ -479,7 +479,7 @@ function viewLibrary(){
    '<a class="lib-new" data-drop="'+ld.n+'" href="#m-'+ld.id+'">'+av(lm,'sm',true)+'<span><b>new line open</b> · '+esc(lm.name)+' · Lab Drop #'+ld.n+'</span><i>→</i></a></div>'+
    '<nav class="learn" aria-label="Learn by"><span>learn by</span><a href="#now">foundations<small>what to do first</small></a><button data-jump=".tierlist">strategies<small>every model below</small></button><a href="#pain">behavior<small>feel a real crash</small></a><a href="#now/drop">market scenarios<small>when it drops</small></a><a href="#compare">comparisons<small>side by side</small></a></nav>'+
    '<div class="tl-ctrl"><label class="lsearch"><span class="sr">Search models</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lib-q" type="search" placeholder="search models, funds or ideas" value="'+esc(state.q||'')+'" autocomplete="off"></label>'+(qq?'<p class="lsearch-n">'+list.length+' match'+(list.length===1?'':'es')+'</p>':'')+'<div class="seg" role="group" aria-label="Tier by"><span>tier by</span>'+seg+'</div><div class="chips" role="group" aria-label="Filter by family">'+chips+'</div></div>'+
-   (buddyIn()?'':'<a class="lib-sms" href="#text">\uD83D\uDCF1 get every new drop by text \u2192</a>')+'<div class="tierlist">'+rows+'</div><p class="note tier-note">Rows are our 1–5 '+T[0]+' ratings, not a ranking of which model is better. Ratings are editorial.</p></div>';
+   (buddyIn()?'':'<a class="lib-sms" href="#text">\uD83D\uDCF1 get every new drop by text \u2192</a>')+'<div class="tierlist">'+rows+'</div><p class="note tier-note">Rows are our 1–5 '+T[0]+' ratings, not a ranking of which model is better. Ratings are editorial.</p>'+labInline()+'</div>';
 }
 function tCard(m){
   return '<a class="tcard'+(isNew(m.id)?' is-new':'')+'" href="#m-'+m.id+'"><span class="tc-top"><span class="tc-cat">'+esc(m.cat.toLowerCase())+'</span>'+glyph(m,'tc-gly')+'</span>'+(isNew(m.id)?'<span class="tc-new">new</span>':'')+'<span class="tc-nm">'+esc(m.name)+'</span><span class="tc-tag">'+esc(m.tag)+'</span><span class="tc-m">'+tube('risk',m.risk)+tube('effort',m.effort)+'</span><span class="tc-off"><b>trade-off</b> '+esc(m.cons[0])+'</span></a>';
@@ -503,7 +503,7 @@ function viewModel(id){
   var cells=ms?[['1D',ms.d1],['1W',ms.w1],['MTD',ms.mtd],['YTD',ms.ytd],['~1Y',ms.y1]]:[];
   var perf=ms?'<div class="perf">'+cells.map(function(c){return '<div class="pt '+sign(c[1])+'"><small>'+c[0]+'</small><b class="'+(sign(c[1])==='na'?'':sign(c[1]))+'">'+fmt(c[1],c[0]==='1D'||c[0]==='1W'||c[0]==='MTD'?2:1)+'</b></div>';}).join('')+'</div>':'';
   var note='Fixed weights, price only. Excludes dividends, fees and rebalancing. Not a backtest. '+srcTxt()+(ms&&ms.cov<99.9?' Covers '+ms.cov.toFixed(0)+'% of the portfolio; holdings without a ticker are left out.':'');
-  var fol=(buddyIn()?'<span class="igp-btn on">texting you \uD83D\uDD12</span>':'<a class="igp-btn pri" href="#text">text me about '+esc(handle(m))+' \uD83D\uDCF1</a>')+(unlocked()?'':'<a class="igp-btn" href="#follow-cta">follow</a>');
+  var fol=(buddyIn()?'<span class="igp-btn on">texting you \uD83D\uDD12</span>':'<a class="igp-btn pri" href="#text">text me about '+esc(handle(m))+' \uD83D\uDCF1</a>')+(epHasEmail()?'':'<button class="igp-btn" type="button" data-ep="open" data-ep-from="model_button">get the lab drop</button>');
   var slides=m.steps.map(function(x,i){return '<div class="car-s"><span class="car-n">'+(i+1)+'</span><p>'+esc(x)+'</p></div>';}).join('');
   var car='<div class="panel post"><div class="post-h">'+av(m,'sm',true)+'<b>'+esc(handle(m))+'</b><span>· how it works</span></div>'+
    '<div class="car" data-car="1" tabindex="0" aria-label="How it works, '+m.steps.length+' slides">'+slides+'</div>'+
@@ -798,6 +798,7 @@ function popSubmit(){
 /* ---------- email popup: Lab Drop signup (layout after rhode's welcome modal, styled in ModelLab's system) ---------- */
 var EP={open:false,done:false,err:'',busy:false,last:null};
 var EP_SNOOZE_DAYS=14;
+function epHasEmail(){try{return !!localStorage.getItem('ml_email');}catch(e){return false;}}
 function epBlocked(){
   if(/[?&]popup\b/.test(location.search))return false;
   var h=curH();if(h==='#text'||h==='#sms-terms'||h==='#privacy'||h==='#data')return true;
@@ -847,7 +848,7 @@ var EP_T0=Date.now(),EP_MIN=8000;
 function epTry(trigger){
   if(EP.open||EP.shown||epBlocked()||POP.open||document.querySelector('.drawer-open,.gl-open,#mltoast.on'))return false;
   if(Date.now()-EP_T0<EP_MIN&&trigger!=='forced')return false;
-  EP.open=true;EP.shown=true;epPaint();mlTrack('email_popup_shown',{page:curH(),trigger:trigger});return true;
+  EP.trig=trigger;EP.open=true;EP.shown=true;epPaint();mlTrack('email_popup_shown',{page:curH(),trigger:trigger});return true;
 }
 function epAfter(what){if(EP.shown||epBlocked())return;setTimeout(function(){epTry(what);},2500);}
 window.mlEpAfter=epAfter;
@@ -859,18 +860,49 @@ function epAuto(){if(!EP.shown&&/[?&]popup\b/.test(location.search))setTimeout(f
 document.addEventListener('mouseout',function(e){if(EP.shown||e.relatedTarget||e.clientY>8)return;if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;epTry('exit');});
 var EP_MT=null;window.addEventListener('hashchange',function(){clearTimeout(EP_MT);if(/^#m-/.test(curH()))EP_MT=setTimeout(function(){epTry('model_read');},20000);});
 if(/^#m-|\/models\//.test(location.hash+location.pathname))EP_MT=setTimeout(function(){epTry('model_read');},20000);
+/* one Klaviyo call for every Lab Drop signup (popup + the Library's built-in form) */
+function labSub(email,source,ok,bad){
+  if(!SIGNUP.companyId||!SIGNUP.listId){ok();return;}
+  fetch('https://a.klaviyo.com/client/subscriptions/?company_id='+encodeURIComponent(SIGNUP.companyId),{method:'POST',headers:{'Content-Type':'application/json','revision':'2024-10-15'},
+    body:JSON.stringify({data:{type:'subscription',attributes:{custom_source:source,profile:{data:{type:'profile',attributes:{email:email}}}},relationships:{list:{data:{type:'list',id:SIGNUP.listId}}}}})})
+  .then(function(r){if(r.status===202||r.ok)ok();else bad();}).catch(bad);
+}
 function epSubmit(){
   var el=document.getElementById('ep-em'),email=(el&&el.value||'').trim();EP.last=email;
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){EP.err='that email looks off, try again';epPaint();var i=document.getElementById('ep-em');i&&i.focus();return;}
   EP.err='';EP.busy=true;epPaint();
-  function ok(){try{localStorage.setItem('ml_email',email);}catch(x){}setUnlocked();EP.busy=false;EP.done=true;mlTrack('email_popup_signup',{page:curH()});epPaint();}
-  function bad(){EP.busy=false;EP.err='couldn’t sign you up right now. try again in a sec';epPaint();}
-  if(!SIGNUP.companyId||!SIGNUP.listId){ok();return;}
-  fetch('https://a.klaviyo.com/client/subscriptions/?company_id='+encodeURIComponent(SIGNUP.companyId),{method:'POST',headers:{'Content-Type':'application/json','revision':'2024-10-15'},
-    body:JSON.stringify({data:{type:'subscription',attributes:{custom_source:'ModelLab site (popup)',profile:{data:{type:'profile',attributes:{email:email}}}},relationships:{list:{data:{type:'list',id:SIGNUP.listId}}}}})})
-  .then(function(r){if(r.status===202||r.ok)ok();else bad();}).catch(bad);
+  labSub(email,'ModelLab site (popup)',function(){try{localStorage.setItem('ml_email',email);}catch(x){}setUnlocked();EP.busy=false;EP.done=true;mlTrack('email_popup_signup',{page:curH(),trigger:EP.trig||''});epPaint();},
+    function(){EP.busy=false;EP.err='couldn’t sign you up right now. try again in a sec';epPaint();});
 }
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ep]');if(!t)return;var a=t.getAttribute('data-ep');if(a==='close'||a==='back'){if(t.tagName!=='A')e.preventDefault();epClose(a==='back'?'backdrop':'x');}});
+/* click-to-open: the visitor asked, so it ignores the snooze and the once-per-visit rule (already subscribed → shows the "you're on the list" side) */
+function epOpen(trigger){
+  if(EP.open)return;if(epHasEmail())EP.done=true;EP.trig=trigger;
+  EP.open=true;EP.shown=true;epPaint();mlTrack('email_popup_shown',{page:curH(),trigger:trigger});
+}
+window.mlEpOpen=epOpen;
+/* phone exit intent (Klaviyo's mobile version): a fast flick back up after reading at least one screen down */
+(function(){if(!matchMedia('(pointer:coarse)').matches)return;var ly=0,lt=0,deep=0;
+  addEventListener('scroll',function(){if(EP.shown)return;var y=window.scrollY,t=Date.now();deep=Math.max(deep,y);
+    if(lt&&t-lt<300&&ly-y>140&&deep>window.innerHeight*0.9)epTry('exit_mobile');
+    if(!lt||t-lt>120){ly=y;lt=t;}},{passive:true});})();
+/* the Library's built-in signup */
+function labInline(){
+  var ld=LABDROP[LABDROP.length-1],done=epHasEmail();
+  return '<section class="ldin" aria-labelledby="ldin-t"><div class="ldin-tk" aria-hidden="true"><b>NEXT TRAIN</b><span>LAB DROP #'+(ld.n+1)+'</span><small>DEPARTS NEXT WEEK</small></div>'+
+   '<div class="ldin-c"><p class="ep-eye">lab drop · weekly</p><h2 id="ldin-t">a new line opens <span>every week.</span></h2>'+
+   (done?'<p class="ldin-ok">you’re on the list. next week’s ticket comes to your inbox 🔒</p>'
+    :'<form class="ldin-f" data-ldform="1" novalidate><label class="sr" for="ldin-em">Email</label><input id="ldin-em" type="email" inputmode="email" autocomplete="email" placeholder="your email"><button type="submit">get my ticket</button></form><p class="ldin-err" role="alert"></p><p class="ldin-note">one investing model a week, explained in plain english · free · unsubscribe anytime · <a href="#privacy">privacy</a></p>')+
+   '</div></section>';
+}
+document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('form[data-ldform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  var i=f.querySelector('input'),b=f.querySelector('button'),er=f.parentNode.querySelector('.ldin-err'),email=(i.value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){er.textContent='that email looks off, try again';i.setAttribute('aria-invalid','true');i.focus();return;}
+  er.textContent='';i.removeAttribute('aria-invalid');b.disabled=true;b.textContent='one sec…';
+  labSub(email,'ModelLab site (library)',function(){try{localStorage.setItem('ml_email',email);}catch(x){}setUnlocked();mlTrack('email_inline_signup',{page:curH()});
+      var c=f.parentNode;f.nextSibling&&f.nextSibling.remove();var n=c.querySelector('.ldin-note');n&&n.remove();f.outerHTML='<p class="ldin-ok">you’re on the list. next week’s ticket comes to your inbox 🔒</p>';},
+    function(){b.disabled=false;b.textContent='get my ticket';er.textContent='couldn’t sign you up right now. try again in a sec';});
+},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ep]');if(!t)return;var a=t.getAttribute('data-ep');if(a==='open'){e.preventDefault();epOpen(t.getAttribute('data-ep-from')||'click');return;}if(a==='close'||a==='back'){if(t.tagName!=='A')e.preventDefault();epClose(a==='back'?'backdrop':'x');}});
 document.addEventListener('submit',function(e){if(e.target.closest&&e.target.closest('form[data-epform]')){e.preventDefault();e.stopImmediatePropagation();epSubmit();}},true);
 document.addEventListener('keydown',function(e){
   if(!EP.open)return;
