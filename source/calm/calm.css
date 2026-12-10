@@ -595,8 +595,8 @@ body.cm .cm-ep .ep-f input:focus,body.cm .cm-ep .ep-f input:focus-visible{outlin
 body.cm .cm-ep .ep-x:focus-visible{outline:1px solid var(--cm-rule);outline-offset:0}
 body.cm .cm-ep .ep-err{font-size:13px;letter-spacing:.04em}
 
-/* ---------- home as screens (Dec 10): every home section fills one screen, content centred in it, so a slight snap
-   always lands on a clean, complete view. Same rhythm for each: title + rule on top, one piece of content, air around it. */
+/* ---------- home as screens (Dec 10): every home section fills one screen with its content centred, so wherever
+   you stop, you see one complete, composed section (no snap). Same rhythm for each: title + rule on top, one piece of content, air around it. */
 body.cm.home .cm-sec,body.cm.home .cm-price .jr-price{box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:88px;padding-bottom:88px}
 body.cm.home .cm-sec>.cm-w{width:100%;box-sizing:border-box}
 body.cm.home .cm-price .jr-price>*{width:100%}
@@ -614,9 +614,15 @@ body.cm.home .cm-price .jr-plan th:first-child{width:60%}
 .cm-page .cm-faq{margin-top:120px;padding-top:0}
 .cm-page .cm-faq .cm-h2{margin-bottom:8px}
 @media(max-width:640px){.cm-page .cm-faq{margin-top:80px}}
+/* phones: rows swipe sideways instead of stacking, so each section still fits one screen */
 @media(max-width:640px){
-  body.cm.home .cm-sec,body.cm.home .cm-price .jr-price{padding-top:64px;padding-bottom:64px}
-  body.cm.home .cm-grid3,body.cm.home .cm-sec .cm-cards{max-width:none}
+  body.cm.home .cm-sec,body.cm.home .cm-price .jr-price{padding-top:56px;padding-bottom:56px}
+  body.cm.home .cm-grid3,body.cm.home .cm-sec .cm-cards{max-width:none;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:74%;column-gap:14px;row-gap:0;
+    overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--cm-side));padding:0 var(--cm-side);scroll-padding:0 var(--cm-side);scrollbar-width:none}
+  body.cm.home .cm-grid3::-webkit-scrollbar,body.cm.home .cm-sec .cm-cards::-webkit-scrollbar{display:none}
+  body.cm.home .cm-grid3>*,body.cm.home .cm-sec .cm-cards>*{scroll-snap-align:start}
+  body.cm.home .cm-sec .cm-cards{grid-auto-columns:64%}
+  body.cm.home .cm-note,body.cm.home .cm-more{margin-top:28px}
 }
 /* the first screen ends exactly at the bottom of the screen (header + bar + hero = one screen), so the snap's
    top stop shows the whole hero including its fine print */
@@ -624,3 +630,9 @@ body.cm.home .cm-price .jr-plan th:first-child{width:60%}
 @media(max-width:899px){.cm-first{min-height:calc(100svh - 162px)}}
 @media(max-width:640px){.cm-first{min-height:calc(100svh - 132px)}}
 @media(max-width:640px){body.cm.home .cm-price .jr-plan th:first-child{width:46%}}
+/* DEVIATION (Dec 10, Daniel): desktop header 182px -> 120px and the hero 40px -> 24px below it, so the line under the
+   header and the whole hero sit higher and the first screen reads as one composed view */
+@media(min-width:900px){
+  .cm-top-in{height:120px}
+  .cm-first{margin-top:24px;min-height:calc(100svh - 194px)}
+}
