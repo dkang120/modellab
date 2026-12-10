@@ -221,6 +221,14 @@
   ML.MODELS.forEach(function(m){ ML.routes['m-' + m.id] = {view: function(){ return viewModel(m.id); }, nav: 'library'}; });
 
   /* ---------- Text Buddy: production page and signup flow, laid out as the Onibus subscription page ---------- */
+  // Pro opens the real Stripe checkout (same link the buddy texts). A number typed in the form above rides along so Pro lands on it.
+  var PRO_LINK = 'https://buy.stripe.com/28E6oG8tq7caaez58Z7bW01';
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('[data-cm-pro]'); if (!a) return;
+    var f = document.getElementById('bd-ph'), d = f ? f.value.replace(/\D/g, '') : '';
+    if (d.length === 10) d = '1' + d;
+    if (d.length === 11 && d[0] === '1') { e.preventDefault(); location.href = PRO_LINK + '?client_reference_id=' + d; }
+  });
   var INTRO = ['hey! 👋', 'i’m modellab, your investing buddy, right in your texts', 'i learn your type, your payday and your goals, then text you about them 👀'];
   function decorateBuddy(){
     var hero = view.querySelector('.bd-hero'); if (!hero) return;
@@ -232,7 +240,7 @@
     var promo = ML.promoOn && ML.promoOn();
     var plans = '<div class="cm-plans"><p class="cm-plans-h">plans</p><ul>' +
       '<li class="cm-plan on"><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Free</b><small>' + (promo ? 'replies free through ' + esc(ML.PROMO_END) : 'up to 4 personal replies a month') + '</small></span><span class="cm-plan-p">$0</span></li>' +
-      '<li class="cm-plan"><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Pro</b><small>up to 100 personal replies a month</small></span><span class="cm-plan-p">$4.99<small>/mo</small></span></li></ul></div>';
+      '<li><a class="cm-plan cm-plan-pro" href="' + PRO_LINK + '" data-cm-pro><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Pro</b><small>up to 100 personal replies a month</small></span><span class="cm-plan-p">$4.99<small>/mo</small></span></a></li></ul></div>';
     page.innerHTML = '<div class="cm-pd"><figure class="cm-pd-media cm-pd-chat"></figure><div class="cm-pd-info"><p class="cm-kicker">Text Buddy</p><h2 class="cm-pd-h"></h2><p class="cm-pd-price">$0 <small>free to start</small></p>' + plans + '<div class="cm-bd-acts"></div><div class="cm-accs cm-bd-know"></div></div></div>' +
       '<section class="cm-pd-more"><div class="cm-pd-media2 cm-bd-ex"></div><div class="cm-pd-text cm-bd-price"></div></section>';
     page.querySelector('.cm-pd-h').innerHTML = h1 ? h1.innerHTML : '';
@@ -390,4 +398,70 @@
   addEventListener('keydown', stop);
   addEventListener('touchstart', function(){ touching = true; stop(); clearTimeout(timer); }, {passive: true});
   addEventListener('touchend', function(){ touching = false; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, {passive: true});
+})();
+
+/* ---------- quiet motion (Dec 10) ----------
+   Content eases up as it scrolls in, each model's line plots itself left to right, the numbers settle into place,
+   the allocation ring sweeps round once, and the Text Buddy phone types its first texts in. One easing, nothing loops.
+   Everything is skipped under reduced motion, and nothing is hidden unless this script is running. */
+(function(){
+  var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  if (rm.matches || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('cm-mo');
+  var view = document.getElementById('view') || document.querySelector('main') || document.body;
+  var SEL = '.cm-tag,.cm-wide,.cm-h2,.cm-tile,.cm-note,.cm-more,.cm-lcard,.cm-screen tr,.cm-tabs,.cm-pd-media,.cm-pd-info>*,.cm-pd-more>*,.cm-hold,.cm-related .cm-h3,.cm-acc,.cm-legal-body>*,.jr-price>*';
+  var NUM = '.cm-card-r b,.cm-shot-bot b,.cm-spec-v,.cm-screen .cm-num,.cm-date span:last-child';
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var el = e.target; io.unobserve(el);
+      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+      el.style.transitionDelay = Math.min(sib % 4, 3) * 70 + 'ms';
+      requestAnimationFrame(function(){ el.classList.add('cm-in'); });
+      el.querySelectorAll(NUM).forEach(count);
+      if (el.matches(NUM)) count(el);
+      if (el.querySelector('.cm-phone')) typeIn(el.querySelector('.cm-phone'));
+    });
+  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.08});
+  // numbers: count from zero to the real figure, keeping its exact text (sign, decimals, %, /yr, mo)
+  function count(el){
+    if (el.__cmc) return; el.__cmc = 1;
+    var src = el.textContent, m = src.match(/(\d[\d,]*(?:\.\d+)?)(?=%)/) || src.match(/(\d[\d,]*(?:\.\d+)?)/); if (!m) return;
+    var target = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, pre = src.slice(0, m.index), post = src.slice(m.index + m[1].length);
+    var t0 = performance.now(), D = 900;
+    el.style.fontVariantNumeric = 'tabular-nums';
+    (function step(now){
+      var p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = pre + (target * e).toFixed(dec) + post;
+      if (p < 1) requestAnimationFrame(step); else el.textContent = src;
+    })(t0);
+  }
+  // Text Buddy phone: the first texts arrive one at a time, with the typing dots before each (once per visit)
+  var typed = false;
+  function typeIn(ph){
+    var bubs = ph.querySelectorAll('.cm-bub,.im'); if (typed || !bubs.length) return; typed = true;
+    var th = ph.querySelector('.cm-phone-thread');
+    bubs.forEach(function(b){ b.classList.add('cm-wait'); });
+    var dots = document.createElement('p'); dots.className = 'cm-typing'; dots.setAttribute('aria-hidden', 'true'); dots.innerHTML = '<i></i><i></i><i></i>';
+    var i = 0;
+    (function next(){
+      if (i >= bubs.length) { dots.remove(); return; }
+      var b = bubs[i], out = b.classList.contains('out');
+      if (!out) { b.parentNode.insertBefore(dots, b); }
+      setTimeout(function(){ dots.remove(); b.classList.remove('cm-wait'); b.classList.add('cm-pop'); i++; setTimeout(next, 260); }, out ? 350 : 900);
+    })();
+    if (th) th.scrollTop = th.scrollHeight;
+  }
+  function scan(){
+    view.querySelectorAll(SEL).forEach(function(el){ if (el.__cmr) return; el.__cmr = 1; el.classList.add('cm-rv'); io.observe(el); });
+    document.querySelectorAll('.cm-foot-cols>div').forEach(function(el){ if (el.__cmr) return; el.__cmr = 1; el.classList.add('cm-rv'); io.observe(el); });
+    document.querySelectorAll('.cm-date').forEach(function(el){ if (el.__cmr) return; el.__cmr = 1; io.observe(el); });
+  }
+  // safety net: after any scroll settles, anything at or above the screen is shown, even if a big jump skipped past it
+  var st = 0;
+  addEventListener('scroll', function(){ clearTimeout(st); st = setTimeout(function(){
+    document.querySelectorAll('.cm-rv:not(.cm-in)').forEach(function(el){ if (el.getBoundingClientRect().top < innerHeight) { io.unobserve(el); el.classList.add('cm-in'); el.querySelectorAll(NUM).forEach(count); } });
+  }, 150); }, {passive: true});
+  new MutationObserver(function(){ requestAnimationFrame(scan); }).observe(view, {childList: true, subtree: true});
+  scan();
 })();
