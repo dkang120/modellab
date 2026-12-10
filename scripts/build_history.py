@@ -121,6 +121,12 @@ def main():
     g = {k: v for k, v in pct_change(gold).items() if k >= "1971-02"}
     add("GOLD", "Gold", "Gold price change (price only; fixed-price era excluded)", "datasets/gold-prices", g)
     add("CMDTY", "Commodities", "IMF all-commodity price index (price only)", "FRED PALLFNFINDEXM", pct_change(cmdty))
+    # Risk parity: RPAR index's target asset mix (25% stocks, 25% commodities incl. gold, 35% long TIPS, 15% Treasuries),
+    # unlevered and rebalanced monthly. Long Treasuries stand in for TIPS (TIPS only exist from 1997).
+    rpw = {"MKT": 12.5, "INTL": 12.5, "GOLD": 12.5, "CMDTY": 12.5, "B20": 35, "B7": 15}
+    rpm = set.intersection(*(set(P[k]["s"]) for k in rpw))
+    add("RP", "Risk parity mix (unlevered)", "RPAR index target mix without leverage: 25% US + international stocks, 25% gold + commodities, 35% long Treasuries standing in for TIPS, 15% intermediate Treasuries. The real fund uses futures, so its swings were bigger", "Blend of the proxies above",
+        {mo: sum(w / 100 * P[k]["s"][mo] for k, w in rpw.items()) for mo in rpm})
 
     last = min(max(p["s"]) for p in P.values())
     first = "1926-07"
@@ -142,7 +148,7 @@ def main():
             "QQQ": "LG", "VBK": "SG", "BIL": "CASH", "QUAL": "QLTY", "MOAT": "QLTY", "SCHD": "DIV", "VIG": "DIVG", "VYM": "DIV",
             "MTUM": "MOM", "VLUE": "LV", "USMV": "LOVOL", "TLT": "B20", "GLD": "GOLD", "IEF": "B7", "DBC": "CMDTY",
             "12 to 20 names": "LB", "Stock picks": "MKT", "Themes": "MKT",
-            "AIQ": "LG", "BOTZ": "LG", "ICLN": "SG", "FFTY": "MOM"}  # theme funds are too young for long history; style proxies
+            "AIQ": "LG", "BOTZ": "LG", "ICLN": "SG", "FFTY": "MOM", "RPAR": "RP"}  # theme funds are too young for long history; style proxies
     for t in ["NKE", "CVX", "IBM", "MCD", "HD", "PG", "MRK", "UNH", "KO", "AMGN"]:
         tmap[t] = "DIV"
     out["map"] = tmap
