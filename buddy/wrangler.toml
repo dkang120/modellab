@@ -32,12 +32,17 @@ STRIPE_PAYMENT_LINK = "https://buy.stripe.com/28E6oG8tq7caaez58Z7bW01"
 ALERT_EMAIL = "kangd4u@gmail.com"
 # Smart first-move texts (payday etc.): at most this many a day across everyone.
 MAX_NUDGES_PER_DAY = "10"
+# Check-ins (2h after signup, then 3 quiet days, then 1 more week): SMS credits a month they may use,
+# out of the scheduled-text share of the 150 free Klaviyo credits.
+CHECKIN_MONTHLY_CAP = "40"
+# Klaviyo Text Buddy list, for the one-time backfill of people already on it.
+BUDDY_LIST_ID = "Ybnjeu"
 
 # Secrets (set in the Cloudflare dashboard, never in this file):
 #   ANTHROPIC_API_KEY  - Claude API key
 #   KLAVIYO_BUDDY_KEY  - Klaviyo private key with Events: Full access
 #   BUDDY_SECRET       - shared secret Klaviyo sends in the x-buddy-secret header
 
-# Daily first-move texts at 17:30 UTC (9:30am PST / 10:30am PDT).
+# Hourly: check-ins every run; daily first-move texts only on the 17:30 UTC run (9:30am PST / 10:30am PDT).
 [triggers]
-crons = ["30 17 * * *"]
+crons = ["30 * * * *"]

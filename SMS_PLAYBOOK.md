@@ -10,7 +10,7 @@
 5. own slang only: lock in, locked in, lowkey, real talk, ngl, tbh, fr, vibe
 6. real numbers from history, no hype, never tell anyone to buy or sell a specific thing
 7. calm in a crash; never match panic
-8. never chase silence with "??"; at most one light check-in after 2 weeks of no reply
+8. never chase silence with "??". Check-ins (Daniel, Dec 10 2026): one 2 hours after signup, one after 3 days of no texts from them, one more a week after that, then quiet until they text (see "Check-ins" below)
 
 ## Mirroring (what changes per user)
 Klaviyo stores `buddy_energy` from the user's last reply:
@@ -117,3 +117,11 @@ About 2–4 texts per person per month. Klaviyo's free plan includes 150 SMS cre
 - Caps (wrangler.toml): 80 AI credits/month, 6 replies per person/month, one "maxed out" note, 80% alert.
 - Secrets live in Cloudflare only: ANTHROPIC_API_KEY, KLAVIYO_BUDDY_KEY, BUDDY_SECRET.
 - Check usage: GET /status with header x-buddy-secret.
+
+
+## Check-ins (automated, AI-written in this voice)
+Run hourly by the buddy worker, sent only 10am–8pm Pacific:
+- **2 hours after signup:** a natural follow-up to the welcome texts (waits if they're mid-conversation).
+- **3 days with no text from them:** one low-pressure check-in, no guilt.
+- **1 week after that, still nothing:** a last light check-in, easy to ignore. Then the buddy stays quiet until they text.
+Any text from them restarts the clock. Unsubscribed numbers are skipped. Capped at `CHECKIN_MONTHLY_CAP` SMS credits a month (wrangler.toml).

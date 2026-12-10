@@ -233,6 +233,7 @@ async function handle(env, body) {
   if (env.BUDDY_KV && !(await env.BUDDY_KV.get("seen_payload"))) await env.BUDDY_KV.put("seen_payload", JSON.stringify(body).slice(0, 2000));
   if (!phone || !text || KEYWORDS.test(text)) return { skipped: "no phone/text or a compliance keyword" };
 
+  try { await markInbound(env, phone); } catch (e) { console.log("checkin mark error", e.message); }
   const first = await firstSeen(env, phone, true);   // stamp on their first text (also during the promo)
   const plan = await planFor(env, phone);
   const used = await getNum(kv, `credits:${m}`);
@@ -393,6 +394,112 @@ async function runNudges(env) {
   return { sent };
 }
 
+// ---------- Check-ins: 2h after signup, then after 3 quiet days, then 1 week after that ----------
+// ci:<+1phone> = { joinedAt, lastIn, sent2h, s3, s7 }. Any text from them restarts the quiet clock,
+// so after they go quiet again they get the 3-day and 1-week check-ins again. After the 1-week one,
+// the buddy stays quiet until they text. Texts go out only 10am-8pm Pacific (cron runs hourly).
+const HOUR = 3600000, DAY = 86400000;
+export function checkinDue(r, now = Date.now()) {
+  if (!r || !r.joinedAt || r.off) return null;
+  if (!r.sent2h) {
+    if (now - r.joinedAt < 2 * HOUR) return null;
+    if (r.lastIn && now - r.lastIn < 30 * 60000) return null;   // mid-conversation: wait an hour
+    return "2h";
+  }
+  const last = Math.max(r.joinedAt, r.lastIn || 0);
+  const s3 = r.s3 && r.s3 > last ? r.s3 : 0;
+  const s7 = r.s7 && r.s7 > last ? r.s7 : 0;
+  if (!s3) return now - last >= 3 * DAY ? "3d" : null;
+  if (!s7) return now - s3 >= 7 * DAY ? "1w" : null;
+  return null;
+}
+export const CHECKIN_CUES = {
+  "2h": "(no new text from them. they signed up about 2 hours ago and got your welcome texts. send one short, natural check-in that follows up like a friend would. no \"hey!\" opener, no buying advice.)",
+  "3d": "(they haven't texted in 3 days. send one short, low-pressure check-in that's easy to answer. don't guilt them for being quiet, no \"??\", no buying advice.)",
+  "1w": "(still nothing a week after your last check-in. this is your last one until they text you. keep it light and easy to answer or ignore. no guilt, no \"??\", no buying advice.)",
+};
+export function inSendWindow(now = new Date()) {
+  const h = Number(now.toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hourCycle: "h23" }));
+  return h >= 10 && h < 20;
+}
+const ciKey = phone => `ci:${toE164(phone)}`;
+async function getCi(kv, phone) { try { return JSON.parse((await kv.get(ciKey(phone))) || "null"); } catch { return null; } }
+async function putCi(kv, phone, r) { await kv.put(ciKey(phone), JSON.stringify(r), { expirationTtl: 400 * DAY }); }
+async function markInbound(env, phone) {
+  if (!toE164(phone)) return;
+  const r = (await getCi(env.BUDDY_KV, phone)) || { joinedAt: Date.now(), sent2h: true };   // texted before we saw a signup
+  await putCi(env.BUDDY_KV, phone, { ...r, lastIn: Date.now(), off: false });
+}
+async function smsSubscribed(env, phone) {
+  const r = await fetch(`https://a.klaviyo.com/api/profiles/?filter=${encodeURIComponent(`equals(phone_number,"${toE164(phone)}")`)}&additional-fields[profile]=subscriptions`, {
+    headers: { Authorization: "Klaviyo-API-Key " + env.KLAVIYO_BUDDY_KEY, revision: "2024-10-15", accept: "application/vnd.api+json" } });
+  if (!r.ok) throw new Error(`klaviyo profile lookup ${r.status}`);
+  const p = ((await r.json()).data || [])[0];
+  const c = p && p.attributes.subscriptions && p.attributes.subscriptions.sms && p.attributes.subscriptions.sms.marketing;
+  return !!c && c.consent === "SUBSCRIBED";
+}
+// Klaviyo flow (added to the Text Buddy list) -> POST /joined {phone}. No shared secret: like /stop,
+// we only act after Klaviyo itself confirms the number is subscribed.
+async function handleJoined(env, phoneIn) {
+  const phone = toE164(phoneIn);
+  if (!phone) return { skipped: "no phone" };
+  if (!(await smsSubscribed(env, phone))) return { skipped: "not subscribed" };
+  const r = await getCi(env.BUDDY_KV, phone);
+  if (r && Date.now() - r.joinedAt < 30 * DAY) return { skipped: "already tracked" };
+  await putCi(env.BUDDY_KV, phone, { joinedAt: Date.now(), lastIn: r && r.lastIn || 0, sent2h: false });
+  return { ok: "tracking", phone };
+}
+// One-time: start tracking people who were already on the list (no 2-hour text for them).
+async function seedCheckins(env) {
+  if (!env.BUDDY_LIST_ID || (await env.BUDDY_KV.get("ci_seeded_v1"))) return { skipped: true };
+  let url = `https://a.klaviyo.com/api/lists/${env.BUDDY_LIST_ID}/profiles/?fields[profile]=phone_number,joined_group_at&page[size]=100`, n = 0;
+  while (url) {
+    const r = await fetch(url, { headers: { Authorization: "Klaviyo-API-Key " + env.KLAVIYO_BUDDY_KEY, revision: "2024-10-15", accept: "application/vnd.api+json" } });
+    if (!r.ok) { console.log("seed: list read failed", r.status); return { error: r.status }; }
+    const d = await r.json();
+    for (const p of d.data || []) {
+      const phone = p.attributes.phone_number;
+      if (!phone || (await getCi(env.BUDDY_KV, phone))) continue;
+      const mem = await getMemory(env.BUDDY_KV, phone);
+      const joined = Date.parse(p.attributes.joined_group_at) || Date.now();
+      await putCi(env.BUDDY_KV, phone, { joinedAt: joined, lastIn: mem.lastSeen ? Date.parse(mem.lastSeen) : 0, sent2h: true });
+      n++;
+    }
+    url = d.links && d.links.next;
+  }
+  await env.BUDDY_KV.put("ci_seeded_v1", new Date().toISOString());
+  return { seeded: n };
+}
+async function runCheckins(env) {
+  if (!inSendWindow()) return { skipped: "outside 10am-8pm PT" };
+  const kv = env.BUDDY_KV, m = month(), cap = Number(env.CHECKIN_MONTHLY_CAP || 40);
+  let cursor, sent = 0;
+  do {
+    const page = await kv.list({ prefix: "ci:", cursor });
+    cursor = page.list_complete ? null : page.cursor;
+    for (const k of page.keys) {
+      const phone = k.name.slice(3);
+      const r = await getCi(kv, phone);
+      const due = checkinDue(r);
+      if (!due) continue;
+      const used = await getNum(kv, `cicredits:${m}`);
+      if (used >= cap) return { sent, capped: true };
+      if (!(await smsSubscribed(env, phone))) { await putCi(kv, phone, { ...r, off: true }); continue; }
+      const mem = await getMemory(kv, phone);
+      const history = JSON.parse((await kv.get(`h:${phone}`)) || "[]");
+      const text = clean(await askClaude(env, { memory: mem.facts, mood: mem.mood }, history, CHECKIN_CUES[due]));
+      if (!text || text.startsWith("[HUMAN]")) continue;
+      await sendText(env, phone, { reply: text, kind: "checkin", reason: due });
+      const now = Date.now();
+      await putCi(kv, phone, { ...r, ...(due === "2h" ? { sent2h: true } : due === "3d" ? { s3: now } : { s7: now }) });
+      await kv.put(`cicredits:${m}`, String(used + smsCredits(text)), { expirationTtl: 40 * DAY });
+      await kv.put(`h:${phone}`, JSON.stringify([...history, { role: "user", content: `(you checked in first: ${due})` }, { role: "assistant", content: text }].slice(-12)), { expirationTtl: 60 * DAY });
+      sent++;
+    }
+  } while (cursor);
+  return { sent };
+}
+
 // ---------- Stripe: verify the webhook signature, then mark the phone number pro / free ----------
 async function hmacHex(secret, msg) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -461,12 +568,18 @@ async function handleStop(env, phoneIn) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runNudges(env).then(r => console.log("nudges", JSON.stringify(r))).catch(e => console.log("nudge error", e.message)));
+    if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 17)
+      ctx.waitUntil(runNudges(env).then(r => console.log("nudges", JSON.stringify(r))).catch(e => console.log("nudge error", e.message)));
+    ctx.waitUntil(seedCheckins(env).then(() => runCheckins(env)).then(r => console.log("checkins", JSON.stringify(r))).catch(e => console.log("checkin error", e.message)));
   },
   async fetch(req, env, ctx) {
     if (new URL(req.url).pathname === "/stop" && req.method === "POST") {
       let b = {}; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
       try { return json(await handleStop(env, b.phone)); } catch (e) { return json({ error: e.message }, 500); }
+    }
+    if (new URL(req.url).pathname === "/joined" && req.method === "POST") {
+      let b = {}; try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+      try { return json(await handleJoined(env, b.phone)); } catch (e) { return json({ error: e.message }, 500); }
     }
     const url = new URL(req.url);
     if (url.pathname === "/stripe" && req.method === "POST") {   // Stripe can't send our secret header; it signs instead
@@ -511,4 +624,4 @@ export default {
     return json({ error: "not found" }, 404);
   },
 };
-export { smsCredits, clean, verifyStripe, planFor, handleStripe, handle, toE164, handleStop };
+export { smsCredits, clean, verifyStripe, planFor, handleStripe, handle, toE164, handleStop, handleJoined, runCheckins };
