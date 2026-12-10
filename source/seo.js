@@ -1,8 +1,8 @@
 /* Per-route title and description. Used by the browser (index.html) and by scripts/build_pages.mjs. */
 (function(root){
 var D={
- home:['ModelLab — find your investor type','Find your investor type and investor age in 2 minutes, then get free texts built around your type, your goal and your payday. Education only.'],
- library:['Model Library | ModelLab','Browse investing styles like index, value, growth, dividend and all-weather, each with an example portfolio. Educational only.'],
+ home:['ModelLab | your own investing buddy','A friend you text about investing. It knows your investor type, remembers your payday, and keeps you calm when the market drops. Free to start. Educational only.'],
+ library:['Library | ModelLab','Browse investing styles like index, value, growth, dividend and all-weather, each with an example portfolio. Educational only.'],
  compare:['Compare Models | ModelLab','Compare up to four investing models on risk, effort, growth and holdings, and find the style that fits you. Educational only.'],
  tools:['Tools | ModelLab','Match a model to how you behave, live through a real market crash, then get a plan you can act on. Educational only.'],
  match:['What’s Your Investor Type? | ModelLab','Six questions, two minutes: get your investor type, your investor age and your crash era, built on real rule-based strategies. Educational only.'],
@@ -22,7 +22,7 @@ var D={
 function seoFor(h,M){
   h=(h||'#home').replace(/^#/,'')||'home';
   if(h.indexOf('m-')===0){var m=(M||[]).filter(function(x){return x.id===h.slice(2);})[0];
-    if(m)return {title:m.name+' Model | ModelLab',desc:m.tag+' See the belief, the rules and an example allocation. Educational only.'};}
+    if(m)return {title:m.name+' | ModelLab',desc:m.tag+' See the belief, the rules and an example allocation. Educational only.'};}
   var d=D[h.split('/')[0]]||D.home;return {title:d[0],desc:d[1]};
 }
 // Plain-language FAQ per model. Shown on the model page and emitted as FAQPage schema by the build.

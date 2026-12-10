@@ -35,7 +35,7 @@ Daniel is not a developer. Explain changes in plain words, don't assume he can r
 4. **Buddy voice:** buddy first, tool second. Follow `SMS_PLAYBOOK.md` and its rulebook (lowercase, no end periods, under 160 chars, approved emoji only, calm in a crash, never salesy).
 5. **Secrets never go in the repo.** Keys live in Cloudflare (buddy), GitHub repo secrets (workflows) and Supabase. `wrangler.toml` holds only non-secret vars.
 6. **Ask Daniel first** before anything that spends money or reaches real people: changing prices/plans or Stripe, raising API or SMS caps, sending Klaviyo campaigns or texts, running a paid simtest, or emailing outreach. Outreach goes only to outside communities (clubs, newsletters), never friends or family.
-7. Keep the homepage short. The key funnel pages are the Library, the Match Quiz and "Now what?".
+7. Keep the site simple: since Dec 10, 2026 it is only Home, the Library (+ model pages), the Text Buddy and the legal pages. The quiz, Now what?, Compare, About and the tools are retired (they redirect to /library/); `tools.js` still loads but nothing links to it.
 
 ## Second opinion with Codex
 This repo enables OpenAI's Codex plugin (see `.claude/settings.json`). After any non-trivial change, run `/codex:review` on the uncommitted changes and fix what it finds before committing. Use `/codex:adversarial-review` for risky changes (payments, buddy limits, anything touching texts sent to users). Codex usage counts against Daniel's ChatGPT/Codex limits, not Claude's.

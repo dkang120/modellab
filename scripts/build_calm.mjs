@@ -105,3 +105,13 @@ const old = ['library/', 'compare/', 'tools/', 'about/', 'now/', 'text/', 'sms-t
 for (const p of ['journal', 'prologue']) { fs.rmSync(path.join(OUT, p), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, p), { recursive: true }); fs.writeFileSync(path.join(OUT, p, 'index.html'), redirect('')); }
 for (const r of old) { fs.mkdirSync(path.join(OUT, 'journal', r), { recursive: true }); fs.writeFileSync(path.join(OUT, 'journal', r, 'index.html'), redirect(r)); }
 console.log(`Calm skin on ${n} pages; /journal/ + /prologue/ redirect home; ${old.length} old preview links redirect`);
+
+// Simplified site (Dec 2026): only Home, Library (+ model pages), Text Buddy and the legal pages remain.
+// Every retired page redirects to the Library, and leaves the sitemap.
+const GONE = ['compare/', 'about/', 'now/', 'tools/', 'tools/match/', 'tools/pain/', 'tools/stress/', 'tools/implement/', 'tools/overlap/', 'tools/build/', 'tools/goal/']
+  .concat(MODELS.flatMap(m => ['pain', 'implement'].map(t => `tools/${t}/${m.id}/`)));
+for (const r of GONE) { fs.mkdirSync(path.join(OUT, r), { recursive: true }); fs.writeFileSync(path.join(OUT, r, 'index.html'), redirect('library/')); }
+for (const d of ['now']) { const dir = path.join(OUT, d); for (const sub of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) if (sub.isDirectory()) fs.writeFileSync(path.join(dir, sub.name, 'index.html'), redirect('library/')); }
+const sm = path.join(OUT, 'sitemap.xml');
+if (fs.existsSync(sm)) fs.writeFileSync(sm, read(sm).split('\n').filter(l => !/<loc>[^<]*\/(compare|about|now|tools|journal|prologue)\//.test(l)).join('\n'));
+console.log(`Retired ${GONE.length} pages (redirect to /library/)`);

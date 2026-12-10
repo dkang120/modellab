@@ -1,16 +1,17 @@
 /* ModelLab — "Calm" layer (Dec 2026). Replaces The Investor's Journal skin.
-   Sits on top of the production app (index.html + tools.js) without changing it: every tool, model,
-   calculation, signup and analytics call is the production code. This file only rebuilds the homepage.
-   References (measured live Dec 9 2026, see DESIGN-CALM.md):
-   - Onibus Coffee (onibuscoffee.com): layout. 120px side margins at 1440, tagline above one 1200x624 photo,
-     small bold tracked section titles over a hairline, 4-up square tiles with centered captions, outline button.
-   - Higashiya (higashiya.com) + Koffee Mameya (koffee-mameya.com): first screen. One full-screen real texture,
-     a tiny mark, a dated line, one quiet serif sentence. */
+   Sits on top of the production app (index.html + tools.js). Signup, payments, data and analytics stay production code.
+   This file rebuilds the homepage, the Library, the model pages and the Text Buddy layout, keeps the legal pages,
+   and retires every other page (they redirect to the Library).
+   References (measured live Dec 2026, see DESIGN-CALM.md):
+   - Onibus Coffee (onibuscoffee.com): home, collection page (Library), product page (model), subscription page (Text Buddy),
+     header, announcement bar and footer.
+   - Higashiya (higashiya.com) + Koffee Mameya (koffee-mameya.com): the home first screen. */
 (function(){
   'use strict';
   var ML = window.ML; if (!ML) return;
   var view = document.getElementById('view'); if (!view) return;
   var esc = ML.esc || function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var BASEP = new URL('.', document.baseURI).pathname;
   try { window.posthog && posthog.register && posthog.register({experience:'calm'}); } catch(e){}
 
   /* ---------- the text button: opens a text with the LAB keyword when the device can text ---------- */
@@ -26,16 +27,16 @@
     return ds && mk ? '<p class="cm-date"><span>' + esc(ds) + '</span><span>' + esc(mk) + '</span></p>' : '';
   }
 
-  /* ---------- home ----------
-     Copy rule: every line below is ModelLab's existing site copy (the journal home, the meta description,
-     the buddy example texts) or real data (models, Lab Drop, market). No new marketing copy. */
+  /* =========================================================================================
+     Home. Copy rule: every line is ModelLab's existing site copy or real data. No new marketing copy.
+     ========================================================================================= */
   function first(){
     return '<section class="cm-first" aria-label="ModelLab">' +
       '<div class="cm-first-in">' + dateLine() +
       '<h1 class="cm-quiet">your own investing buddy.<br>just text it.</h1>' +
       '<p class="cm-first-sub">it knows your investor type, remembers your payday, and keeps you calm when the market drops. free.</p>' +
       textBtn('text the buddy') +
-      '<a class="cm-link" href="#match">or find your investor type first</a>' +
+      '<a class="cm-link" href="#library">or browse the library</a>' +
       '</div><p class="cm-first-fine">no app · no card · reply STOP anytime · educational only, not investment advice</p></section>';
   }
   function lead(){
@@ -59,58 +60,222 @@
       '<p class="cm-note">example texts. yours are about your type and your life</p>' +
       '<div class="cm-more">' + textBtn('text the buddy') + '</div></div></section>';
   }
-  // the library: the newest Lab Drop first, then the first models in library order (a rule, not a pick)
+  // the library row on home: the newest Lab Drop first, then the first models in library order (a rule, not a pick)
   function shelf(){
     var drop = (ML.labDrop || [])[0], picks = [], seen = {};
-    if (drop && ML.byId[drop.id]) { picks.push({m: ML.byId[drop.id], n: drop.n}); seen[drop.id] = 1; }
-    ML.MODELS.forEach(function(m){ if (picks.length < 4 && !seen[m.id]) picks.push({m: m}); });
+    if (drop && ML.byId[drop.id]) { picks.push(ML.byId[drop.id]); seen[drop.id] = 1; }
+    ML.MODELS.forEach(function(m){ if (picks.length < 4 && !seen[m.id]) picks.push(m); });
     return '<section class="cm-sec" aria-labelledby="cm-lib-h"><div class="cm-w"><h2 class="cm-h2" id="cm-lib-h">the library.</h2>' +
-      '<div class="cm-grid">' + picks.map(function(p){
-        var m = p.m;
-        return '<a class="cm-tile" href="#m-' + esc(m.id) + '"><span class="cm-ph cm-model">' + (p.n ? '<span class="cm-badge">lab drop #' + p.n + '</span>' : '') +
-          '<span class="cm-model-av">' + ML.av(m, 'xl') + '</span><span class="cm-model-h">' + esc(ML.handle(m)) + '</span></span>' +
-          '<span class="cm-cap"><span class="cm-cap-n">' + esc(m.name) + '</span><span class="cm-cap-s">' + esc(m.tag) + '</span><span class="cm-cap-t">' + m.risk + '/5 risk · ' + m.effort + '/5 effort</span></span></a>';
-      }).join('') + '</div>' +
+      '<div class="cm-cards">' + picks.map(card).join('') + '</div>' +
       '<div class="cm-more"><a class="cm-btn" href="#library">library<span aria-hidden="true">→</span></a></div></div></section>';
-  }
-  function credit(){
-    return '<p class="cm-credit cm-w">built by <a href="https://hidanielkang.com" target="_blank" rel="noopener">daniel kang</a>, a business marketing student · <a href="#about">how modellab works</a> · photos: <a href="https://unsplash.com" target="_blank" rel="noopener">unsplash</a></p>';
   }
   function decorateHome(){
     var wrap = document.createElement('div'); wrap.setAttribute('data-cm', 'home');
     wrap.innerHTML = first() + lead() + day() + shelf() + '<div class="cm-price">' + ML.buddyPricing() + '</div>';
     var faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section');
-    // keep only the FAQ from the production home; everything else lives on its own page
     Array.prototype.slice.call(view.children).forEach(function(el){ if (el !== faq) el.remove(); });
     view.insertBefore(wrap, view.firstChild);
     if (faq) {
       faq.className = 'cm-sec cm-faq';
       var h = faq.querySelector('h2'); if (h) h.className = 'cm-h2';
+      // the investor-type question was about the quiz, which is gone
+      faq.querySelectorAll('details').forEach(function(d){ var q = d.querySelector('summary'); if (q && /investor type/i.test(q.textContent)) d.remove(); else d.className = 'cm-acc'; });
       var inner = document.createElement('div'); inner.className = 'cm-w';
       while (faq.firstChild) inner.appendChild(faq.firstChild);
       faq.appendChild(inner); wrap.appendChild(faq);
     }
-    var c = document.createElement('div'); c.innerHTML = credit(); wrap.appendChild(c.firstChild);
+  }
+
+  /* =========================================================================================
+     Pages. Two sections left: the Library (Onibus collection page) with each model (Onibus product page),
+     and the Text Buddy (Onibus subscription product page). Legal pages stay. Everything else redirects.
+     ========================================================================================= */
+  var GONE = ['compare','about','match','now','tools','pain','stress','implement','overlap','build','goal','journal','prologue'];
+  function goneView(){ setTimeout(function(){ ML.go('#library', true); }, 0); return ''; }
+  GONE.forEach(function(r){ ML.routes[r] = {view: goneView}; });
+
+  // monochrome allocation ring (ink, gold, warm greys): the model's "product shot", from its real example weights
+  var RING = ['#45413D', '#6E5E3A', '#8C857D', '#B0A89E', '#CFC8BE', '#2A2826', '#9C8A62', '#DDD6CC'];
+  function ring(m, size){
+    var R = 45, C = 2 * Math.PI * R, cum = 0, tot = m.hold.reduce(function(a, h){ return a + h[2]; }, 0);
+    var s = '<svg class="cm-ring" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" role="img" aria-label="Example allocation of ' + esc(m.name) + '"><circle cx="60" cy="60" r="' + R + '" fill="none" stroke="#E2DDD6" stroke-width="22"/>';
+    m.hold.forEach(function(h, i){ var len = h[2] / tot * C, d = Math.max(0, len - 1.4); s += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + RING[i % RING.length] + '" stroke-width="22" stroke-dasharray="' + d.toFixed(2) + ' ' + (C - d).toFixed(2) + '" stroke-dashoffset="' + (-cum).toFixed(2) + '" transform="rotate(-90 60 60)"/>'; cum += len; });
+    return s + '</svg>';
+  }
+  function isNewest(id){ var d = (ML.labDrop || [])[0]; return d && d.id === id ? d.n : 0; }
+  function card(m){
+    var n = isNewest(m.id);
+    return '<a class="cm-card" href="#m-' + esc(m.id) + '"><span class="cm-card-ph">' + (n ? '<span class="cm-badge">lab drop #' + n + '</span>' : '') + ring(m, 150) +
+      '<span class="cm-card-h">' + esc(ML.handle(m)) + '</span></span><span class="cm-card-n">' + esc(m.name) + '</span><span class="cm-card-p">risk ' + m.risk + '/5 · effort ' + m.effort + '/5</span></a>';
+  }
+
+  /* ---------- Library ---------- */
+  var LIB = {cat: 'All', sort: 'library'};
+  var SORTS = [['library', 'library order'], ['risk', 'lowest risk'], ['effort', 'least effort'], ['name', 'a to z']];
+  function cats(){ var c = []; ML.MODELS.forEach(function(m){ if (c.indexOf(m.cat) < 0) c.push(m.cat); }); return c; }
+  function viewLib(){
+    var list = ML.MODELS.filter(function(m){ return LIB.cat === 'All' || m.cat === LIB.cat; }).slice();
+    if (LIB.sort === 'risk') list.sort(function(a, b){ return a.risk - b.risk || a.effort - b.effort; });
+    if (LIB.sort === 'effort') list.sort(function(a, b){ return a.effort - b.effort || a.risk - b.risk; });
+    if (LIB.sort === 'name') list.sort(function(a, b){ return a.name.localeCompare(b.name); });
+    var tabs = ['All'].concat(cats()).map(function(c){ return '<button type="button" class="cm-tab" data-cm-cat="' + esc(c) + '" aria-pressed="' + (LIB.cat === c) + '">' + esc(c === 'All' ? 'all' : c.toLowerCase()) + '</button>'; }).join('');
+    var sort = '<label class="cm-sort"><span>sort</span><select data-cm-sort aria-label="Sort models">' + SORTS.map(function(o){ return '<option value="' + o[0] + '"' + (LIB.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+    return '<div class="cm-page" data-cm="library"><header class="cm-phead"><h1 class="cm-h1">Library</h1><p class="cm-lede">every investing model, built as an example portfolio. tap one to see what it owns</p></header>' +
+      '<div class="cm-tabs"><nav class="cm-tabs-l" aria-label="Filter by family">' + tabs + '</nav>' + sort + '</div>' +
+      '<div class="cm-cards">' + list.map(card).join('') + '</div>' +
+      '<p class="cm-fine">Ratings are editorial 1–5 scores that compare styles with each other, not a ranking or a prediction. Example portfolios are hypothetical. Educational only, not investment advice.</p></div>';
+  }
+  ML.routes.library = {view: viewLib, nav: 'library'};
+
+  /* ---------- Model (product page) ---------- */
+  function acc(title, body, open){ return '<details class="cm-acc"' + (open ? ' open' : '') + '><summary>' + esc(title) + '</summary><div class="cm-acc-b">' + body + '</div></details>'; }
+  function related(m){
+    var same = ML.MODELS.filter(function(x){ return x.id !== m.id && x.cat === m.cat; }), rest = ML.MODELS.filter(function(x){ return x.id !== m.id && x.cat !== m.cat; });
+    return same.concat(rest).slice(0, 4);
+  }
+  function viewModel(id){
+    var m = ML.byId[id]; if (!m) return viewLib();
+    var n = isNewest(m.id), H = ML.handle(m);
+    var specs = [['risk', m.risk + ' / 5'], ['effort', m.effort + ' / 5'], ['horizon', m.horizon]].map(function(s){ return '<div class="cm-spec"><span class="cm-spec-l">' + s[0] + '</span><span class="cm-spec-v">' + esc(s[1]) + '</span></div>'; }).join('');
+    var lines = [['Family', m.cat], ['Turnover', m.turnover], ['Works best', m.best], ['Struggles', m.worst], ['Suits', m.suits]].filter(function(x){ return x[1]; })
+      .map(function(x){ return esc(x[0]) + ': ' + esc(x[1]); }).join('<br>');
+    var steps = '<ol class="cm-steps">' + m.steps.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+    var take = '<p class="cm-acc-h">why people like it</p><ul>' + m.pros.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="cm-acc-h">what can go wrong</p><ul>' + m.cons.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    var faqs = (window.faqFor ? window.faqFor(m) : []).map(function(q){ return acc(q[0], '<p>' + esc(q[1]) + '</p>'); }).join('');
+    var rows = m.hold.map(function(h, i){ return '<tr><td><i style="background:' + RING[i % RING.length] + '"></i><b>' + esc(h[0]) + '</b><span>' + esc(h[1]) + (h[3] ? ' · ' + esc(h[3]) : '') + '</span></td><td>' + (+h[2]).toFixed(+h[2] % 1 ? 1 : 0) + '%</td></tr>'; }).join('');
+    return '<div class="cm-page" data-cm="model"><div class="cm-pd">' +
+      '<figure class="cm-pd-media">' + (n ? '<span class="cm-badge">lab drop #' + n + '</span>' : '') + ring(m, 320) + '<figcaption>' + esc(H) + '</figcaption></figure>' +
+      '<div class="cm-pd-info"><p class="cm-kicker">' + esc(m.cat) + '</p>' + (n ? '<p class="cm-new">new</p>' : '') +
+      '<h1 class="cm-pd-h">' + esc(m.name) + '</h1><p class="cm-pd-price">' + esc(H) + '</p>' +
+      '<div class="cm-specs">' + specs + '</div>' +
+      '<a class="cm-pri" href="#text">text me about ' + esc(H) + '</a>' +
+      '<button class="cm-sec-btn" type="button" data-ep="open" data-ep-from="model_button">get the lab drop</button>' +
+      '<p class="cm-pd-p">' + esc(m.tag) + ' ' + esc(m.belief) + '</p><p class="cm-pd-rule" aria-hidden="true"></p><p class="cm-pd-p">' + lines + '</p>' +
+      '<div class="cm-accs">' + acc('how it works', steps) + acc('the honest take', take) + (m.origin ? acc('where it comes from', '<p>' + esc(m.origin) + '</p>') : '') + '</div></div></div>' +
+      '<section class="cm-pd-more"><div class="cm-pd-media2"><table class="cm-hold"><caption>example portfolio</caption><thead><tr><th scope="col">holding</th><th scope="col">weight</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="cm-pd-text"><p>Hypothetical and for illustration only. Weights add to 100%.' + (m.note ? ' ' + esc(m.note) : '') + '</p><p>' + esc(ML.srcTxt ? ML.srcTxt() : '') + '</p>' + (faqs ? '<div class="cm-accs">' + faqs + '</div>' : '') + '</div></section>' +
+      '<section class="cm-related" aria-labelledby="cm-rel-h"><h2 class="cm-h2" id="cm-rel-h">more from the library</h2><div class="cm-cards">' + related(m).map(card).join('') + '</div></section></div>';
+  }
+  ML.MODELS.forEach(function(m){ ML.routes['m-' + m.id] = {view: function(){ return viewModel(m.id); }, nav: 'library'}; });
+
+  /* ---------- Text Buddy: production page and signup flow, laid out as the Onibus subscription page ---------- */
+  var INTRO = ['hey! 👋', 'i’m modellab, your investing buddy, right in your texts', 'i learn your type, your payday and your goals, then text you about them 👀'];
+  function decorateBuddy(){
+    var hero = view.querySelector('.bd-hero'); if (!hero) return;
+    var intro = hero.querySelector('.bd-intro'), chat = hero.querySelector('.bd-chat'), h1 = intro && intro.querySelector('h1'), lede = intro && intro.querySelector('p');
+    var buddy = hero.querySelector('.buddy'), acts = buddy ? Array.prototype.slice.call(buddy.children).filter(function(el){ return el !== intro && el !== chat; }) : [];
+    var start = hero.querySelector('.bd-start'), qr = hero.querySelector('.bd-qr');
+    var ex = view.querySelector('.bx-sec'), price = view.querySelector('.jr-price'), know = view.querySelector('.bd-know');
+    var page = document.createElement('div'); page.className = 'cm-page'; page.setAttribute('data-cm', 'text');
+    var promo = ML.promoOn && ML.promoOn();
+    var plans = '<div class="cm-plans"><p class="cm-plans-h">plans</p><ul>' +
+      '<li class="cm-plan on"><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Free</b><small>' + (promo ? 'replies free through ' + esc(ML.PROMO_END) : 'up to 4 personal replies a month') + '</small></span><span class="cm-plan-p">$0</span></li>' +
+      '<li class="cm-plan"><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Pro</b><small>up to 100 personal replies a month</small></span><span class="cm-plan-p">$4.99<small>/mo</small></span></li></ul></div>';
+    page.innerHTML = '<div class="cm-pd"><figure class="cm-pd-media cm-pd-chat"></figure><div class="cm-pd-info"><p class="cm-kicker">Text Buddy</p><h1 class="cm-pd-h"></h1><p class="cm-pd-price">$0 <small>free to start</small></p>' + plans + '<div class="cm-bd-acts"></div><p class="cm-pd-p cm-bd-lede"></p><div class="cm-accs cm-bd-know"></div></div></div>' +
+      '<section class="cm-pd-more"><div class="cm-pd-media2 cm-bd-ex"></div><div class="cm-pd-text cm-bd-price"></div></section>';
+    page.querySelector('.cm-pd-h').innerHTML = h1 ? h1.innerHTML : '';
+    page.querySelector('.cm-bd-lede').textContent = lede ? lede.textContent : '';
+    var media = page.querySelector('.cm-pd-chat');
+    if (chat) media.appendChild(chat);
+    else media.innerHTML = '<div class="cm-thread" aria-label="Example first texts">' + INTRO.map(function(t){ return '<p class="cm-bub">' + esc(t) + '</p>'; }).join('') + '</div>';
+    media.insertAdjacentHTML('beforeend', '<figcaption>your texts, in your messages app</figcaption>');
+    var slot = page.querySelector('.cm-bd-acts');
+    if (start) { var a = start.querySelector('.bd-start-actions'); if (a) slot.appendChild(a); if (qr) slot.appendChild(qr); }
+    else acts.forEach(function(el){ slot.appendChild(el); });
+    if (know) { var kn = page.querySelector('.cm-bd-know'); know.querySelectorAll('details').forEach(function(d){ d.className = 'cm-acc'; kn.appendChild(d); }); }
+    if (ex) { var h2 = ex.querySelector('h2'); if (h2) h2.className = 'cm-h3'; page.querySelector('.cm-bd-ex').appendChild(ex); }
+    if (price) page.querySelector('.cm-bd-price').appendChild(price);
+    view.innerHTML = ''; view.appendChild(page);
+  }
+
+  /* ---------- legal pages (SMS terms, privacy, your data): same page head as the Library ---------- */
+  function decorateLegal(){
+    var h = view.querySelector('h1'); if (!h || view.querySelector('[data-cm]')) return;
+    var wrap = view.querySelector('.wrap') || view;
+    var head = document.createElement('header'); head.className = 'cm-phead'; head.setAttribute('data-cm', 'legal');
+    var nh = document.createElement('h1'); nh.className = 'cm-h1'; nh.textContent = h.textContent.replace(/\.\s*$/, ''); head.appendChild(nh);
+    var sub = h.nextElementSibling && h.nextElementSibling.matches('.sub,p') ? h.nextElementSibling : null;
+    if (sub) { var p = document.createElement('p'); p.className = 'cm-lede'; p.textContent = sub.textContent; head.appendChild(p); sub.remove(); }
+    var ph = h.closest('.phead'); (ph || h).remove();
+    var legal = wrap.querySelector('.legal');
+    if (legal) { var body = document.createElement('div'); body.className = 'cm-legal-body'; while (legal.firstChild) body.appendChild(legal.firstChild); legal.appendChild(body); }
+    wrap.insertBefore(head, wrap.firstChild);
+    view.classList.add('cm-legal');
+  }
+
+  /* ---------- header, announcement bar, footer (identical on every page) ---------- */
+  function header(){
+    var top = document.querySelector('header.top'); if (!top || top.getAttribute('data-cm')) return;
+    top.setAttribute('data-cm', '1');
+    var logo = top.querySelector('.logo');
+    top.innerHTML = '<div class="cm-top-in"></div>';
+    var inn = top.firstChild; inn.appendChild(logo);
+    if (logo.lastChild && logo.lastChild.nodeType === 3) logo.lastChild.textContent = 'ModelLab';
+    inn.insertAdjacentHTML('beforeend', '<nav class="cm-nav" aria-label="Primary"><a href="' + BASEP + 'library/" data-nav="library">Library</a><a href="' + BASEP + 'text/" data-nav="text">Text Buddy</a></nav>');
+    if (ML.promoOn && ML.promoOn()) top.insertAdjacentHTML('beforebegin', '<p class="cm-bar">replies are free through ' + esc(ML.PROMO_END) + ' · reply STOP anytime</p>');
+  }
+  function footer(){
+    var f = document.getElementById('foot'); if (!f || f.querySelector('[data-cm]')) return;
+    var L = function(h, t){ return '<li><a href="' + BASEP + h + '">' + t + '</a></li>'; };
+    var c = cats().map(function(x){ return '<li><a href="' + BASEP + 'library/" data-cm-cat="' + esc(x) + '">' + esc(x.toLowerCase()) + '</a></li>'; }).join('');
+    f.innerHTML = '<footer class="cm-foot" data-cm="1"><div class="cm-foot-top"><a class="cm-foot-logo" href="' + BASEP + '" aria-label="ModelLab home">' + (ML.LOGO || '') + '<span>ModelLab</span></a><div><p class="cm-foot-a">a friend you text about investing.</p><p class="cm-foot-b">find an approach that fits you, and stay calm when the market drops.</p></div></div>' +
+      '<div class="cm-foot-cols"><div><p class="cm-foot-h">Library</p><ul>' + L('library/', 'all models') + c + '</ul></div>' +
+      '<div><p class="cm-foot-h">Text Buddy</p><ul>' + L('text/', 'text the buddy') + L('sms-terms/', 'SMS terms') + '</ul></div>' +
+      '<div><p class="cm-foot-h">ModelLab</p><ul><li><a href="https://hidanielkang.com" target="_blank" rel="noopener">made by daniel kang</a></li>' + L('privacy/', 'privacy') + L('data/', 'your data') + '</ul></div></div>' +
+      '<div class="cm-foot-bot"><div class="cm-foot-news"><p class="cm-foot-nh">the lab drop</p><p class="cm-foot-nd">one new investing model, explained by email.</p><button type="button" class="cm-foot-in" data-ep="open" data-ep-from="footer"><span>your@email.address</span><span>sign up</span></button></div>' +
+      '<p class="cm-foot-legal">' + esc(ML.srcTxt ? ML.srcTxt() : '') + ' Example portfolios are hypothetical. Educational only, not investment advice. Photos: Unsplash.<br>© 2026 ModelLab</p></div></footer>';
+  }
+  // tab titles: "Page | ModelLab", home "ModelLab | tagline" (the Onibus pattern: "COFFEE | ONIBUS COFFEE")
+  var TITLES = {library: 'Library', text: 'Text Buddy', 'sms-terms': 'SMS Terms', privacy: 'Privacy', data: 'Your Data'};
+  function title(k){
+    if (!k || k === 'home') { document.title = 'ModelLab | your own investing buddy'; return; }
+    if (k.indexOf('m-') === 0 && ML.byId[k.slice(2)]) { document.title = ML.byId[k.slice(2)].name + ' | ModelLab'; return; }
+    if (TITLES[k]) document.title = TITLES[k] + ' | ModelLab';
+  }
+  // links into retired pages anywhere in kept content become plain text
+  function unlinkGone(root){
+    root.querySelectorAll('a[href]').forEach(function(a){
+      var p = a.getAttribute('href'); if (/^(https?:|sms:|mailto:)/.test(p)) return;
+      p = p.replace(BASEP, '').replace(/^#/, '').split(/[/?#]/)[0];
+      if (GONE.indexOf(p) > -1) { var s = document.createElement('span'); s.textContent = a.textContent; a.replaceWith(s); }
+    });
   }
 
   /* ---------- hook: the app replaces #view on every render; decorate right after ---------- */
-  var BASEP = new URL('.', document.baseURI).pathname, TOOLN = ['match','pain','stress','implement','overlap','build','goal'];
+  var TOOLN = ['match','pain','stress','implement','overlap','build','goal'];
   function toPath(h){ h = (h || '').replace(/^#/, ''); if (!h || h === 'home') return ''; if (h.indexOf('m-') === 0) return 'models/' + h.slice(2) + '/'; var n = h.split('/')[0]; return (TOOLN.indexOf(n) > -1 ? 'tools/' : '') + h.replace(/\/+$/, '') + '/'; }
+  function key(){ return (ML.curH() || '').replace(/^#/, '').split('/')[0]; }
   var busy = false;
   function decorate(){
-    if (busy || view.querySelector('[data-cm]')) return;
+    if (busy) return;
     busy = true;
     try {
-      document.body.classList.add('cm');
-      var h = ML.curH();
-      if (h === '#home' || h === '#' || !h) {
-        decorateHome();
-        view.querySelectorAll('[data-cm] a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
+      var k = key();
+      document.body.classList.add('cm'); header(); footer();
+      document.body.setAttribute('data-cm-page', !k || k === 'home' ? 'home' : k.indexOf('m-') === 0 ? 'model' : k);
+      document.querySelectorAll('.cm-nav a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-nav') === (k.indexOf('m-') === 0 ? 'library' : k)); });
+      if (!view.querySelector('[data-cm]')) {
+        if (!k || k === 'home') decorateHome();
+        else if (k === 'text') decorateBuddy();
+        else if (k === 'sms-terms' || k === 'privacy' || k === 'data') decorateLegal();
       }
+      unlinkGone(view);
+      view.querySelectorAll('a[href^="#"]').forEach(function(a){ var x = a.getAttribute('href'); if (x.length > 1) a.setAttribute('href', BASEP + toPath(x)); });
+      title(k);
     } finally { busy = false; }
   }
+  // Library filters (tabs + sort, as on the Onibus collection page). Footer family links open the Library filtered.
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-cm-cat]'); if (!t) return;
+    LIB.cat = t.getAttribute('data-cm-cat');
+    if (t.tagName === 'A') { e.preventDefault(); e.stopPropagation(); if (key() === 'library') ML.rerender(); else ML.go('#library'); window.scrollTo(0, 0); }
+    else ML.rerender();
+  }, true);
+  document.addEventListener('change', function(e){ if (e.target.matches && e.target.matches('[data-cm-sort]')) { LIB.sort = e.target.value; ML.rerender(); } });
   ML.afterRender = function(){ decorate(); };
-  new MutationObserver(function(){ decorate(); }).observe(view, {childList: true});
+  new MutationObserver(function(){ if (!view.querySelector('[data-cm]')) decorate(); }).observe(view, {childList: true});
+  // the app rendered once before this file loaded: render again so the new routes take over
+  if (GONE.indexOf(key()) > -1) ML.go('#library', true); else ML.rerender();
   decorate();
 })();
 
@@ -119,7 +284,7 @@
    the page glides that last bit so the section sits clean. Otherwise nothing happens. Off under reduced motion. */
 (function(){
   var RANGE = 64, IDLE = 180, DUR = 340;
-  var SEL = 'body.cm.home .cm-first, body.cm.home .cm-lead, body.cm.home .cm-sec, body.cm.home .cm-price .jr-price, body.cm.home .site-footer';
+  var SEL = 'body.cm.home .cm-first, body.cm.home .cm-lead, body.cm.home .cm-sec, body.cm.home .cm-price .jr-price, body.cm.home .cm-foot';
   var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   var timer = 0, raf = 0, gliding = false, touching = false;
   function to(y){ try { window.scrollTo({top: y, behavior: 'instant'}); } catch(e){ window.scrollTo(0, y); } }

@@ -63,3 +63,31 @@ Home only: after scrolling stops, if a section's top is within 64px of the top o
 | Soft `#6E6A66` on page | 5.0 |
 | Hero text `#2A2826` on linen (mean `#C4B9B3`) | 7.7 |
 | Hero fine print `#4A4642` on linen | 4.9 |
+
+## Pages (Dec 10, 2026 simplification)
+The site is now Home, Library (+ one page per model), Text Buddy, and the legal pages (SMS terms, privacy, your data).
+Compare, About, Now what?, the quiz and every tool redirect to `/library/` (in the app and as static redirect pages) and are out of the sitemap.
+
+Measured on Onibus at 1440: `/en/collections/coffee` → Library, `/en/products/kenya-gathaithi-aa` → model page, `/en/products/onibus-monthlybox` → Text Buddy.
+
+| Element | Onibus (measured) | ModelLab |
+|---|---|---|
+| Announcement bar | 50px, `#40150B`, 12px white | same; "replies are free through dec 31, 2026" only while the promo runs |
+| Header | logo left, 13px nav after it, hairline 182px below the bar | same, nav = Library · Text Buddy (active = underline) |
+| Page title | 24px uppercase, 121px under the header line; 12px / 21.6 description | same |
+| Tabs | 14px, 40px apart, 62px tall, active 2px black line on the 1px hairline; count + sort right | same; sort right (no count: no-model-count rule) |
+| Grid | 270px squares on a light ground, 40px gaps, name 14px / 24, price 14px | same; the "product shot" is the model's real allocation ring |
+| Product page | 704 media / 425 info, 71 gap, 80px under the header line | same |
+| Info column | gold category 14px, NEW badge, 24px title, 20px price, 10px labels over 40px fields, 40px dark button (14px bold), 42px outline button, 14px / 25.2 text, "+" accordions | family, lab-drop badge, name, @handle, risk / effort / horizon fields, "text me about @handle", "get the lab drop", belief + facts, accordions |
+| Lower section | hairline, media left, 14px / 28 text right | example portfolio table left, notes + FAQ right |
+| Recommended | 18px bold tracked title over a hairline, 4-up | "more from the library": same family first, then library order |
+| Subscription page | plan card with a check, then buttons | Free / Pro plan cards, then the production signup flow restyled in place (steps, form and texts unchanged) |
+| Footer | logo + tagline row, titled columns (14px 500, hairline), 12px links, newsletter with underline field | same: Library families · Text Buddy · ModelLab; "the lab drop" opens the existing email signup |
+| Tab titles | `COFFEE \| ONIBUS COFFEE` | `Library \| ModelLab`, `Index \| ModelLab`, `Text Buddy \| ModelLab`, home `ModelLab \| your own investing buddy` |
+
+Added deviations:
+13. **Gold label** `#847147` → `#6E5E3A` and **badge** `#888` → `#6E6A66` (lightness only) so 12–14px text passes APCA.
+14. **Tile ground** `#E9EAE5` → `#EFECE8` (warmed to the page: one temperature).
+15. **Message bubbles** keep round corners; everything else is square.
+16. **Footer** has 3 columns, not 5.
+17. **Fonts**: Instrument Sans everywhere; EB Garamond only in the home hero sentence.
