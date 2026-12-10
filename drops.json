@@ -33,16 +33,19 @@
       "sms_campaign": "01M8WYZDGE1DRDA4RXT0584FNR",
       "email_template": "Reqh6w",
       "send_status": "drafts ready; Klaviyo needs Daniel to approve scheduling for Thu 9:00 PT"
-    }
-  ],
-  "queue": [
+    },
     {
       "n": 4,
       "id": "risk-parity",
       "name": "Risk Parity",
       "drop_date": "2026-12-10",
-      "status": "queued"
-    },
+      "status": "live",
+      "sent_via": "flow SZkUCd",
+      "events": 2,
+      "send_time": "2026-12-10 09:00 PT"
+    }
+  ],
+  "queue": [
     {
       "n": 5,
       "id": "esg",
