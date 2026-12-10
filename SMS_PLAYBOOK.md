@@ -39,7 +39,7 @@ Send window: 10am–8pm in the subscriber's time zone.
   - panic: `quick q: what almost made you sell last time? one word is fine`
   - monthly: `what day do you get paid? i'll nudge you that day`
   - basics: `rate your investing knowledge 1-10. no judgment fr`
-  - model: `took the match quiz yet? 2 min and i'll know your vibe: modellab.hidanielkang.com/tools/match/`
+  - model: `want a starting point? the library has every model in plain english: modellab.hidanielkang.com/library/`
 
 (👋 appears once, in the opener only.)
 
