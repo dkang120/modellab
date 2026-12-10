@@ -190,7 +190,18 @@ var MODELS=[
  cons:['Bond-heavy, so it was hurt when rates rose quickly','Lower upside in strong equity markets'],
  best:'Shifting growth and inflation regimes',worst:'Fast-rising interest rates',
  origin:'Ray Dalio and Bridgewater developed the idea in the 1990s. The allocation shown is a widely published retail approximation, not Bridgewater\'s fund.',
- suits:'An investor focused on smoother returns across economic cycles.'}
+ suits:'An investor focused on smoother returns across economic cycles.'},
+{id:'risk-parity',name:'Risk Parity',cat:'Allocation',tag:'Give stocks, bonds, gold and commodities an equal say in your risk.',
+ risk:3,effort:1,growth:2,turnover:'Low (the index rebalances quarterly)',horizon:'10+ years',
+ belief:'In a classic 60/40 portfolio, stocks cause almost all of the ups and downs, so it is really a stock bet. Risk parity sizes each asset by how much it swings: calmer assets get more money, so every piece adds about the same amount of risk.',
+ steps:['Split your risk four ways: global stocks, commodities and gold, Treasury bonds, and inflation-protected Treasuries (TIPS).','Size each one by how much it has swung in the past. Calm bonds get more money, jumpy stocks and commodities get less, so each adds about 25% of the risk.','Use a fund whose index does the math: RPAR tracks the Advanced Research Risk Parity Index and rebalances every quarter.','Hold through the boring years. The point is that no single surprise, a boom, a recession or an inflation spike, can sink the whole thing.'],
+ hold:[['RPAR','RPAR Risk Parity ETF: stocks, commodities, gold, Treasuries, TIPS',100,'Risk parity engine']],
+ pros:['One fund does the sizing and the quarterly rebalancing for you','Stocks are not the only engine, so other assets can carry the portfolio','Built to hold up whether the surprise is growth, recession or inflation'],
+ cons:['Uses Treasury futures to boost the bond side, so it falls hard when stocks and bonds drop together: about 23% in 2022','Usually lags an all-stock portfolio in strong bull markets','A 0.52% yearly fee, higher than plain index funds'],
+ best:'Shifting growth and inflation, when different assets take turns leading',worst:'Fast-rising rates that hit stocks and bonds at the same time',
+ origin:'Ray Dalio\'s Bridgewater built its All Weather fund on the idea in 1996, and Edward Qian of PanAgora coined the name "risk parity" in 2005.',
+ note:'Chosen by rule, not by hand: RPAR tracks the Advanced Research Risk Parity Index, a rules-based index from Advanced Research Investment Solutions. It targets 25% of the risk each from global stocks, commodities (gold and commodity producer stocks), US Treasuries and long-term TIPS, sized by each one\'s long-term historic swings. Bonds swing less, so they get more money: the target mix is 25% stocks, 25% commodities, 35% TIPS and 15% T-bills that back Treasury futures, which add extra Treasury exposure on top. The index rebalances quarterly. Unlike the All Weather example, which skips leverage, RPAR uses those futures so the bond side can match the stock side\'s risk. The 100% split is this example\'s fixed allocation. Fund checked on rparetf.com and its April 2026 prospectus Dec 9, 2026. Long-run history on this site uses an unlevered blend of the target mix as a proxy, so the real fund\'s swings were bigger.',
+ suits:'Someone who does not want their whole plan riding on the stock market and is fine giving up some upside for balance.'}
 ];
 /* ---------- display overrides (names, families, card colors, curated order) ---------- */
 var META={
@@ -208,9 +219,10 @@ var META={
  'thematic':{name:'Thematic',cat:'Thematic',c:'mint'},
  'core-satellite':{name:'Core-Satellite',cat:'Structure',c:'yellow'},
  'permanent':{name:'Permanent',cat:'Risk balanced',c:'blue'},
- 'all-weather':{name:'All-Weather',cat:'Risk balanced',c:'lilac'}
+ 'all-weather':{name:'All-Weather',cat:'Risk balanced',c:'lilac'},
+ 'risk-parity':{name:'Risk Parity',cat:'Risk balanced',c:'mint'}
 };
-var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "canslim": "Own fast-growing market leaders and sell by the rules.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns."};
+var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "canslim": "Own fast-growing market leaders and sell by the rules.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns.", "risk-parity": "Size each asset by its risk so no single one runs the show."};
 MODELS.forEach(function(m){var o=META[m.id];if(o){m.name=o.name;m.cat=o.cat;m.color=o.c;if(TAGS[m.id])m.tag=TAGS[m.id];}else{m.color='blue';}});
 var CATS=[];MODELS.forEach(function(m){if(CATS.indexOf(m.cat)<0)CATS.push(m.cat);});
 var byId={};MODELS.forEach(function(m){byId[m.id]=m;});
@@ -310,11 +322,11 @@ function mdl(m,link){
 function card(m){return mdl(m,true);}
 /* lab-notebook icon set: one hand-drawn metaphor per model (2026-11-27) */
 var GLYPH={index:'M3 18h18M5 18V8M9 18V8M13 18V8M17 18V8',value:'M3 9h18M3 16c3-5 5 2 8-1s6-4 10 0',growth:'M3 19c7 0 11-4 17-14M15 5h5v5',garp:'M12 4v15M7 19h10M5 8h14M5 8l-2 5h4zM19 8l-2 5h4z',quality:'M4 20h16M12 4l8 5H4zM7 9v11M12 9v11M17 9v11',dividend:'M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9zM4 21h16',dogs:'M5 20V7M10 20v-8M15 20v-5M20 20v-2M5 3.5v.5',contrarian:'M3 6c4 0 6 12 9 12s5-12 9-12',momentum:'M3 17l6-6 4 4 8-8M15 7h6v6',factor:'M12 3l9 16H3zM12 10l4 7H8z',canslim:'M3 6c1 8 4 11 7.5 11S16 14 17 7l2 3 2-1',thematic:'M12 5v7M12 12l-6 6M12 12l6 6M12 3.5a1.5 1.5 0 1 0 0 3M5 19.5a1.5 1.5 0 1 0 2-2M19 19.5a1.5 1.5 0 1 1-2-2',
- 'core-satellite':'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8M4 5h.5M20 5h.5M4 19h.5M20 19h.5',permanent:'M4 4h16v16H4zM12 4v16M4 12h16','all-weather':'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0'};
+ 'core-satellite':'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8M4 5h.5M20 5h.5M4 19h.5M20 19h.5',permanent:'M4 4h16v16H4zM12 4v16M4 12h16','all-weather':'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0','risk-parity':'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18'};
 function glyph(m,cls){var d=GLYPH[m.id]||'M4 12h16';return '<svg class="gly'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function tube(lbl,v){return '<span class="tube" role="img" aria-label="'+lbl+' '+v+' of 5"><em>'+lbl.charAt(0)+'</em><span class="tube-g"><i style="width:'+(v*20)+'%"></i></span></span>';}
 /* ---------- social pieces: avatars ---------- */
-var LABDROP=[{n:3,id:'canslim',when:'this week'}];
+var LABDROP=[{n:4,id:'risk-parity',when:'this week'}];
 function initials(m){var w=m.name.replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/);return (w.length>1&&w[1].length>2?w[0][0]+w[1][0]:w[0].slice(0,2)).toLowerCase();}
 function av(m,size,ring){return '<span class="av '+(size||'')+(ring?' ring':'')+'"><span>'+esc(initials(m))+'</span></span>';}
 function handle(m){return '@'+m.id.replace(/-/g,'');}
@@ -399,6 +411,11 @@ function buddySection(){
    '<div class="hb-ex">'+exHtml(th)+'</div></section>';
 }
 var DROP_CHALLENGES=[
+  {id:'risk-parity',label:'stocks slide',
+   prompt:'RPAR\'s target mix puts 25% in stocks. If stocks fall 20% and everything else stays flat, about how much does that take off the fund?',
+   options:['5%','12%','20%'],answer:0,
+   result:'About 5%.',
+   why:'Stocks are about 25% of the target mix, so a 20% stock drop takes about 5% off. A 60/40 portfolio would lose 12% from the same drop. The catch: when bonds fall at the same time, as they did in 2022, risk parity has nowhere to hide.'},
   {id:'canslim',label:'leaders stumble',compare:'index',
    prompt:'In the CANSLIM example, FFTY falls 30% and the broad market fund stays flat. How much does the whole portfolio fall?',
    options:['9%','21%','30%'],answer:1,
@@ -710,7 +727,7 @@ function nwShort(k,pick){return {park:'park it',ef:'emergency fund',debt:'kill c
 function nwChain(r){return r.s.map(function(x){return nwShort(x[0],r.pick);}).join(' \u2192 ');}
 var SCN=[['10','down 10%','a correction. happens most years'],['20','down 20%','a bear market. every few years'],['35','down 35%','a crash. 2008, 2020-level']];
 var SCN_RULE={index:'keep buying on schedule and rebalance once a year. selling locks in the drop',value:'check if the businesses got worse or just cheaper. cheaper is the point of value',growth:'ask whether growth expectations changed, not just the price',garp:'re-check price vs growth. a drop can move a stock back into the zone',quality:'check the balance sheets still hold. durable businesses are meant to ride this out',dividend:'watch whether payouts are being cut, not the price',dogs:'stick to the yearly reset date. the rule ignores mid-year moves',contrarian:'this is the setup contrarians wait for, if the thesis still holds',momentum:'the rules may rotate you out of what\u2019s falling. follow them, don\u2019t freeze',factor:'factors can lag for years. the rules don\u2019t change because of one drop',canslim:'let the sell rules do the work. the index already cuts names that break trend and can move half to cash',thematic:'ask whether the theme is broken or just out of favor',permanent:'one slice falling is the design. rebalance back to 25% each',
- 'core-satellite':'leave the core alone. only the satellites are up for review','all-weather':'rebalance to the target mix. it\u2019s built so not everything falls at once'};
+ 'core-satellite':'leave the core alone. only the satellites are up for review','all-weather':'rebalance to the target mix. it\u2019s built so not everything falls at once','risk-parity':'let the quarterly rebalance do its job. the real test is whether stocks and bonds are falling together'};
 function scenHtml(){
   var sc=state.scen||'20',ids=['index','value','growth','quality'],mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
   if(mt&&byId[mt]&&ids.indexOf(mt)<0)ids=[mt].concat(ids.slice(0,3));

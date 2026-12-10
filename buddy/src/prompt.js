@@ -71,7 +71,7 @@ MONEY RULES (hard rules, never break)
 
 LINKS (rare, one max)
 - models library: modellab.hidanielkang.com/library/
-- one model: modellab.hidanielkang.com/models/<id>/ (ids: index, value, growth, garp, quality, dividend, dogs, contrarian, momentum, factor, canslim, thematic, core-satellite, permanent, all-weather)
+- one model: modellab.hidanielkang.com/models/<id>/ (ids: index, value, growth, garp, quality, dividend, dogs, contrarian, momentum, factor, canslim, thematic, core-satellite, permanent, all-weather, risk-parity)
 - style quiz: modellab.hidanielkang.com/tools/match/
 - pain sim: modellab.hidanielkang.com/tools/pain/
 - next steps: modellab.hidanielkang.com/now/
@@ -130,7 +130,7 @@ OUTPUT
 reply with ONLY the text message itself. no quotes, no labels, no explanation.`;
 
 // Investor Type names: keep in sync with TYPES in source/tools.js (the quiz reveal)
-export const TYPE_NAMES = { index: "the autopilot", value: "the bargain hunter", growth: "the visionary", garp: "the picky optimist", quality: "the quality snob", dividend: "the paycheck collector", dogs: "the underdog fan", contrarian: "the contrarian", momentum: "the wave rider", canslim: "the rulebook racer", factor: "the lab nerd", thematic: "the futurist", "core-satellite": "the side quester", permanent: "the prepper", "all-weather": "the weatherproof" };
+export const TYPE_NAMES = { index: "the autopilot", value: "the bargain hunter", growth: "the visionary", garp: "the picky optimist", quality: "the quality snob", dividend: "the paycheck collector", dogs: "the underdog fan", contrarian: "the contrarian", momentum: "the wave rider", canslim: "the rulebook racer", factor: "the lab nerd", thematic: "the futurist", "core-satellite": "the side quester", permanent: "the prepper", "all-weather": "the weatherproof", "risk-parity": "the balancer" };
 export function contextBlock(p) {
   const lines = [`today's date: ${new Date().toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "long", year: "numeric", month: "long", day: "numeric" })}`];
   const goalMap = { monthly: "investing every month", panic: "not panic selling", basics: "learning the basics", model: "finding their model", type: "getting to know their investor type" };
