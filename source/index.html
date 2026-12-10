@@ -467,15 +467,18 @@ function labDropChallenge(){
    '<div class="ld-card"><p class="eyebrow">hypothetical scenario</p><h3 id="ld-prompt">'+esc(d.prompt)+'</h3>'+
    '<div class="ld-options" role="group" aria-labelledby="ld-prompt">'+choices+'</div>'+result+'</div></section>';
 }
+function faqHtml(){
+  return [['what\u2019s an investor type?','your money personality, built on a real rule-based investing strategy. take the 2 minute quiz and you get your type, your investor age and your crash era. it describes how you think about money, never what to buy. <a class="lk" href="#match">find yours \u2192</a>'],['is this investment advice?','nope. ModelLab is educational. every portfolio is a hypothetical example using public funds, not a recommendation or a record of performance. <a class="lk" href="#about">how modellab works →</a>'],
+    ['what does the text buddy actually send?','2–4 texts a month: a lab drop every 2 weeks, or weekly if you pick “keep me locked in” (one new model, explained in one text; the email version comes weekly), a calm check-in when the market drops, and real replies when you text back. reply STOP anytime'],
+    ['is it free?',(promoOn()?'yes. the website and scheduled texts are free, and replies are unlimited through '+PROMO_END+' (11:59 p.m. pacific). after that, the free plan includes 4 replies a month; optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply':'yes. the website and scheduled texts are free. new numbers get '+TRIAL_DAYS+' days of unlimited replies, then the free plan includes 4 replies a month. optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply')]]
+    .map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('');
+}
 function viewHome(){
   var doors=[
    ['lilac','the library','every investing style as a real portfolio, ranked from chill to full send','#library','browse the library →'],
    ['mint','the quiz','six questions about how you’d actually act. get the style that fits you','#match','take the quiz →'],
    ['peach','now what?','got money sitting there? get the order of moves that makes sense for your spot','#now','tap your situation →']];
-  var faq=[['what\u2019s an investor type?','your money personality, built on a real rule-based investing strategy. take the 2 minute quiz and you get your type, your investor age and your crash era. it describes how you think about money, never what to buy. <a class="lk" href="#match">find yours \u2192</a>'],['is this investment advice?','nope. ModelLab is educational. every portfolio is a hypothetical example using public funds, not a recommendation or a record of performance. <a class="lk" href="#about">how modellab works →</a>'],
-    ['what does the text buddy actually send?','2–4 texts a month: a lab drop every 2 weeks, or weekly if you pick “keep me locked in” (one new model, explained in one text; the email version comes weekly), a calm check-in when the market drops, and real replies when you text back. reply STOP anytime'],
-    ['is it free?',(promoOn()?'yes. the website and scheduled texts are free, and replies are unlimited through '+PROMO_END+' (11:59 p.m. pacific). after that, the free plan includes 4 replies a month; optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply':'yes. the website and scheduled texts are free. new numbers get '+TRIAL_DAYS+' days of unlimited replies, then the free plan includes 4 replies a month. optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply')]]
-    .map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('');
+  var faq=faqHtml();
   return heroHtml()+'<div class="wrap">'+labDropChallenge()+buddySection()+
    '<section class="s doors"><h2 class="h2">start anywhere</h2><p class="sub center">three ways in. each one ends with a buddy who keeps you on track</p><div class="grid3" style="margin-top:36px">'+
     doors.map(function(d){return '<a class="mcard" style="background:var(--'+d[0]+')" href="'+d[3]+'"><h3>'+d[1]+'</h3><p>'+d[2]+'</p><span class="go">'+d[4]+'</span></a>';}).join('')+'</div></section>'+
@@ -1195,7 +1198,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&POP.open&&!
 window.addEventListener('hashchange',function(){if(location.hash.length>1){history.replaceState(null,'',BASE+toPath(location.hash));}state.menu=false;render();});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('popstate',function(e){state.menu=false;var y=(e.state&&e.state.y)||0;render(true);jumpTo(y);requestAnimationFrame(function(){if(Math.abs(window.scrollY-y)>2)jumpTo(y);});});
-window.ML={modelStats:modelStats,labDrop:LABDROP,textIn:TEXT_IN,buddyPricing:buddyPricing,promoOn:promoOn,PROMO_END:PROMO_END,TRIAL_DAYS:TRIAL_DAYS,setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,smsJoin:smsJoin,normPhone:normPhone,smsConsent:smsConsent,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
+window.ML={modelStats:modelStats,labDrop:LABDROP,textIn:TEXT_IN,buddyPricing:buddyPricing,faqHtml:faqHtml,promoOn:promoOn,PROMO_END:PROMO_END,TRIAL_DAYS:TRIAL_DAYS,setCmp:function(ids){state.compare=ids.filter(function(i){return byId[i];}).slice(0,MAXCMP);saveCmp();},av:av,handle:handle,LOGO:LOGO,MODELS:MODELS,byId:byId,routes:ROUTES,routeFor:routeFor,data:function(){return DATA;},srcTxt:srcTxt,unlocked:unlocked,gatePanel:gatePanel,rerender:rerender,signup:SIGNUP,smsJoin:smsJoin,normPhone:normPhone,smsConsent:smsConsent,curH:curH,go:go,esc:esc,money:money,fmt:fmt,chg:chg,sign:sign,$:$};
 render();
 loadLive();
 epAuto();

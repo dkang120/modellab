@@ -41,12 +41,6 @@
       '<a class="cm-link" href="#library">or browse the library</a>' +
       '</div><p class="cm-first-fine">no app · no card · reply STOP anytime · educational only, not investment advice</p></section>';
   }
-  function lead(){
-    return '<section class="cm-lead"><div class="cm-w">' +
-      '<div class="cm-tag"><p class="cm-tag-a">a friend you text about investing.</p><p class="cm-tag-b">find an approach that fits you, and stay calm when the market drops.</p></div>' +
-      '<figure class="cm-wide"><img src="photos/street.jpg" alt="People walking down a sunny Midtown Manhattan street, shot on film" width="1200" height="624" decoding="async"></figure>' +
-      '</div></section>';
-  }
   // the three example days from the site, first text of each thread, word for word
   var DAY = [
     ['payday.jpg',   'A cup of coffee in morning sun',          '08:02', 'payday',            'payday 👀 still doing $50 this week?'],
@@ -59,8 +53,7 @@
       '<div class="cm-grid cm-grid3">' + DAY.map(function(d){
         return '<article class="cm-tile">' + photo(d[0], d[1]) + '<span class="cm-cap"><span class="cm-cap-t">' + esc(d[2]) + ' · ' + esc(d[3]) + '</span><span class="cm-cap-q">“' + esc(d[4]) + '”</span></span></article>';
       }).join('') + '</div>' +
-      '<p class="cm-note">example texts. yours are about your type and your life</p>' +
-      '<div class="cm-more">' + textBtn('text the buddy') + '</div></div></section>';
+      '<p class="cm-note">example texts. yours are about your type and your life</p></div></section>';
   }
   // the library row on home: the newest Lab Drop first, then the first models in library order (a rule, not a pick)
   function shelf(){
@@ -73,19 +66,19 @@
   }
   function decorateHome(){
     var wrap = document.createElement('div'); wrap.setAttribute('data-cm', 'home');
-    wrap.innerHTML = first() + lead() + day() + shelf() + '<div class="cm-price">' + ML.buddyPricing() + '</div>';
-    var faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section');
-    Array.prototype.slice.call(view.children).forEach(function(el){ if (el !== faq) el.remove(); });
+    wrap.innerHTML = first() + day() + shelf() + '<div class="cm-price">' + ML.buddyPricing() + '</div>';
+    // the questions moved to the bottom of the Text Buddy page (Dec 10), so home is only the screens above
+    // pricing screen ends like the others: one action under the content
+    var pr = wrap.querySelector('.cm-price .jr-price'); if (pr) pr.insertAdjacentHTML('beforeend', '<div class="cm-more">' + textBtn('text the buddy') + '</div>');
+    Array.prototype.slice.call(view.children).forEach(function(el){ el.remove(); });
     view.insertBefore(wrap, view.firstChild);
-    if (faq) {
-      faq.className = 'cm-sec cm-faq';
-      var h = faq.querySelector('h2'); if (h) h.className = 'cm-h2';
-      // the investor-type question was about the quiz, which is gone
-      faq.querySelectorAll('details').forEach(function(d){ var q = d.querySelector('summary'); if (q && /investor type/i.test(q.textContent)) d.remove(); else d.className = 'cm-acc'; });
-      var inner = document.createElement('div'); inner.className = 'cm-w';
-      while (faq.firstChild) inner.appendChild(faq.firstChild);
-      faq.appendChild(inner); wrap.appendChild(faq);
-    }
+  }
+  // "questions people ask": the site's own FAQ, minus the investor-type question (the quiz is gone)
+  function faqSec(){
+    if (!ML.faqHtml) return '';
+    var box = document.createElement('div'); box.innerHTML = ML.faqHtml();
+    box.querySelectorAll('details').forEach(function(d){ var q = d.querySelector('summary'); if (q && /investor type/i.test(q.textContent)) d.remove(); else d.className = 'cm-acc'; });
+    return '<section class="cm-sec cm-faq" aria-labelledby="cm-faq-h"><h2 class="cm-h2" id="cm-faq-h">questions people ask</h2><div class="faq">' + box.innerHTML + '</div></section>';
   }
 
   /* =========================================================================================
@@ -242,7 +235,7 @@
       '<li class="cm-plan on"><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Free</b><small>' + (promo ? 'replies free through ' + esc(ML.PROMO_END) : 'up to 4 personal replies a month') + '</small></span><span class="cm-plan-p">$0</span></li>' +
       '<li><a class="cm-plan cm-plan-pro" href="' + PRO_LINK + '" data-cm-pro><span class="cm-plan-c" aria-hidden="true"></span><span class="cm-plan-t"><b>Pro</b><small>up to 100 personal replies a month</small></span><span class="cm-plan-p">$4.99<small>/mo</small></span></a></li></ul></div>';
     page.innerHTML = '<div class="cm-pd"><figure class="cm-pd-media cm-pd-chat"></figure><div class="cm-pd-info"><p class="cm-kicker">Text Buddy</p><h2 class="cm-pd-h"></h2><p class="cm-pd-price">$0 <small>free to start</small></p>' + plans + '<div class="cm-bd-acts"></div><div class="cm-accs cm-bd-know"></div></div></div>' +
-      '<section class="cm-pd-more"><div class="cm-pd-media2 cm-bd-ex"></div><div class="cm-pd-text cm-bd-price"></div></section>';
+      '<section class="cm-pd-more"><div class="cm-pd-media2 cm-bd-ex"></div><div class="cm-pd-text cm-bd-price"></div></section>' + faqSec();
     page.querySelector('.cm-pd-h').innerHTML = h1 ? h1.innerHTML : '';
     // a Messages-style phone screen everyone recognizes: contact header, timestamp, tailed bubbles, the text field
     var media = page.querySelector('.cm-pd-chat'); media.classList.add('cm-shot', 'cm-tint'); media.setAttribute('style', 'background-color:#D5DEE6');
@@ -397,12 +390,13 @@
   decorate();
 })();
 
-/* ---------- gentle settle (a very slight snap, ported from the journal skin) ----------
-   After you stop scrolling, if a section's top edge is within 64px of the top of the screen,
-   the page glides that last bit so the section sits clean. Otherwise nothing happens. Off under reduced motion. */
+/* ---------- gentle settle (a slight snap, home only) ----------
+   Home is a stack of screen-sized sections. After you stop scrolling, if the top of the page or a section's top edge
+   is within about a fifth of the screen, the page glides that last bit so the section sits clean. Otherwise nothing
+   happens. Off under reduced motion and while typing. */
 (function(){
-  var RANGE = 64, IDLE = 180, DUR = 340;
-  var SEL = 'body.cm.home .cm-first, body.cm.home .cm-lead, body.cm.home .cm-sec, body.cm.home .cm-price .jr-price, body.cm.home .cm-foot';
+  var IDLE = 160, DUR = 420;
+  var SEL = 'body.cm.home .cm-sec, body.cm.home .cm-price .jr-price, body.cm.home .cm-foot';
   var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   var timer = 0, raf = 0, gliding = false, touching = false;
   function to(y){ try { window.scrollTo({top: y, behavior: 'instant'}); } catch(e){ window.scrollTo(0, y); } }
@@ -416,7 +410,7 @@
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     var y = window.scrollY, maxY = document.documentElement.scrollHeight - innerHeight;
     if (y >= maxY - 2) return;
-    var best = Infinity, els = document.querySelectorAll(SEL);
+    var RANGE = Math.min(200, innerHeight * .22), best = -y, els = document.querySelectorAll(SEL);
     for (var i = 0; i < els.length; i++) { if (!els[i].offsetParent && els[i].tagName !== 'SECTION') continue; var d = els[i].getBoundingClientRect().top; if (Math.abs(d) < Math.abs(best)) best = d; }
     if (Math.abs(best) > RANGE || Math.abs(best) < 2) return;
     glide(Math.max(-y, Math.min(best, maxY - y)));
@@ -437,7 +431,7 @@
   if (rm.matches || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('cm-mo');
   var view = document.getElementById('view') || document.querySelector('main') || document.body;
-  var SEL = '.cm-tag,.cm-wide,.cm-h2,.cm-tile,.cm-note,.cm-more,.cm-lcard,.cm-screen tr,.cm-tabs,.cm-pd-media,.cm-pd-info>*,.cm-pd-more>*,.cm-hold,.cm-related .cm-h3,.cm-acc,.cm-legal-body>*,.jr-price>*';
+  var SEL = '.cm-h2,.cm-tile,.cm-note,.cm-more,.cm-lcard,.cm-screen tr,.cm-tabs,.cm-pd-media,.cm-pd-info>*,.cm-pd-more>*,.cm-hold,.cm-related .cm-h3,.cm-acc,.cm-legal-body>*,.jr-price>*';
   var NUM = '.cm-card-r b,.cm-shot-bot b,.cm-spec-v,.cm-screen .cm-num,.cm-date span:last-child';
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){

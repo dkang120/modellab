@@ -266,13 +266,6 @@ body.cm .cm-legal .btn{height:40px;border-radius:0;font-size:12px}
   font-family:var(--cm-sans);font-size:13px;letter-spacing:.06em;text-decoration:none;transition:background-color .2s ease,color .2s ease}
 .cm-btn:hover{background:#000;color:var(--cm-page)}
 .cm-btn span{font-size:14px;line-height:1}
-/* lead: tagline left, one 1200 x 624 photo */
-.cm-lead{padding-top:120px}
-.cm-tag{margin-bottom:57px}
-.cm-tag-a{margin:0;font-size:18px;line-height:18px;letter-spacing:.04em}
-.cm-tag-b{margin:18px 0 0;font-size:14px;line-height:14px;letter-spacing:.1em}
-.cm-wide{margin:0;aspect-ratio:1200/624;overflow:hidden;background:#E2DDD6}
-.cm-wide img{display:block;width:100%;height:100%;object-fit:cover}
 .cm-sec{padding-top:120px}
 .cm-grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px;row-gap:56px} /* DEVIATION: 3-up (the site has three example days) */
 .cm-tile{display:block;color:#000;text-decoration:none}
@@ -325,14 +318,12 @@ body.cm .cm-legal .btn{height:40px;border-radius:0;font-size:12px}
   .cm-sort{order:-1}
   .cm-pd-chat{padding:28px 20px 20px}
   .cm-pd-more{margin-top:80px;padding-top:56px}
-  .cm-related,.cm-lead,.cm-sec{margin-top:0;padding-top:80px}
+  .cm-related,.cm-sec{margin-top:0;padding-top:80px}
   .cm-related{margin-top:80px;padding-top:0}
   .cm-foot{margin-top:96px}
   .cm-foot-top{flex-direction:column;gap:24px}
   .cm-foot-a{line-height:1.5}.cm-foot-b{line-height:1.6;margin-top:8px}
   .cm-foot-cols{grid-template-columns:1fr 1fr;row-gap:40px;column-gap:20px;margin-top:56px}
-  .cm-tag-a{font-size:16px;line-height:1.5}.cm-tag-b{line-height:1.6;margin-top:8px}
-  .cm-wide{aspect-ratio:4/3}
   .cm-grid{grid-template-columns:1fr}
   .cm-price .jr-price{padding-top:80px}
   .cm-first{min-height:calc(100svh - 112px);margin-top:20px}
@@ -603,3 +594,33 @@ body.cm .cm-ep .ep-note{max-width:none;margin:14px 0 0;padding:0;text-align:left
 body.cm .cm-ep .ep-f input:focus,body.cm .cm-ep .ep-f input:focus-visible{outline:0}
 body.cm .cm-ep .ep-x:focus-visible{outline:1px solid var(--cm-rule);outline-offset:0}
 body.cm .cm-ep .ep-err{font-size:13px;letter-spacing:.04em}
+
+/* ---------- home as screens (Dec 10): every home section fills one screen, content centred in it, so a slight snap
+   always lands on a clean, complete view. Same rhythm for each: title + rule on top, one piece of content, air around it. */
+body.cm.home .cm-sec,body.cm.home .cm-price .jr-price{box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:88px;padding-bottom:88px}
+body.cm.home .cm-sec>.cm-w{width:100%;box-sizing:border-box}
+body.cm.home .cm-price .jr-price>*{width:100%}
+/* the three example days: keep the squares small enough that title, photos and captions fit one screen */
+body.cm.home .cm-grid3{max-width:min(100%,calc((100svh - 420px) * 3 + 80px));margin:0 auto}
+body.cm.home .cm-note{margin-top:40px}
+body.cm.home .cm-more{margin-top:48px}
+/* the library row: same width cap so the shelf reads as one calm screen */
+body.cm.home .cm-sec .cm-cards{max-width:min(100%,calc((100svh - 380px) * 4 + 120px));margin-left:auto;margin-right:auto}
+body.cm.home .cm-foot{margin-top:0}
+/* pricing screen: table runs the full content width like the other screens' content, not a short left column */
+body.cm.home .cm-price .jr-plan,body.cm.home .cm-price .jr-fine{max-width:none}
+body.cm.home .cm-price .jr-plan th:first-child{width:60%}
+/* questions people ask: last thing on the Text Buddy page, right above the footer */
+.cm-page .cm-faq{margin-top:120px;padding-top:0}
+.cm-page .cm-faq .cm-h2{margin-bottom:8px}
+@media(max-width:640px){.cm-page .cm-faq{margin-top:80px}}
+@media(max-width:640px){
+  body.cm.home .cm-sec,body.cm.home .cm-price .jr-price{padding-top:64px;padding-bottom:64px}
+  body.cm.home .cm-grid3,body.cm.home .cm-sec .cm-cards{max-width:none}
+}
+/* the first screen ends exactly at the bottom of the screen (header + bar + hero = one screen), so the snap's
+   top stop shows the whole hero including its fine print */
+.cm-first{min-height:calc(100svh - 272px)}
+@media(max-width:899px){.cm-first{min-height:calc(100svh - 162px)}}
+@media(max-width:640px){.cm-first{min-height:calc(100svh - 132px)}}
+@media(max-width:640px){body.cm.home .cm-price .jr-plan th:first-child{width:46%}}
