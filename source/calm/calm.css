@@ -630,9 +630,11 @@ body.cm.home .cm-price .jr-plan th:first-child{width:60%}
 @media(max-width:899px){.cm-first{min-height:calc(100svh - 162px)}}
 @media(max-width:640px){.cm-first{min-height:calc(100svh - 132px)}}
 @media(max-width:640px){body.cm.home .cm-price .jr-plan th:first-child{width:46%}}
-/* DEVIATION (Dec 10, Daniel): desktop header 182px -> 120px and the hero 40px -> 24px below it, so the line under the
-   header and the whole hero sit higher and the first screen reads as one composed view */
+/* DEVIATION (Dec 10, Daniel): desktop header 182px -> 88px and the hero 40px -> 36px below it. The line under the
+   header sits the same distance from the logo/nav above it and from the hero image below it (33px desktop/tablet, 25px phone) */
 @media(min-width:900px){
-  .cm-top-in{height:120px}
-  .cm-first{margin-top:24px;min-height:calc(100svh - 194px)}
+  .cm-top-in{height:88px}
+  .cm-first{margin-top:33px;min-height:calc(100svh - 171px)}
 }
+@media(max-width:899px){.cm-first{margin-top:33px;min-height:calc(100svh - 171px)}}
+@media(max-width:640px){.cm-first{margin-top:25px;min-height:calc(100svh - 137px)}}
