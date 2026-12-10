@@ -10,6 +10,9 @@ Rollback: in `build.sh`, change `node scripts/build_calm.mjs` back to `node scri
 | **Higashiya** (higashiya.com) | First screen: one real texture filling the screen, a dated line, one quiet serif sentence |
 | **Koffee Mameya** (koffee-mameya.com) | First screen: tiny mark, nothing else competing |
 
+## Copy rule
+The homepage uses only existing ModelLab copy (journal home hero, meta description, the three example texts, existing section titles) and real data (models, the latest Lab Drop, the S&P 500 line). No new marketing copy without Daniel's OK.
+
 ## Measured tokens (Onibus unless noted)
 | Token | Value |
 |---|---|
@@ -36,7 +39,10 @@ Rollback: in `build.sh`, change `node scripts/build_calm.mjs` back to `node scri
 6. **Photos:** Onibus shoots its own. Ours are free Unsplash photos (credits in `source/photos/CREDITS.md`, linked in the home footer line). Swap in your own photos any time, same filenames.
 7. **Body text on tool pages** stays at the production sizes (15–18px) for readability; only the tracking, font and colors follow Onibus.
 8. **Brand purple** is remapped at build time to warm neutrals of the same lightness (the references have no accent color). Red/green data colors are unchanged.
-9. **Journal pages** (`/journal/`, `/prologue/`) belonged to the old skin and now redirect home; the footer "My journal" link is hidden.
+9. **Section titles are lowercase** (ModelLab's voice); Onibus uses title case. Same size, weight and tracking.
+10. **"one text away" row is 3-up**, not 4-up: the site has three example days.
+11. **Library tiles** use the model's own avatar on a `#EFECE8` square instead of a product photo (Onibus shoots products on a light gray). The newest Lab Drop gets the Onibus-style "NEW" label as "lab drop #n"; the other three are the first models in library order (a rule, not a pick).
+12. **Journal pages** (`/journal/`, `/prologue/`) belonged to the old skin and now redirect home; the footer "My journal" link is hidden.
 
 ## Contrast (WCAG AA, measured)
 | Pair | Ratio |

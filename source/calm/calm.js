@@ -26,68 +26,66 @@
     return ds && mk ? '<p class="cm-date"><span>' + esc(ds) + '</span><span>' + esc(mk) + '</span></p>' : '';
   }
 
-  /* ---------- home ---------- */
+  /* ---------- home ----------
+     Copy rule: every line below is ModelLab's existing site copy (the journal home, the meta description,
+     the buddy example texts) or real data (models, Lab Drop, market). No new marketing copy. */
   function first(){
     return '<section class="cm-first" aria-label="ModelLab">' +
       '<div class="cm-first-in">' + dateLine() +
-      '<h1 class="cm-quiet">your money,<br>as a quiet daily ritual.</h1>' +
-      '<p class="cm-first-sub">an investing buddy you text. it knows your type, remembers your payday, and keeps you calm when the market drops. free to start.</p>' +
+      '<h1 class="cm-quiet">your own investing buddy.<br>just text it.</h1>' +
+      '<p class="cm-first-sub">it knows your investor type, remembers your payday, and keeps you calm when the market drops. free.</p>' +
       textBtn('text the buddy') +
       '<a class="cm-link" href="#match">or find your investor type first</a>' +
       '</div><p class="cm-first-fine">no app · no card · reply STOP anytime · educational only, not investment advice</p></section>';
   }
   function lead(){
     return '<section class="cm-lead"><div class="cm-w">' +
-      '<div class="cm-tag"><p class="cm-tag-a">investing that fits into your day.</p><p class="cm-tag-b">Connecting you to a plan you can keep.</p></div>' +
-      '<figure class="cm-wide"><img src="photos/cafe-window.jpg" alt="A quiet café by the sea, morning light through tall windows" width="1200" height="624" decoding="async"></figure>' +
+      '<div class="cm-tag"><p class="cm-tag-a">a friend you text about investing.</p><p class="cm-tag-b">find an approach that fits you, and stay calm when the market drops.</p></div>' +
+      '<figure class="cm-wide"><img src="photos/texting.jpg" alt="Hands holding a phone next to a coffee cup" width="1200" height="624" decoding="async"></figure>' +
       '</div></section>';
   }
-  // example texts (same three as before + a weekly check-in). all follow SMS_PLAYBOOK: lowercase, no end periods, short
+  // the three example days from the site, first text of each thread, word for word
   var DAY = [
-    ['payday.jpg',   'A cup of coffee in morning sun',          '08:02', 'payday',              'payday 👀 still doing $50 this week?'],
-    ['drop.jpg',     'Bare branches outside a window',          '12:40', 'the market drops',    'market’s down 6% from the top. pretty normal tbh. you good?'],
-    ['question.jpg', 'A hand holding a glass in evening light', '21:15', 'the dumb question',   'not dumb. an etf is one thing you buy that holds a bunch of companies. like a playlist'],
-    ['checkin.jpg',  'A mug and a book on a table',             'sun 19:30', 'weekly check-in', 'quick check. still on track for the trip fund?']
+    ['payday.jpg',   'A cup of coffee in morning sun',          '08:02', 'payday',            'payday 👀 still doing $50 this week?'],
+    ['drop.jpg',     'Bare branches outside a window',          '12:40', 'the market drops',  'market’s down 6% from the top. pretty normal tbh. you good?'],
+    ['question.jpg', 'A hand holding a glass in evening light', '21:15', 'the dumb question', 'not dumb. it’s one thing you buy that holds a bunch of companies at once']
   ];
-  var DOORS = [
-    ['quiz.jpg',    'An open notebook and a pen on a desk', '#match',   'find your type',  '2 minutes · free'],
-    ['library.jpg', 'A bright café with long tables',       '#library', 'the library',     'every way to invest, explained'],
-    ['now.jpg',     'A plant and a coffee by a window',     '#now',     'now what?',       'the market dropped. read this first'],
-    ['friends.jpg', 'Two friends talking in a café',        '#text',    'your buddy',      'texts like a friend would']
-  ];
-  function tile(img, alt, inner, href){
-    var open = href ? '<a class="cm-tile" href="' + href + '">' : '<article class="cm-tile">', close = href ? '</a>' : '</article>';
-    return open + '<span class="cm-ph"><img src="photos/' + img + '" alt="' + esc(alt) + '" width="900" height="900" loading="lazy" decoding="async"></span>' + inner + close;
-  }
+  function photo(img, alt){ return '<span class="cm-ph"><img src="photos/' + img + '" alt="' + esc(alt) + '" width="900" height="900" loading="lazy" decoding="async"></span>'; }
   function day(){
-    return '<section class="cm-sec" aria-labelledby="cm-day-h"><div class="cm-w"><h2 class="cm-h2" id="cm-day-h">A day with your buddy</h2>' +
-      '<div class="cm-grid">' + DAY.map(function(d){
-        return tile(d[0], d[1], '<span class="cm-cap"><span class="cm-cap-t">' + esc(d[2]) + ' · ' + esc(d[3]) + '</span><span class="cm-cap-q">“' + esc(d[4]) + '”</span></span>');
+    return '<section class="cm-sec" aria-labelledby="cm-day-h"><div class="cm-w"><h2 class="cm-h2" id="cm-day-h">one text away from staying invested.</h2>' +
+      '<div class="cm-grid cm-grid3">' + DAY.map(function(d){
+        return '<article class="cm-tile">' + photo(d[0], d[1]) + '<span class="cm-cap"><span class="cm-cap-t">' + esc(d[2]) + ' · ' + esc(d[3]) + '</span><span class="cm-cap-q">“' + esc(d[4]) + '”</span></span></article>';
       }).join('') + '</div>' +
       '<p class="cm-note">example texts. yours are about your type and your life</p>' +
       '<div class="cm-more">' + textBtn('text the buddy') + '</div></div></section>';
   }
-  function doors(){
-    return '<section class="cm-sec" aria-labelledby="cm-doors-h"><div class="cm-w"><h2 class="cm-h2" id="cm-doors-h">Start anywhere</h2>' +
-      '<div class="cm-grid">' + DOORS.map(function(d){
-        return tile(d[0], d[1], '<span class="cm-cap"><span class="cm-cap-n">' + esc(d[3]) + '</span><span class="cm-cap-s">' + esc(d[4]) + '</span></span>', d[2]);
+  // the library: the newest Lab Drop first, then the first models in library order (a rule, not a pick)
+  function shelf(){
+    var drop = (ML.labDrop || [])[0], picks = [], seen = {};
+    if (drop && ML.byId[drop.id]) { picks.push({m: ML.byId[drop.id], n: drop.n}); seen[drop.id] = 1; }
+    ML.MODELS.forEach(function(m){ if (picks.length < 4 && !seen[m.id]) picks.push({m: m}); });
+    return '<section class="cm-sec" aria-labelledby="cm-lib-h"><div class="cm-w"><h2 class="cm-h2" id="cm-lib-h">the library.</h2>' +
+      '<div class="cm-grid">' + picks.map(function(p){
+        var m = p.m;
+        return '<a class="cm-tile" href="#m-' + esc(m.id) + '"><span class="cm-ph cm-model">' + (p.n ? '<span class="cm-badge">lab drop #' + p.n + '</span>' : '') +
+          '<span class="cm-model-av">' + ML.av(m, 'xl') + '</span><span class="cm-model-h">' + esc(ML.handle(m)) + '</span></span>' +
+          '<span class="cm-cap"><span class="cm-cap-n">' + esc(m.name) + '</span><span class="cm-cap-s">' + esc(m.tag) + '</span><span class="cm-cap-t">' + m.risk + '/5 risk · ' + m.effort + '/5 effort</span></span></a>';
       }).join('') + '</div>' +
-      '<div class="cm-more"><a class="cm-btn" href="#match">find my type<span aria-hidden="true">→</span></a></div></div></section>';
+      '<div class="cm-more"><a class="cm-btn" href="#library">library<span aria-hidden="true">→</span></a></div></div></section>';
   }
   function credit(){
-    return '<p class="cm-credit cm-w">photos from <a href="https://unsplash.com" target="_blank" rel="noopener">unsplash</a> · built by <a href="https://hidanielkang.com" target="_blank" rel="noopener">daniel kang</a> · <a href="#about">how modellab works</a></p>';
+    return '<p class="cm-credit cm-w">built by <a href="https://hidanielkang.com" target="_blank" rel="noopener">daniel kang</a>, a business marketing student · <a href="#about">how modellab works</a> · photos: <a href="https://unsplash.com" target="_blank" rel="noopener">unsplash</a></p>';
   }
   function decorateHome(){
     var wrap = document.createElement('div'); wrap.setAttribute('data-cm', 'home');
-    wrap.innerHTML = first() + lead() + day() + doors() + '<div class="cm-price">' + ML.buddyPricing() + '</div>';
-    var ph = wrap.querySelector('.cm-price h2'); if (ph) ph.textContent = 'Free to start';
+    wrap.innerHTML = first() + lead() + day() + shelf() + '<div class="cm-price">' + ML.buddyPricing() + '</div>';
     var faqEl = view.querySelector('.faq'), faq = faqEl && faqEl.closest('section');
     // keep only the FAQ from the production home; everything else lives on its own page
     Array.prototype.slice.call(view.children).forEach(function(el){ if (el !== faq) el.remove(); });
     view.insertBefore(wrap, view.firstChild);
     if (faq) {
       faq.className = 'cm-sec cm-faq';
-      var h = faq.querySelector('h2'); if (h) { h.className = 'cm-h2'; h.textContent = 'Questions'; }
+      var h = faq.querySelector('h2'); if (h) h.className = 'cm-h2';
       var inner = document.createElement('div'); inner.className = 'cm-w';
       while (faq.firstChild) inner.appendChild(faq.firstChild);
       faq.appendChild(inner); wrap.appendChild(faq);

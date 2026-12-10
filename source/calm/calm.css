@@ -99,15 +99,24 @@ body.cm .site-footer-logo span{font-family:var(--cm-serif);font-style:italic;fon
 
 /* sections (Onibus "New Arrivals"): 18px bold, tracked .2em, #464646, hairline 49px below the title top */
 .cm-sec{padding-top:120px}
-.cm-h2{font-family:var(--cm-sans);font-size:18px;line-height:31px;font-weight:700;letter-spacing:.2em;color:var(--cm-title);text-transform:none;text-align:left;
+.cm-h2{font-family:var(--cm-sans);font-size:18px;line-height:31px;font-weight:700;letter-spacing:.2em;color:var(--cm-title);text-transform:lowercase;text-align:left; /* DEVIATION: lowercase = ModelLab's voice (Onibus is title case) */
+  
   padding-bottom:17px;border-bottom:1px solid var(--cm-rule);margin:0 0 41px}
 /* 4-up square tiles, 15px gap (289 + 15 at 1200) */
 .cm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-@media(max-width:900px){.cm-grid{grid-template-columns:repeat(2,1fr);row-gap:36px}}
+.cm-grid3{grid-template-columns:repeat(3,1fr)} /* DEVIATION: Onibus rows are 4-up; the site has 3 example days */
+@media(max-width:900px){.cm-grid,.cm-grid3{grid-template-columns:repeat(2,1fr);row-gap:36px}}
 .cm-tile{display:block;color:#000;text-decoration:none}
 .cm-ph{display:block;aspect-ratio:1;overflow:hidden;background:#E2DDD6}
 .cm-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.6,.2,1)}
 a.cm-tile:hover .cm-ph img{transform:scale(1.03)}
+.cm-model{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#EFECE8}
+.cm-model-h{font-size:12px;letter-spacing:.06em;color:var(--cm-soft)}
+.cm-model .av{background:transparent;padding:0}
+.cm-model .av>span{background:var(--cm-page);border:1px solid var(--cm-rule);color:#000;font-family:var(--cm-serif);font-size:34px;letter-spacing:0}
+/* Onibus "NEW" badge: small label top-left of the product photo */
+.cm-badge{position:absolute;top:8px;left:8px;padding:3px 8px;background:#464646;color:#fff;font-size:11px;line-height:16px;letter-spacing:.06em}
+a.cm-tile:hover .cm-model{background:#E8E4DF}
 .cm-cap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:21px;padding:0 8px;text-align:center}
 .cm-cap-t,.cm-cap-s{font-size:12px;line-height:20px;letter-spacing:.06em;color:var(--cm-soft)}
 .cm-cap-q{font-size:13px;line-height:22px;letter-spacing:.04em;color:#000}
