@@ -124,4 +124,5 @@ Run hourly by the buddy worker, sent only 10am–8pm Pacific:
 - **2 hours after signup:** a natural follow-up to the welcome texts (waits if they're mid-conversation).
 - **3 days with no text from them:** one low-pressure check-in, no guilt.
 - **1 week after that, still nothing:** a last light check-in, easy to ignore. Then the buddy stays quiet until they text.
+Every check-in builds on the thread: the buddy's history starts with the exact welcome texts (by `buddy_goal`), each check-in is saved to it, and the AI is told to pick up where things left off and never re-ask a question. If they replied to the welcome texts, the 2-hour check-in is skipped (the conversation already started).
 Any text from them restarts the clock. Unsubscribed numbers are skipped. Capped at `CHECKIN_MONTHLY_CAP` SMS credits a month (wrangler.toml).

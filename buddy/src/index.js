@@ -403,7 +403,7 @@ export function checkinDue(r, now = Date.now()) {
   if (!r || !r.joinedAt || r.off) return null;
   if (!r.sent2h) {
     if (now - r.joinedAt < 2 * HOUR) return null;
-    if (r.lastIn && now - r.lastIn < 30 * 60000) return null;   // mid-conversation: wait an hour
+    if (r.lastIn && r.lastIn > r.joinedAt) return "skip2h";       // they already replied: no 2h text
     return "2h";
   }
   const last = Math.max(r.joinedAt, r.lastIn || 0);
@@ -413,10 +413,11 @@ export function checkinDue(r, now = Date.now()) {
   if (!s7) return now - s3 >= 7 * DAY ? "1w" : null;
   return null;
 }
+const BUILD = "read the whole thread above and build on it: pick up from the last thing either of you said, never repeat a question you already asked, never reintroduce yourself, never restart. the match quiz is retired, don't send anyone to it. no buying advice.";
 export const CHECKIN_CUES = {
-  "2h": "(no new text from them. they signed up about 2 hours ago and got your welcome texts. send one short, natural check-in that follows up like a friend would. no \"hey!\" opener, no buying advice.)",
-  "3d": "(they haven't texted in 3 days. send one short, low-pressure check-in that's easy to answer. don't guilt them for being quiet, no \"??\", no buying advice.)",
-  "1w": "(still nothing a week after your last check-in. this is your last one until they text you. keep it light and easy to answer or ignore. no guilt, no \"??\", no buying advice.)",
+  "2h": `(no reply yet to your welcome texts from about 2 hours ago. send one short, easy follow-up that builds on your welcome question without re-asking it, so it's fine if they never answer. no "hey!" opener. ${BUILD})`,
+  "3d": `(they haven't texted in 3 days. send one short, low-pressure check-in that continues where the thread left off. don't guilt them for being quiet, no "??". ${BUILD})`,
+  "1w": `(still nothing a week after your last check-in. this is your last text until they reach out, so make it a light, warm callback to something from the thread that's easy to answer or ignore. no guilt, no "??". ${BUILD})`,
 };
 export function inSendWindow(now = new Date()) {
   const h = Number(now.toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hourCycle: "h23" }));
@@ -430,24 +431,41 @@ async function markInbound(env, phone) {
   const r = (await getCi(env.BUDDY_KV, phone)) || { joinedAt: Date.now(), sent2h: true };   // texted before we saw a signup
   await putCi(env.BUDDY_KV, phone, { ...r, lastIn: Date.now(), off: false });
 }
-async function smsSubscribed(env, phone) {
+async function smsSubscribed(env, phone) { return (await smsProfile(env, phone)).subscribed; }
+async function smsProfile(env, phone) {
   const r = await fetch(`https://a.klaviyo.com/api/profiles/?filter=${encodeURIComponent(`equals(phone_number,"${toE164(phone)}")`)}&additional-fields[profile]=subscriptions`, {
     headers: { Authorization: "Klaviyo-API-Key " + env.KLAVIYO_BUDDY_KEY, revision: "2024-10-15", accept: "application/vnd.api+json" } });
   if (!r.ok) throw new Error(`klaviyo profile lookup ${r.status}`);
   const p = ((await r.json()).data || [])[0];
   const c = p && p.attributes.subscriptions && p.attributes.subscriptions.sms && p.attributes.subscriptions.sms.marketing;
-  return !!c && c.consent === "SUBSCRIBED";
+  return { subscribed: !!c && c.consent === "SUBSCRIBED", goal: (p && p.attributes.properties && p.attributes.properties.buddy_goal) || "" };
 }
+// The welcome texts Klaviyo sends (flows "Welcome v4" and "Welcome safety net"), so every later
+// text builds on them instead of starting over. Keep in sync with those flows and SMS_PLAYBOOK.md.
+export const WELCOME_1A = "hey it's your modellab buddy 👋 you're locked in. i'll text when markets get wild + when a new model drops. reply STOP anytime";
+export const WELCOME_1B = {
+  panic: "quick q: what almost made you sell last time? one word is fine",
+  monthly: "what day do you get paid? i'll nudge you that day",
+  basics: "rate your investing knowledge 1-10. no judgment fr",
+  model: "took the match quiz yet? 2 min and i'll know your vibe: modellab.hidanielkang.com/tools/match/",
+};
+export const welcomeHistory = goal => [
+  { role: "user", content: "(they just signed up for your texts)" },
+  { role: "assistant", content: WELCOME_1A + "\n" + (WELCOME_1B[goal] || WELCOME_1B.model) },
+];
 // Klaviyo flow (added to the Text Buddy list) -> POST /joined {phone}. No shared secret: like /stop,
 // we only act after Klaviyo itself confirms the number is subscribed.
 async function handleJoined(env, phoneIn) {
   const phone = toE164(phoneIn);
   if (!phone) return { skipped: "no phone" };
-  if (!(await smsSubscribed(env, phone))) return { skipped: "not subscribed" };
+  const prof = await smsProfile(env, phone);
+  if (!prof.subscribed) return { skipped: "not subscribed" };
   const r = await getCi(env.BUDDY_KV, phone);
   if (r && Date.now() - r.joinedAt < 30 * DAY) return { skipped: "already tracked" };
   await putCi(env.BUDDY_KV, phone, { joinedAt: Date.now(), lastIn: r && r.lastIn || 0, sent2h: false });
-  return { ok: "tracking", phone };
+  const hKey = `h:${phone}`, history = JSON.parse((await env.BUDDY_KV.get(hKey)) || "[]");
+  if (!history.length) await env.BUDDY_KV.put(hKey, JSON.stringify(welcomeHistory(prof.goal)), { expirationTtl: 60 * DAY });
+  return { ok: "tracking", phone, goal: prof.goal || "model" };
 }
 // One-time: start tracking people who were already on the list (no 2-hour text for them).
 async function seedCheckins(env) {
@@ -482,6 +500,7 @@ async function runCheckins(env) {
       const r = await getCi(kv, phone);
       const due = checkinDue(r);
       if (!due) continue;
+      if (due === "skip2h") { await putCi(kv, phone, { ...r, sent2h: true }); continue; }
       const used = await getNum(kv, `cicredits:${m}`);
       if (used >= cap) return { sent, capped: true };
       if (!(await smsSubscribed(env, phone))) { await putCi(kv, phone, { ...r, off: true }); continue; }
