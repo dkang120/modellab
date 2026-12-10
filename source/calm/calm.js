@@ -41,7 +41,7 @@
   function lead(){
     return '<section class="cm-lead"><div class="cm-w">' +
       '<div class="cm-tag"><p class="cm-tag-a">a friend you text about investing.</p><p class="cm-tag-b">find an approach that fits you, and stay calm when the market drops.</p></div>' +
-      '<figure class="cm-wide"><img src="photos/texting.jpg" alt="Hands holding a phone next to a coffee cup" width="1200" height="624" decoding="async"></figure>' +
+      '<figure class="cm-wide"><img src="photos/street.jpg" alt="People walking down a sunny Midtown Manhattan street, shot on film" width="1200" height="624" decoding="async"></figure>' +
       '</div></section>';
   }
   // the three example days from the site, first text of each thread, word for word
@@ -112,4 +112,35 @@
   ML.afterRender = function(){ decorate(); };
   new MutationObserver(function(){ decorate(); }).observe(view, {childList: true});
   decorate();
+})();
+
+/* ---------- gentle settle (a very slight snap, ported from the journal skin) ----------
+   After you stop scrolling, if a section's top edge is within 64px of the top of the screen,
+   the page glides that last bit so the section sits clean. Otherwise nothing happens. Off under reduced motion. */
+(function(){
+  var RANGE = 64, IDLE = 180, DUR = 340;
+  var SEL = 'body.cm.home .cm-first, body.cm.home .cm-lead, body.cm.home .cm-sec, body.cm.home .cm-price .jr-price, body.cm.home .site-footer';
+  var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
+  var timer = 0, raf = 0, gliding = false, touching = false;
+  function to(y){ try { window.scrollTo({top: y, behavior: 'instant'}); } catch(e){ window.scrollTo(0, y); } }
+  function stop(){ if (gliding) { cancelAnimationFrame(raf); gliding = false; } }
+  function glide(dy){
+    var y0 = window.scrollY, t0 = performance.now(); gliding = true;
+    (function step(now){ if (!gliding) return; var p = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - p, 3); to(y0 + dy * e); if (p < 1) raf = requestAnimationFrame(step); else gliding = false; })(t0);
+  }
+  function settle(){
+    if (rm.matches || touching || gliding || !document.body.classList.contains('home')) return;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    var y = window.scrollY, maxY = document.documentElement.scrollHeight - innerHeight;
+    if (y >= maxY - 2) return;
+    var best = Infinity, els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) { if (!els[i].offsetParent && els[i].tagName !== 'SECTION') continue; var d = els[i].getBoundingClientRect().top; if (Math.abs(d) < Math.abs(best)) best = d; }
+    if (Math.abs(best) > RANGE || Math.abs(best) < 2) return;
+    glide(Math.max(-y, Math.min(best, maxY - y)));
+  }
+  addEventListener('scroll', function(){ if (gliding) return; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, {passive: true});
+  addEventListener('wheel', stop, {passive: true});
+  addEventListener('keydown', stop);
+  addEventListener('touchstart', function(){ touching = true; stop(); clearTimeout(timer); }, {passive: true});
+  addEventListener('touchend', function(){ touching = false; clearTimeout(timer); timer = setTimeout(settle, IDLE); }, {passive: true});
 })();

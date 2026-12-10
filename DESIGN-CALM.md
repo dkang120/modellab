@@ -44,7 +44,18 @@ The homepage uses only existing ModelLab copy (journal home hero, meta descripti
 11. **Library tiles** use the model's own avatar on a `#EFECE8` square instead of a product photo (Onibus shoots products on a light gray). The newest Lab Drop gets the Onibus-style "NEW" label as "lab drop #n"; the other three are the first models in library order (a rule, not a pick).
 12. **Journal pages** (`/journal/`, `/prologue/`) belonged to the old skin and now redirect home; the footer "My journal" link is hidden.
 
-## Contrast (WCAG AA, measured)
+## Color audit (Dec 9, Charles color skill, APCA)
+| Fix | Before | After |
+|---|---|---|
+| Soft text `#6E6A66` → `#4A4642` (used at 12px) | Lc 71.5 | Lc 86.4 on page, 80.6 on tiles |
+| Title `#464646` → `#45413D` (same lightness, warm like every other neutral) | cool grey on a warm page | one temperature |
+| Hero linen gets a 62% page-colored wash | linen L .76–.87, black text Lc 61 | linen L .89–.94, black Lc 87, sub text Lc 82+ |
+| 11px text (hero fine print, credit, badge) → 12px | under APCA's small-size floor | at it |
+
+## Snap
+Home only: after scrolling stops, if a section's top is within 64px of the top of the screen, the page glides 340ms to line it up. Off under reduced motion (in `calm.js`).
+
+## Contrast (WCAG 2, earlier measurement; see audit above for APCA)
 | Pair | Ratio |
 |---|---|
 | Text `#000` on page | 19.5 |

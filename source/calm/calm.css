@@ -8,12 +8,12 @@
 
 :root{
   /* Onibus: page #F8F6F4, text #000, section titles #464646, hairline #BFB7AF */
-  --cm-page:#F8F6F4; --cm-ink:#000; --cm-title:#464646; --cm-rule:#BFB7AF; --cm-soft:#6E6A66;
+  --cm-page:#F8F6F4; --cm-ink:#000; --cm-title:#45413D; --cm-rule:#BFB7AF; --cm-soft:#4A4642; /* color audit Dec 9: soft #6E6A66 -> #4A4642 (APCA Lc 71 -> 86 at 12px); title #464646 -> #45413D (same lightness, warm like every other neutral) */
   --cm-sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; /* DEVIATION: Onibus uses Tenon (paid Adobe font) */
   --cm-serif:"EB Garamond","Garamond",serif;                                                   /* Higashiya: Granjon / Garamond */
   --cm-side:120px;                                                                              /* Onibus side margin at 1440 */
   /* production tokens, re-pointed so every existing page follows the calm palette */
-  --ink:#000; --soft:#6E6A66; --muted:#6E6A66; --muted2:#9A958F; --line:#DEDAD5; --bubble:#ECE9E5;
+  --ink:#000; --soft:#4A4642; --muted:#4A4642; --muted2:#6E6A66; --line:#DEDAD5; --bubble:#ECE9E5;
   --blue:#000; --blue-soft:#DEDAD5; --blue-deep:#000; --grad:#000; --grad-x:#000;
   --page:var(--cm-page); --main:var(--cm-page); --t-gray:#EFECE8; --t-blue:#EFECE8; --up:#000;
   --shadow:none; --sauce:var(--cm-sans); --inter:var(--cm-sans); --tt:var(--cm-sans);
@@ -75,13 +75,13 @@ body.cm .site-footer-logo span{font-family:var(--cm-serif);font-style:italic;fon
 
 /* first screen (Higashiya / Mameya): one real texture edge to edge, small type, nothing else */
 .cm-first{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:#E9E4DC url(photos/linen.jpg) center/cover no-repeat;padding:140px 24px 96px;text-align:center}
+  background:linear-gradient(rgba(248,246,244,.62),rgba(248,246,244,.62)),#E9E4DC url(photos/linen.jpg) center/cover no-repeat; /* audit: page-colored wash lifts the linen from L .76-.87 to .89-.93 so text reads (black Lc 61 -> 87) */padding:140px 24px 96px;text-align:center}
 .cm-first-in{display:flex;flex-direction:column;align-items:center;max-width:520px}
 .cm-date{display:flex;gap:18px;font-family:var(--cm-sans);font-size:12px;line-height:21px;letter-spacing:.06em;color:#000;margin-bottom:44px} /* Higashiya date: 12px, lh 21, ls .72px */
 .cm-quiet{font-family:var(--cm-serif);font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.35;letter-spacing:.01em;color:#000;margin:0} /* DEVIATION: Higashiya's largest line is 22px; ours carries the page, so 40px */
 .cm-first-sub{margin:26px 0 36px;font-size:14px;line-height:1.9;letter-spacing:.05em;color:#2A2826;max-width:420px}
 .cm-link{margin-top:20px;font-size:12px;letter-spacing:.06em;color:#000;text-underline-offset:4px}
-.cm-first-fine{position:absolute;left:0;right:0;bottom:28px;font-size:11px;letter-spacing:.06em;color:#4A4642;padding:0 20px}
+.cm-first-fine{position:absolute;left:0;right:0;bottom:28px;font-size:12px;letter-spacing:.06em;color:#3A3733;padding:0 20px}
 
 /* outline button: Onibus 180 x 36, 1px #000, 12px text + arrow */
 .cm-btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-width:180px;height:40px;padding:0 22px;border:1px solid #000;background:transparent;color:#000;
@@ -115,7 +115,7 @@ a.cm-tile:hover .cm-ph img{transform:scale(1.03)}
 .cm-model .av{background:transparent;padding:0}
 .cm-model .av>span{background:var(--cm-page);border:1px solid var(--cm-rule);color:#000;font-family:var(--cm-serif);font-size:34px;letter-spacing:0}
 /* Onibus "NEW" badge: small label top-left of the product photo */
-.cm-badge{position:absolute;top:8px;left:8px;padding:3px 8px;background:#464646;color:#fff;font-size:11px;line-height:16px;letter-spacing:.06em}
+.cm-badge{position:absolute;top:8px;left:8px;padding:3px 8px;background:#45413D;color:#fff;font-size:12px;line-height:16px;letter-spacing:.06em}
 a.cm-tile:hover .cm-model{background:#E8E4DF}
 .cm-cap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:21px;padding:0 8px;text-align:center}
 .cm-cap-t,.cm-cap-s{font-size:12px;line-height:20px;letter-spacing:.06em;color:var(--cm-soft)}
@@ -140,7 +140,7 @@ a.cm-tile:hover .cm-model{background:#E8E4DF}
 
 /* FAQ moved from production */
 .cm-faq .faq{max-width:none;margin:0;gap:0}
-.cm-credit{padding-top:96px;padding-bottom:72px;font-size:11px;letter-spacing:.06em;color:var(--cm-soft)}
+.cm-credit{padding-top:96px;padding-bottom:72px;font-size:12px;letter-spacing:.06em;color:var(--cm-soft)}
 .cm-credit a{color:inherit;text-underline-offset:3px}
 
 /* entrance: sections settle in slowly (off under reduced motion) */
