@@ -72,7 +72,7 @@ css.textContent=[
 document.head.appendChild(css);
 
 /* ---------- history engine ---------- */
-var H=null,HM=[],HI={},hState='idle',MS={};
+var H=null,HM=[],HI={},hState='idle',MS={},MP={};
 var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function mlab(s){var p=s.split('-');return MONTHS[Number(p[1])-1]+' '+p[0];}
 function ensureHist(){
@@ -120,7 +120,7 @@ function pstats(path){
 }
 function buildStats(){
   var g0=HI['1992-02'],g1=HM.length-1;
-  ML.MODELS.forEach(function(m){var p=sim(toH(m),g0,g1,10000,'annual');if(p){var s=pstats(p);MS[m.id]=s;}});
+  ML.MODELS.forEach(function(m){var p=sim(toH(m),g0,g1,10000,'annual');if(p){var s=pstats(p);MS[m.id]=s;MP[m.id]=p;}});
 }
 function pct1(v){return (v<0?'−':(v>0?'+':''))+Math.abs(v*100).toFixed(1)+'%';}
 function pctAbs(v){return Math.abs(v*100).toFixed(0)+'%';}
@@ -682,6 +682,10 @@ function viewGoal(){
 }
 
 /* ================= model page: crash history as comments ================= */
+/* worst fall since 1992 + months to recover, for the Calm Library tiles (null until history.json loads; it re-renders when ready) */
+ML.crashStat=function(m){ensureHist();return hState==='ready'?(MS[m.id]||null):null;};
+/* monthly long-run path since 1992 (growth of $10k, rebalanced yearly) for the Calm tiles' line drawings */
+ML.histPath=function(m){ensureHist();return hState==='ready'?(MP[m.id]||null):null;};
 ML.crashComments=function(m){
   ensureHist();
   var me=ML.handle(m),hav='<span class="av sm hist"><span>h</span></span>';

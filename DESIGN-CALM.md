@@ -91,3 +91,11 @@ Added deviations:
 15. **Message bubbles** keep round corners; everything else is square.
 16. **Footer** has 3 columns, not 5.
 17. **Fonts**: Instrument Sans everywhere; EB Garamond only in the home hero sentence.
+
+## One scene, every page (Dec 10, 2026)
+- **Moving hero:** Mixkit "street with people walking at dusk" (#3428, free license), slowed 1.3x, shown in grey with a 52% page-color wash and a soft glow behind the text. Still frame for reduced motion.
+- **Inner pages** (Library, Text Buddy, legal) open on a 300px band of the same washed, moving street, with the page title in it, so leaving Home never changes the mood.
+- **Every photo** on the site is grey (same treatment as the hero).
+- **Library tiles / model image:** a washed crop of the same street, with the model's real long-run line since 1992 (log scale) drawn in ink and a dot at its worst fall. Caption: family · horizon, top 3 holdings, risk and effort meters, past year, yearly change since 1992. A list view shows the same as a screener.
+- **Top bar** takes turns between the free-replies note and the newest Lab Drop.
+- **Fixes:** mobile header taps (the logo's invisible tap area covered the nav), header logo alignment.

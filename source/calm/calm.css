@@ -357,3 +357,112 @@ body.cm .cm-legal .stack>.panel:first-child{border-top:1px solid var(--cm-rule)}
 body.cm .cm-legal .btn,body.cm .cm-legal button.btn{background:transparent;border:1px solid rgba(34,34,34,.4);color:#222;height:40px;padding:0 18px}
 body.cm .cm-legal .btn:hover{border-color:#000}
 .cm-hold th{font-family:var(--cm-sans);text-transform:none}
+
+/* mobile header fix: production gives small links an invisible ::before tap area; with the logo no longer absolutely
+   positioned it grew to cover the whole top of the page, so taps on Library / Text Buddy hit the logo */
+body.cm header.top .logo{position:relative;top:auto;left:auto}
+body.cm header.top .logo::before,.cm-foot-logo::before{content:none!important;display:none!important}
+
+/* ---------- moving hero (Dec 10): Mixkit "street with people walking at dusk", washed back to the calm look ---------- */
+.cm-first{background:#E9E6E1;overflow:hidden;isolation:isolate}
+.cm-first-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:grayscale(1) contrast(.92) brightness(1.04)}
+.cm-first-wash{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 46% 42% at 50% 50%,rgba(248,246,244,.62),rgba(248,246,244,0) 100%),rgba(248,246,244,.52)}
+@media(prefers-reduced-motion:reduce){.cm-first-v{display:none}.cm-first{background:#E9E6E1 url(photos/hero-plaza.jpg) center/cover}}
+
+/* ---------- announcement bar: promo and the newest Lab Drop take turns (fade) ---------- */
+.cm-bar{position:relative;display:block;height:50px;padding:0}
+.cm-bar-m{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0 20px;font-size:12px;letter-spacing:.06em;color:#fff;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.cm-bar-m.on{opacity:1;pointer-events:auto}
+.cm-bar-m a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+@media(max-width:640px){.cm-bar{height:40px}.cm-bar-m{font-size:11px}}
+
+/* ---------- Library: investing-friendly tiles ---------- */
+.cm-tabs-r{display:flex;align-items:baseline;gap:28px}
+.cm-views{display:flex;gap:16px}
+.cm-views button{padding:0 0 4px;background:none;border:0;border-bottom:1px solid transparent;font:inherit;font-size:14px;line-height:14px;letter-spacing:.05em;color:var(--cm-soft);cursor:pointer}
+.cm-views button[aria-pressed=true]{color:#000;border-bottom-color:#000}
+.cm-lcard{align-items:stretch;text-align:left}
+.cm-lcard .cm-card-ph{gap:18px;padding:0 16px}
+.cm-take{max-width:92%;padding:8px 12px;background:#fff;border-radius:14px 14px 14px 4px;font-size:12px;line-height:17px;letter-spacing:.02em;color:#000;align-self:center} /* DEVIATION: a text bubble, rounded like every message on the site */
+.cm-take b{font-weight:500;color:var(--cm-soft);margin-right:2px}
+.cm-lcard .cm-card-n{margin-top:18px;line-height:22px}
+.cm-card-f{margin-top:2px;font-size:12px;line-height:20px;letter-spacing:.05em;color:var(--cm-kicker)}
+.cm-card-t{margin-top:8px;padding-top:8px;border-top:1px solid var(--cm-rule);font-size:12px;line-height:20px;letter-spacing:.04em;color:#000;font-variant-numeric:tabular-nums}
+.cm-card-m{display:flex;gap:18px;margin-top:6px}
+.cm-meter{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.05em;color:var(--cm-soft)}
+.cm-dots{display:inline-flex;gap:3px}
+.cm-dots i{width:7px;height:7px;border:1px solid var(--cm-title)}
+.cm-dots i.on{background:var(--cm-title)}
+.cm-card-r{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;line-height:20px;letter-spacing:.04em;color:var(--cm-soft);font-variant-numeric:tabular-nums}
+.cm-card-r b{font-weight:500;color:#000}
+/* list view: a quiet screener on hairlines */
+.cm-screen-w{margin-top:42px;overflow-x:auto}
+.cm-screen{width:100%;min-width:960px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cm-screen th,.cm-screen td{padding:16px 12px 16px 0;border-bottom:1px solid var(--cm-rule);text-align:left;font-size:14px;font-weight:400;letter-spacing:.05em;vertical-align:middle}
+.cm-screen thead th{padding-bottom:12px;font-size:10px;letter-spacing:.07em;color:var(--cm-soft)}
+.cm-screen tbody tr{cursor:pointer;transition:background-color .2s ease}
+.cm-screen tbody tr:hover{background:#EFECE8}
+.cm-screen tbody th a{color:#000;text-decoration:none}
+.cm-screen tbody th small{display:block;margin-top:2px;font-size:12px;color:var(--cm-kicker)}
+.cm-screen .cm-new{margin-left:6px;font-size:11px;height:18px;line-height:18px;padding:0 6px;vertical-align:1px}
+.cm-l-hold{font-size:12px!important}
+.cm-num{text-align:right!important;white-space:nowrap}
+.cm-screen .cm-meter>span:first-child{display:none}
+@media(max-width:640px){
+  .cm-tabs-r{width:100%;justify-content:space-between}
+  .cm-card-m{gap:10px}.cm-meter{gap:5px}
+  .cm-card-r{flex-direction:column;gap:0}
+  .cm-take{font-size:11px;line-height:15px;padding:6px 10px}
+  .cm-lcard .cm-card-ph .cm-ring{width:46%}
+}
+.cm-screen th{font-family:var(--cm-sans);text-transform:none}
+.cm-screen tbody th{font-size:14px;letter-spacing:.05em}
+@media(max-width:640px){
+  .cm-tabs{border-bottom:0}
+  .cm-tabs-l{border-bottom:1px solid var(--cm-rule)}
+  .cm-tab{margin-bottom:-1px}
+}
+
+/* =================== ONE SCENE, EVERY PAGE (Dec 10) ===================
+   The hero's washed grey street carries onto every page: a short moving band behind each page title,
+   and the same still (washed further) behind every tile, so moving from Home to Library or Text Buddy
+   never changes the mood. All photos on the site are shown in the same grey. */
+.cm-band{position:relative;isolation:isolate;overflow:hidden;height:300px;margin-top:40px;background:#E9E6E1}
+.cm-band-wash{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(248,246,244,.78) 0%,rgba(248,246,244,.58) 55%,rgba(248,246,244,.42) 100%)}
+.cm-band-in{max-width:var(--cm-max);height:100%;margin:0 auto;padding:0 var(--cm-side);display:flex;flex-direction:column;justify-content:center}
+.cm-band .cm-lede{color:#1F1D1B;max-width:520px}
+.cm-band+.cm-page .cm-tabs,.cm-band+.cm-page>.cm-pd{margin-top:0}
+.cm-band+.cm-page .cm-tabs{padding-top:24px}
+.cm-legal-head{margin-bottom:0}
+body.cm .cm-legal .cm-legal-body,body.cm .cm-legal .stack{margin-top:56px}
+@media(prefers-reduced-motion:reduce){.cm-band .cm-first-v{display:none}.cm-band{background:#E9E6E1 url(photos/hero-plaza.jpg) center/cover}}
+@media(max-width:640px){.cm-band{height:220px;margin-top:20px}}
+
+/* tiles + model image: a washed crop of the same street, the model's own line drawn on top */
+.cm-shot{position:relative;isolation:isolate;background:#E9E6E1 url(photos/hero-plaza.jpg) 50% 50%/auto 260% no-repeat;background-blend-mode:luminosity;overflow:hidden}
+.cm-shot::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(240,237,233,.80)}
+.cm-lcard .cm-card-ph.cm-shot{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:0;padding:12px}
+.cm-shot-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:20px}
+.cm-shot-h{font-size:12px;letter-spacing:.06em;color:#000}
+.cm-shot .cm-badge{position:static}
+.cm-spark{display:block;width:100%;height:auto;aspect-ratio:2/1;transition:transform .6s cubic-bezier(.2,.6,.2,1)}
+a.cm-lcard:hover .cm-spark{transform:translateY(-2px)}
+a.cm-lcard:hover .cm-card-ph.cm-shot{background-color:#E2DED8}
+.cm-shot-bot{display:flex;justify-content:space-between;gap:8px;font-size:10px;line-height:14px;letter-spacing:.06em;color:#2A2826}
+.cm-shot-bot b{font-weight:500;color:#000}
+.cm-pd-media.cm-shot{justify-content:space-between;align-items:stretch;padding:24px}
+.cm-pd-media.cm-shot .cm-spark{aspect-ratio:600/380}
+.cm-pd-media.cm-shot .cm-shot-bot{font-size:12px}
+.cm-pd-media.cm-shot .cm-shot-h{font-size:14px}
+.cm-hold-ring{float:right;margin:0 0 16px 24px}
+.cm-hold-ring .cm-ring{width:120px;height:120px}
+.cm-pd-chat.cm-shot{background-size:auto 170%}
+/* every photo in the same grey as the hero */
+.cm-wide img,.cm-ph img{filter:grayscale(1) contrast(.94) brightness(1.03)}
+.cm-shot{background-blend-mode:luminosity}
+@media(max-width:640px){
+  .cm-lcard .cm-shot-bot>span:first-child,.cm-lcard .cm-shot-bot>span:last-child{display:none}
+  .cm-lcard .cm-shot-bot{justify-content:flex-start;font-size:10px}
+  .cm-lcard .cm-card-ph.cm-shot{padding:10px}
+}
