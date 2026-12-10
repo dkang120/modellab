@@ -639,3 +639,13 @@ body.cm.home .cm-price .jr-plan th:first-child{width:60%}
 }
 @media(max-width:899px){.cm-first{margin-top:33px;min-height:calc(100svh - 204px)}}
 @media(max-width:640px){.cm-first{margin-top:25px;min-height:calc(100svh - 162px)}}
+/* framed hero (Dec 10): the image lines up with the header line's left and right ends instead of running edge to edge,
+   so the beige above, below and beside it reads as one deliberate frame */
+.cm-first{width:auto;max-width:1200px;margin-left:var(--cm-side);margin-right:var(--cm-side);box-sizing:border-box}
+@media(min-width:1441px){.cm-first{margin-left:auto;margin-right:auto;width:calc(100% - 2 * var(--cm-side))}}
+/* inner pages (Library, Text Buddy): the moving-street band gets the same frame and the same gap under the header line */
+.cm-band{max-width:1200px;margin:33px var(--cm-side) 0;box-sizing:border-box}
+@media(min-width:1441px){.cm-band{margin-left:auto;margin-right:auto;width:calc(100% - 2 * var(--cm-side))}}
+@media(max-width:640px){.cm-band{margin-top:25px}}
+.cm-band-in{padding:0 56px}
+@media(max-width:640px){.cm-band-in{padding:0 24px}}
