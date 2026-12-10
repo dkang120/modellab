@@ -33,7 +33,7 @@
   function first(){
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     return '<section class="cm-first" aria-label="ModelLab">' +
-      '<video class="cm-first-v" ' + (still ? '' : 'autoplay ') + 'muted loop playsinline preload="metadata" poster="photos/hero-plaza.jpg" aria-hidden="true" tabindex="-1"><source src="photos/hero-plaza.mp4" type="video/mp4"></video><span class="cm-first-wash" aria-hidden="true"></span>' +
+      '<video class="cm-first-v" ' + (still ? '' : 'autoplay ') + 'muted loop playsinline preload="metadata" poster="photos/hero-plaza.jpg" aria-hidden="true" tabindex="-1"><source src="photos/hero-plaza.mp4" type="video/mp4"></video><span class="cm-first-wash" aria-hidden="true"></span>' + snow() +
       '<div class="cm-first-in">' + dateLine() +
       '<h1 class="cm-quiet">your own investing buddy.<br>just text it.</h1>' +
       '<p class="cm-first-sub">it knows your investor type, remembers your payday, and keeps you calm when the market drops. free.</p>' +
@@ -117,15 +117,20 @@
     var d = pts.map(function(q, k){ return (k ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1); }).join('');
     var dot = '';
     if (c && c.troughK != null && p[c.troughK]) { var tx = X(c.troughK), ty = Y(Math.log(p[c.troughK])); dot = '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="' + (big ? 3.5 : 2.6) + '" fill="#F8F6F4" stroke="#000" stroke-width="1"/>'; }
-    return '<svg class="cm-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + esc(m.name) + ', growth since 1992"><path d="' + d + '" fill="none" stroke="#000" stroke-width="' + (big ? 1.4 : 1.1) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + dot + '</svg>';
+    return '<svg class="cm-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + esc(m.name) + ', growth since 1992"><path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="' + (big ? 4.5 : 3.6) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="#000" stroke-width="' + (big ? 1.4 : 1.1) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + dot + '</svg>';
   }
   // each tile shows a different part of the same washed street scene (like frames on a contact sheet)
   var CROPS = ['0% 40%', '22% 60%', '45% 35%', '68% 55%', '90% 45%', '12% 80%', '58% 75%', '100% 70%', '35% 90%'];
   function crop(i){ return ' style="background-position:' + CROPS[i % CROPS.length] + '"'; }
+  // Option A (Dec 10): one soft tint per model family, picked by the family's place in the Library tabs
+  var TINTS = ['#DCE3D2', '#EADFCB', '#E6D3C7', '#D5DEE6', '#EFE6C6', '#E8D6D9', '#DAD7D0', '#DDD8E6', '#D3E2DE'];
+  function tint(m){ var c = []; ML.MODELS.forEach(function(x){ if (c.indexOf(x.cat) < 0) c.push(x.cat); }); return ' style="background-color:' + TINTS[Math.max(0, c.indexOf(m.cat)) % TINTS.length] + '"'; }
   // washed moving street behind page titles: the hero, carried onto every inner page
+  // a little holiday snow over the moving street, December only, off for reduced motion
+  function snow(){ var d = new Date(); if (d.getMonth() !== 11 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return ''; var f = ''; for (var i = 0; i < 28; i++) f += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's;animation-duration:' + (10 + Math.random() * 8).toFixed(1) + 's;--s:' + (2 + Math.random() * 3).toFixed(1) + 'px;--x:' + ((Math.random() - .5) * 60).toFixed(0) + 'px"></i>'; return '<span class="cm-snow" aria-hidden="true">' + f + '</span>'; }
   function band(inner){
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return '<div class="cm-band"><video class="cm-first-v" ' + (still ? '' : 'autoplay ') + 'muted loop playsinline preload="metadata" poster="photos/hero-plaza.jpg" aria-hidden="true" tabindex="-1"><source src="photos/hero-plaza.mp4" type="video/mp4"></video><span class="cm-band-wash" aria-hidden="true"></span><div class="cm-band-in">' + inner + '</div></div>';
+    return '<div class="cm-band"><video class="cm-first-v" ' + (still ? '' : 'autoplay ') + 'muted loop playsinline preload="metadata" poster="photos/hero-plaza.jpg" aria-hidden="true" tabindex="-1"><source src="photos/hero-plaza.mp4" type="video/mp4"></video><span class="cm-band-wash" aria-hidden="true"></span>' + snow() + '<div class="cm-band-in">' + inner + '</div></div>';
   }
   function isNewest(id){ var d = (ML.labDrop || [])[0]; return d && d.id === id ? d.n : 0; }
   function card(m){
@@ -150,7 +155,7 @@
   function take(c){ return !c ? '' : 'worst fall ' + pc(c.mdd * 100) + ' · ' + (c.recover != null ? 'back to its old high in ' + c.recover + ' months' : 'not back to its old high yet'); }
   function libCard(m, i){
     var n = isNewest(m.id), c = crash(m), idx = ML.MODELS.indexOf(m);
-    return '<a class="cm-card cm-lcard" href="#m-' + esc(m.id) + '"><span class="cm-card-ph cm-shot"' + crop(idx < 0 ? (i || 0) : idx) + '>' +
+    return '<a class="cm-card cm-lcard" href="#m-' + esc(m.id) + '"><span class="cm-card-ph cm-shot cm-tint"' + tint(m) + '>' +
       '<span class="cm-shot-top"><span class="cm-shot-h">' + esc(ML.handle(m)) + '</span>' + (n ? '<span class="cm-badge">lab drop #' + n + '</span>' : '') + '</span>' +
       spark(m, 300, 150) +
       '<span class="cm-shot-bot"><span>1992</span>' + (c ? '<span>worst fall <b>' + pc(c.mdd * 100) + '</b>' + (c.recover != null ? ' · back in ' + c.recover + ' mo' : '') + '</span>' : '') + '<span>now</span></span></span>' +
@@ -200,7 +205,7 @@
     var faqs = (window.faqFor ? window.faqFor(m) : []).map(function(q){ return acc(q[0], '<p>' + esc(q[1]) + '</p>'); }).join('');
     var rows = m.hold.map(function(h, i){ return '<tr><td><i style="background:' + RING[i % RING.length] + '"></i><b>' + esc(h[0]) + '</b><span>' + esc(h[1]) + (h[3] ? ' · ' + esc(h[3]) : '') + '</span></td><td>' + (+h[2]).toFixed(+h[2] % 1 ? 1 : 0) + '%</td></tr>'; }).join('');
     return '<div class="cm-page" data-cm="model"><div class="cm-pd">' +
-      '<figure class="cm-pd-media cm-shot"' + crop(ML.MODELS.indexOf(m)) + '><span class="cm-shot-top"><span class="cm-shot-h">' + esc(H) + '</span>' + (n ? '<span class="cm-badge">lab drop #' + n + '</span>' : '') + '</span>' + spark(m, 600, 380, true) +
+      '<figure class="cm-pd-media cm-shot cm-tint"' + tint(m) + '><span class="cm-shot-top"><span class="cm-shot-h">' + esc(H) + '</span>' + (n ? '<span class="cm-badge">lab drop #' + n + '</span>' : '') + '</span>' + spark(m, 600, 380, true) +
       '<figcaption class="cm-shot-bot"><span>1992</span><span>growth of the example mix since 1992, log scale · ○ worst fall</span><span>now</span></figcaption></figure>' +
       '<div class="cm-pd-info"><p class="cm-kicker">' + esc(m.cat) + '</p>' + (n ? '<p class="cm-new">new</p>' : '') +
       '<h1 class="cm-pd-h">' + esc(m.name) + '</h1><p class="cm-pd-price">' + esc(H) + '</p>' +
@@ -231,9 +236,17 @@
     page.innerHTML = '<div class="cm-pd"><figure class="cm-pd-media cm-pd-chat"></figure><div class="cm-pd-info"><p class="cm-kicker">Text Buddy</p><h2 class="cm-pd-h"></h2><p class="cm-pd-price">$0 <small>free to start</small></p>' + plans + '<div class="cm-bd-acts"></div><div class="cm-accs cm-bd-know"></div></div></div>' +
       '<section class="cm-pd-more"><div class="cm-pd-media2 cm-bd-ex"></div><div class="cm-pd-text cm-bd-price"></div></section>';
     page.querySelector('.cm-pd-h').innerHTML = h1 ? h1.innerHTML : '';
-    var media = page.querySelector('.cm-pd-chat'); media.classList.add('cm-shot'); media.setAttribute('style', 'background-position:45% 50%');
-    if (chat) media.appendChild(chat);
-    else media.innerHTML = '<div class="cm-thread" aria-label="Example first texts">' + INTRO.map(function(t){ return '<p class="cm-bub">' + esc(t) + '</p>'; }).join('') + '</div>';
+    // a Messages-style phone screen everyone recognizes: contact header, timestamp, tailed bubbles, the text field
+    var media = page.querySelector('.cm-pd-chat'); media.classList.add('cm-shot', 'cm-tint'); media.setAttribute('style', 'background-color:#D5DEE6');
+    var now = new Date(), hh = now.getHours() % 12 || 12, mm = ('0' + now.getMinutes()).slice(-2);
+    media.innerHTML = '<div class="cm-phone" role="img" aria-label="Example text conversation with the ModelLab buddy">' +
+      '<div class="cm-phone-status" aria-hidden="true"><span>' + hh + ':' + mm + '</span><span class="cm-phone-isl"></span><span class="cm-phone-sig"><i></i><i></i><i></i><i></i><b></b></span></div>' +
+      '<div class="cm-phone-head"><span class="cm-phone-back" aria-hidden="true">‹</span><span class="cm-phone-av">' + (ML.LOGO || '') + '</span><span class="cm-phone-name">ModelLab buddy <small>›</small></span></div>' +
+      '<div class="cm-phone-body"><p class="cm-phone-time">Text Message<br>Today ' + hh + ':' + mm + ' ' + (now.getHours() < 12 ? 'AM' : 'PM') + '</p><div class="cm-phone-thread"></div></div>' +
+      '<div class="cm-phone-input" aria-hidden="true"><span class="cm-phone-plus">+</span><span class="cm-phone-field">Text Message</span><span class="cm-phone-send">↑</span></div></div>';
+    var thread = media.querySelector('.cm-phone-thread');
+    if (chat) thread.appendChild(chat);
+    else thread.innerHTML = INTRO.map(function(t){ return '<p class="cm-bub">' + esc(t) + '</p>'; }).join('');
     media.insertAdjacentHTML('beforeend', '<figcaption>your texts, in your messages app</figcaption>');
     var slot = page.querySelector('.cm-bd-acts');
     if (start) { var a = start.querySelector('.bd-start-actions'); if (a) slot.appendChild(a); if (qr) slot.appendChild(qr); }

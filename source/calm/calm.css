@@ -466,3 +466,63 @@ a.cm-lcard:hover .cm-card-ph.cm-shot{background-color:#E2DED8}
   .cm-lcard .cm-shot-bot{justify-content:flex-start;font-size:10px}
   .cm-lcard .cm-card-ph.cm-shot{padding:10px}
 }
+
+/* Dec 10: only the hero video and the title bands stay grey; every other image gets its color back */
+.cm-wide img,.cm-ph img{filter:none}
+.cm-shot{background-blend-mode:normal}
+.cm-shot::before{background:rgba(248,246,244,.5)}
+/* livelier tile scene: the warm Midtown street (the home photo), lightly washed so the black line still reads */
+.cm-shot{background-image:url(photos/street.jpg);background-color:#F1EBE4}
+.cm-shot::before{background:linear-gradient(180deg,rgba(250,246,240,.62),rgba(250,246,240,.48))}
+.cm-pd-chat.cm-shot{background-image:url(photos/payday.jpg);background-size:cover;background-position:center}
+.cm-shot-top .cm-shot-h,.cm-shot-bot>span{padding:2px 6px;background:rgba(250,246,240,.82)}
+.cm-shot-bot{gap:4px}
+.cm-lcard .cm-shot-bot>span:first-child,.cm-lcard .cm-shot-bot>span:last-child{display:none}
+.cm-lcard .cm-shot-bot{justify-content:flex-start}
+.cm-shot-bot>span{white-space:nowrap}
+@media(max-width:640px){.cm-lcard .cm-shot-bot>span{white-space:normal}}
+
+/* Option A (Dec 10): solid soft tint per model family, no photo behind tiles, model images or the Text Buddy box */
+.cm-shot.cm-tint{background-image:none}
+.cm-shot.cm-tint::before{display:none}
+.cm-tint .cm-shot-h,.cm-tint .cm-shot-bot>span{padding:0;background:none}
+.cm-tint .cm-spark path:first-of-type{stroke-opacity:.55}
+a.cm-lcard:hover .cm-card-ph.cm-tint{filter:brightness(.97)}
+
+/* ---------- Text Buddy: a Messages-style phone (familiar at a glance), sitting on the pale blue family tint ---------- */
+.cm-pd-chat.cm-shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 24px 24px}
+.cm-phone{width:min(340px,86%);height:min(560px,78%);display:flex;flex-direction:column;background:#fff;border:8px solid #1D1C1A;border-radius:44px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",var(--cm-sans);letter-spacing:0} /* DEVIATION: the phone keeps the system font and round corners so it reads as Messages */
+.cm-phone-status{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 4px;font-size:13px;font-weight:600;color:#000}
+.cm-phone-isl{width:84px;height:22px;border-radius:12px;background:#1D1C1A}
+.cm-phone-sig{display:flex;align-items:flex-end;gap:2px}
+.cm-phone-sig i{width:3px;background:#000;border-radius:1px}
+.cm-phone-sig i:nth-child(1){height:4px}.cm-phone-sig i:nth-child(2){height:6px}.cm-phone-sig i:nth-child(3){height:8px}.cm-phone-sig i:nth-child(4){height:10px}
+.cm-phone-sig b{width:20px;height:10px;margin-left:5px;border:1.5px solid #000;border-radius:3px;background:linear-gradient(90deg,#000 70%,transparent 70%);background-clip:content-box;padding:1px}
+.cm-phone-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 10px;border-bottom:1px solid #E5E5EA;background:#F9F9F9}
+.cm-phone-back{position:absolute;left:14px;top:14px;font-size:30px;line-height:1;color:#0A7CFF;font-weight:300}
+.cm-phone-av{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,#A5A9B4,#858994);color:#fff}
+.cm-phone-av svg{width:26px;height:11px}
+.cm-phone-name{font-size:11px;color:#000}
+.cm-phone-name small{color:#8E8E93;font-size:11px}
+.cm-phone-body{flex:1;overflow:hidden;padding:10px 12px;display:flex;flex-direction:column}
+.cm-phone-time{margin:2px 0 10px;text-align:center;font-size:10px;line-height:13px;color:#8E8E93}
+.cm-phone-thread{display:flex;flex-direction:column;gap:3px;margin-top:auto}
+body.cm .cm-phone .cm-bub,body.cm .cm-phone .im{position:relative;align-self:flex-start;max-width:78%;margin:0 0 2px;padding:7px 12px;border-radius:18px;background:#E9E9EB;color:#000;font-size:14px;line-height:19px;letter-spacing:-.01em;box-shadow:none}
+body.cm .cm-phone .im.out{align-self:flex-end;background:#0A7CFF;color:#fff}
+body.cm .cm-phone .cm-bub:last-child::after,body.cm .cm-phone .im.in:last-of-type::after{content:"";position:absolute;left:-4px;bottom:0;width:12px;height:14px;background:#E9E9EB;border-bottom-right-radius:12px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+body.cm .cm-phone .bd-chat{display:flex;flex-direction:column;gap:3px;max-width:none;margin:0;padding:0;background:none}
+body.cm .cm-phone .bd-dots{display:inline-flex;gap:3px;padding:10px 12px}
+.cm-phone-input{display:flex;align-items:center;gap:8px;padding:8px 10px 14px}
+.cm-phone-plus{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#E9E9EB;color:#8E8E93;font-size:18px}
+.cm-phone-field{flex:1;display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 4px 0 12px;border:1px solid #D1D1D6;border-radius:16px;font-size:13px;color:#C7C7CC}
+.cm-phone-send{width:24px;height:24px;margin-left:-38px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0A7CFF;color:#fff;font-size:13px;font-weight:700}
+.cm-pd-chat figcaption{font-size:12px;letter-spacing:.06em;color:var(--cm-soft)}
+@media(max-width:640px){.cm-phone{width:92%;height:480px;border-width:7px;border-radius:38px}.cm-pd-chat.cm-shot{aspect-ratio:auto;padding:28px 12px 16px}}
+
+/* ---------- holiday snow (December only) over the hero and the title bands ---------- */
+.cm-snow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cm-snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 3px rgba(255,255,255,.8);animation:cm-snow linear infinite}
+@keyframes cm-snow{to{transform:translate3d(var(--x),110vh,0)}}
+.cm-band .cm-snow i{animation-name:cm-snow-band}
+@keyframes cm-snow-band{to{transform:translate3d(var(--x),320px,0)}}
+.cm-first-in,.cm-band-in{position:relative;z-index:1}

@@ -99,3 +99,9 @@ Added deviations:
 - **Library tiles / model image:** a washed crop of the same street, with the model's real long-run line since 1992 (log scale) drawn in ink and a dot at its worst fall. Caption: family · horizon, top 3 holdings, risk and effort meters, past year, yearly change since 1992. A list view shows the same as a screener.
 - **Top bar** takes turns between the free-replies note and the newest Lab Drop.
 - **Fixes:** mobile header taps (the logo's invisible tap area covered the nav), header logo alignment.
+
+## Dec 10 round
+- Color is back on every photo except the hero video and the gray title bands (deviation 18).
+- Library tiles, model images and the Text Buddy box use flat pastel tints by model family (TINTS in calm.js), no photos (deviation 19).
+- Text Buddy media is a Messages-style phone (system font, #E9E9EB / #0A7CFF bubbles). Not from the references; chosen so the buddy looks like a text thread people already know (deviation 20).
+- Snow over the hero and bands, December only, off for reduced motion (deviation 21).
