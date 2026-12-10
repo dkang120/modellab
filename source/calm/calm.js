@@ -362,6 +362,34 @@
   document.addEventListener('change', function(e){ if (e.target.matches && e.target.matches('[data-cm-sort]')) { LIB.sort = e.target.value; ML.rerender(); } });
   document.addEventListener('click', function(e){ var v = e.target.closest && e.target.closest('[data-cm-view]'); if (v) { LIB.view = v.getAttribute('data-cm-view'); ML.rerender(); } });
   document.addEventListener('click', function(e){ var tr = e.target.closest && e.target.closest('.cm-screen tbody tr'); if (tr && !e.target.closest('a')) { var a = tr.querySelector('a'); if (a) a.click(); } });
+  /* ---------- Lab Drop email pop-up, in the Calm look (Dec 10) ----------
+     The production pop-up keeps doing the signup; this swaps its black ticket art for the newest drop's tinted tile
+     and line, and uses copy that already lives on the site (footer + announcement bar) instead of the train wording. */
+  function calmPop(){
+    var w = document.getElementById('epop'), card = w && w.querySelector('.ep-card'); if (!card || card.__cm) return; card.__cm = 1;
+    var d = (ML.labDrop || [])[0], m = d && ML.byId[d.id], c = m && crash(m);
+    var art = card.querySelector('.ep-art');
+    if (art && m) {
+      art.className = 'ep-art cm-ep-art'; art.setAttribute('style', tint(m).replace(/^ style="|"$/g, ''));
+      art.innerHTML = '<span class="cm-shot-top"><span class="cm-shot-h">' + esc(ML.handle(m)) + '</span><span class="cm-badge">lab drop #' + d.n + '</span></span>' + spark(m, 400, 300, true) +
+        '<span class="cm-ep-cap"><b>' + esc(m.name) + '</b>' + (c ? '<span>worst fall ' + pc(c.mdd * 100) + (c.recover != null ? ' · back in ' + c.recover + ' mo' : '') + '</span>' : '') + '</span>';
+    }
+    var cp = card.querySelector('.ep-copy'); if (!cp) return;
+    var eye = cp.querySelector('.ep-eye'), h = cp.querySelector('h2'), ps = cp.querySelectorAll(':scope>p:not(.ep-eye):not(.ep-note)'), go = cp.querySelector('.ep-go');
+    if (cp.querySelector('.ep-f')) {
+      if (eye && m) eye.textContent = 'lab drop #' + d.n + ': ' + m.name.toLowerCase() + ' is out';
+      if (h) h.textContent = 'the lab drop';
+      if (ps[0]) ps[0].textContent = 'one new investing model, explained by email.';
+      if (go && !go.disabled) go.textContent = 'sign up';
+    } else {
+      if (eye) eye.remove();
+      if (h) h.textContent = 'you’re on the list';
+      if (ps[0]) ps[0].textContent = 'check your inbox for the welcome email.';
+    }
+    card.classList.add('cm-ep');
+  }
+  new MutationObserver(function(){ var w = document.getElementById('epop'); if (w && !w.__cmo) { w.__cmo = 1; new MutationObserver(calmPop).observe(w, {childList: true}); calmPop(); } }).observe(document.body, {childList: true});
+  if (document.getElementById('epop')) { var w0 = document.getElementById('epop'); w0.__cmo = 1; new MutationObserver(calmPop).observe(w0, {childList: true}); calmPop(); }
   ML.afterRender = function(){ decorate(); };
   new MutationObserver(function(){ if (!view.querySelector('[data-cm]')) decorate(); }).observe(view, {childList: true});
   // the app rendered once before this file loaded: render again so the new routes take over

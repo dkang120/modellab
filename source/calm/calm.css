@@ -565,3 +565,41 @@ a.cm-lcard:hover .cm-card-n{background-size:100% 1px}
 .cm-wide,.cm-ph{position:relative}
 .cm-wide img,.cm-ph img{filter:saturate(.72) contrast(.96) brightness(1.02)}
 .cm-wide::after,.cm-ph::after{content:"";position:absolute;inset:0;background:rgba(206,216,226,.14);pointer-events:none}
+
+/* ---------- Lab Drop pop-up in the Calm look (Dec 10): square, page-coloured card, the newest drop's tinted tile ---------- */
+body.cm .ep-back{background:rgba(30,28,26,.42)}
+body.cm .ep-card{border-radius:0;background:var(--cm-page);box-shadow:none;padding:16px 16px 24px;animation:cm-ep-in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cm-ep-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body.cm .ep-art.cm-ep-art{border-radius:0;aspect-ratio:4/3;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;color:#000}
+body.cm .ep-art.cm-ep-art::after{content:none}
+body.cm .cm-ep-art .cm-shot-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.05em}
+body.cm .cm-ep-art .cm-spark{flex:1;width:100%;min-height:0;height:auto}
+body.cm .cm-ep-cap{display:flex;flex-direction:column;gap:2px;font-size:12px;letter-spacing:.05em}
+body.cm .cm-ep-cap b{font-size:14px;font-weight:500}
+body.cm .cm-ep .ep-x{border-radius:0;background:transparent;box-shadow:none;color:#000;width:40px;height:40px;top:20px;right:20px}
+body.cm .cm-ep .ep-x:hover{background:rgba(0,0,0,.05)}
+body.cm .cm-ep .ep-copy{text-align:left;padding:24px 8px 0}
+body.cm .cm-ep .ep-eye{margin:0;font-size:12px;line-height:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--cm-kicker)}
+body.cm .cm-ep .ep-copy h2{margin:6px 0 0;font-family:var(--cm-sans);font-size:24px;line-height:34px;font-weight:400;letter-spacing:.05em;color:#000}
+body.cm .cm-ep .ep-copy>p:not(.ep-eye):not(.ep-note){margin:8px 0 0;max-width:none;font-size:14px;line-height:24px;letter-spacing:.05em;color:var(--cm-body2,#34312E)}
+body.cm .cm-ep .ep-f{gap:8px;margin-top:24px}
+body.cm .cm-ep .ep-f input{height:44px;border-radius:0;border:1px solid var(--cm-rule);background:#fff;font:400 14px var(--cm-sans);letter-spacing:.05em;padding:0 14px}
+body.cm .cm-ep .ep-f input:focus{border-color:var(--cm-btn);box-shadow:none}
+body.cm .cm-ep .ep-go{height:44px;border-radius:0;background:var(--cm-btn);font:500 14px var(--cm-sans);letter-spacing:.05em;transition:background-color .2s ease}
+body.cm .cm-ep .ep-go:hover{opacity:1;background:#2A2826}
+body.cm .cm-ep .ep-note{margin-top:14px;font-size:12px;letter-spacing:.04em;color:var(--cm-soft)}
+body.cm .cm-ep .ep-note a,body.cm .cm-ep .ep-alt{color:#000;text-decoration:underline;text-underline-offset:3px}
+body.cm .cm-ep .ep-alt{font:400 14px var(--cm-sans);letter-spacing:.05em}
+@media(min-width:720px){
+  body.cm .ep-card.cm-ep{width:min(860px,100%);grid-template-columns:1fr 1fr;gap:24px;padding:20px}
+  body.cm .ep-art.cm-ep-art{aspect-ratio:4/5;height:auto}
+  body.cm .cm-ep .ep-copy{padding:40px 24px 24px 0}
+  body.cm .cm-ep .ep-x{top:12px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){body.cm .ep-card{animation:none}}
+body.cm .cm-ep-art .cm-shot-top,body.cm .cm-ep-art .cm-shot-h,body.cm .cm-ep-art .cm-badge{position:static;inset:auto;margin:0}
+body.cm .cm-ep-art .cm-shot-h{padding:0;background:none}
+body.cm .cm-ep .ep-note{max-width:none;margin:14px 0 0;padding:0;text-align:left}
+body.cm .cm-ep .ep-f input:focus,body.cm .cm-ep .ep-f input:focus-visible{outline:0}
+body.cm .cm-ep .ep-x:focus-visible{outline:1px solid var(--cm-rule);outline-offset:0}
+body.cm .cm-ep .ep-err{font-size:13px;letter-spacing:.04em}
