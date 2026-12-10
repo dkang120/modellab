@@ -23,7 +23,7 @@ const routes = [{ path: '', h: '#home' }].concat([['library', ''], ['compare', '
 const nav = rel => ['library', 'compare', 'tools', 'about'].map(n => `<a href="${rel}${n}/">${n[0].toUpperCase() + n.slice(1)}</a>`).join(' · ');
 function body(r, rel) {
   const s = seoFor(r.h, MODELS);
-  const h1 = r.h === '#home' ? 'Your own line: a friend you text about investing' : s.title.replace(/ \| ModelLab$/, '');
+  const h1 = r.h === '#home' ? 'A friend you text about investing' : s.title.replace(/ \| ModelLab$/, '');
   let h = `<div class="wrap page"><p>${nav(rel)}</p><h1>${esc(h1)}</h1><p>${esc(s.desc)}</p>`;
   const m = r.h.startsWith('#m-') && MODELS.find(x => x.id === r.h.slice(3));
   if (m) {
@@ -57,7 +57,7 @@ for (const r of routes) {
   const rel = '../'.repeat(r.path.split('/').filter(Boolean).length), s = seoFor(r.h, MODELS), url = SITE + r.path;
   let html = src;
   html = rep(html, /<title>[^<]*<\/title>/, `<title>${esc(s.title)}</title>`).replace('<base href="./">', `<base href="${rel || './'}">`);
-  html = rep(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(s.desc)}">\n<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(s.title)}">\n<meta property="og:description" content="${esc(s.desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:type" content="website">\n<meta property="og:image" content="${SITE}og.png?v=6">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${SITE}og.png?v=6">`);
+  html = rep(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(s.desc)}">\n<link rel="canonical" href="${url}">\n<meta property="og:title" content="${esc(s.title)}">\n<meta property="og:description" content="${esc(s.desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:type" content="website">\n<meta property="og:image" content="${SITE}og.png?v=7">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="${SITE}og.png?v=7">`);
   html = html.replace('</head>', `${schemaFor(r, url)}\n</head>`);
   html = rep(html, /<main id="view"[^>]*><\/main>/, `<main id="view" tabindex="-1">${body(r, rel)}</main>`);
   if (r.noindex) html = html.replace('<link rel="canonical" href="' + url + '">', '<link rel="canonical" href="' + SITE + r.path.split('/').slice(0, 2).join('/') + '/">\n<meta name="robots" content="noindex,follow">');

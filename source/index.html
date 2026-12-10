@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#7c4def">
+<meta name="theme-color" content="#F3ECE2">
 <script src="seo.js"></script>
 <script>
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify alias set_config reset opt_out_capturing opt_in_capturing has_opted_out_capturing get_distinct_id get_property".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
@@ -32,7 +32,7 @@ window.mlTrack=function(n,p){try{window.posthog&&posthog.capture(n,p||{});}catch
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to main content</a>
-<header class="top"><a class="logo" href="#home" aria-label="ModelLab home"><svg viewBox="0 0 48 20.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 5C10 5 12 17 21 17C31 17 33 4 45 4"/><circle cx="3" cy="5" r="2.6" fill="currentColor" stroke="none"/><circle cx="45" cy="4" r="2.6" fill="currentColor" stroke="none"/></svg>modellab</a><nav class="navl" aria-label="Primary"><a href="#match" data-nav="match">Find your type</a><a href="#library" data-nav="library">Library</a><a href="#now" data-nav="now">Now what?</a></nav><nav class="navl navr" aria-label="Featured"><a href="#text" data-nav="text" class="nav-hl">text buddy</a></nav></header>
+<header class="top"><a class="logo" href="#home" aria-label="ModelLab home">MODELLAB</a><nav class="navl" aria-label="Primary"><a href="#match" data-nav="match">Find your type</a><a href="#library" data-nav="library">Library</a><a href="#now" data-nav="now">Now what?</a></nav><nav class="navl navr" aria-label="Featured"><a href="#text" data-nav="text" class="nav-hl" data-cta="1">text the buddy</a></nav></header>
 <main id="view" tabindex="-1"></main>
 <div id="foot"></div>
 <script>
@@ -298,7 +298,7 @@ function loadLive(){
 }
 
 /* ---------- shared pieces ---------- */
-var LOGO='<svg viewBox="0 0 48 20.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 5C10 5 12 17 21 17C31 17 33 4 45 4"/><circle cx="3" cy="5" r="2.6" fill="currentColor" stroke="none"/><circle cx="45" cy="4" r="2.6" fill="currentColor" stroke="none"/></svg>';
+var LOGO='';
 var STRIPE=['#7c4def','#d9cbfb','#a3a3a8','#6a35e0','#707070','#dedee2','#38383b'];
 function ico(k){var c='fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';return k==='risk'?'<svg viewBox="0 0 21 21" '+c+' aria-hidden="true"><path d="M3.5 14.5a7 7 0 1 1 14 0"/><path d="M10.5 14.5l3-4.5"/></svg>':'<svg viewBox="0 0 21 21" '+c+' aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M10.5 6.5v4l2.5 1.5"/></svg>';}
 function mdl(m,link){
@@ -321,12 +321,12 @@ function handle(m){return '@'+m.id.replace(/-/g,'');}
 function isNew(id){return LABDROP.some(function(d){return d.id===id;});}
 
 function footer(home){
-  var L=[['library','Library'],['match','Find your type'],['now','Now what?'],['compare','Compare'],['tools','More tools'],['about','How it works'],['journal','My journal']].map(function(a){return '<a href="#'+a[0]+'">'+a[1]+'</a>';}).join('');
+  var L=[['library','Library'],['match','Find your type'],['now','Now what?'],['compare','Compare'],['tools','More tools'],['about','How it works']].map(function(a){return '<a href="#'+a[0]+'">'+a[1]+'</a>';}).join('');
   return '<footer class="site-footer"><div class="site-footer-in"><div class="site-footer-top"><nav class="site-footer-links" aria-label="Site">'+L+'</nav></div>'+
-   '<div class="site-footer-bottom"><div class="site-footer-legal"><p>© 2026 ModelLab · made by <a href="https://hidanielkang.com" target="_blank" rel="noopener">Daniel Kang</a></p><p>Educational only · not investment advice</p><p class="legal-links"><a href="#text">Text buddy</a> · <a href="#sms-terms">SMS Terms</a> · <a href="#privacy">Privacy</a> · <a href="#data">Your data</a></p></div><a class="site-footer-logo" href="#home" aria-label="ModelLab home">'+LOGO+'<span>modellab</span></a></div>'+
+   '<div class="site-footer-bottom"><div class="site-footer-legal"><p>© 2026 ModelLab · made by <a href="https://hidanielkang.com" target="_blank" rel="noopener">Daniel Kang</a></p><p>Educational only · not investment advice</p><p class="legal-links"><a href="#text">Text buddy</a> · <a href="#sms-terms">SMS Terms</a> · <a href="#privacy">Privacy</a> · <a href="#data">Your data</a></p></div><a class="site-footer-logo" href="#home" aria-label="ModelLab home">MODELLAB</a></div>'+
    '<p class="site-footer-src">'+esc(srcTxt())+' Example portfolios are hypothetical. Educational only, not investment advice.</p></div></footer>';
 }
-function navrow(){return '<div class="wrap"><nav class="navrow" aria-label="Primary">'+[['text','Text buddy'],['match','Find your type'],['library','Library'],['now','Now what?']].map(function(a){return '<a href="#'+a[0]+'" data-nav="'+a[0]+'"'+(a[0]==='text'?' class="nav-hl"':'')+'>'+a[1]+'</a>';}).join('')+'</nav></div>';}
+function navrow(){return '<div class="wrap"><nav class="navrow" aria-label="Primary">'+[['text','Text the buddy'],['match','Find your type'],['library','Library'],['now','Now what?']].map(function(a){return '<a href="#'+a[0]+'" data-nav="'+a[0]+'"'+(a[0]==='text'?' class="nav-hl"':'')+'>'+a[1]+'</a>';}).join('')+'</nav></div>';}
 
 /* ---------- landing stage ---------- */
 var HERO={i:0,timer:null,to:null};
@@ -450,22 +450,39 @@ function labDropChallenge(){
    '<div class="ld-card"><p class="eyebrow">hypothetical scenario</p><h3 id="ld-prompt">'+esc(d.prompt)+'</h3>'+
    '<div class="ld-options" role="group" aria-labelledby="ld-prompt">'+choices+'</div>'+result+'</div></section>';
 }
+function ctaHref(){try{if(matchMedia('(pointer:coarse)').matches)return smsHref();}catch(e){}return '#text';}
+function ctaBtn(cls){return '<a class="k-btn'+(cls?' '+cls:'')+'" href="'+esc(ctaHref())+'" data-textin="1">text the buddy</a>';}
+function kThread(rows){return '<div class="k-thread">'+rows.map(function(x){return '<p class="k-b kb-'+x[0]+'"><span class="sr">'+(x[0]==='in'?'ModelLab: ':'You: ')+'</span>'+esc(x[1])+'</p>';}).join('')+'</div>';}
 function viewHome(){
-  var doors=[
-   ['lilac','the library','every investing style as a real portfolio, ranked from chill to full send','#library','browse the library →'],
-   ['mint','the quiz','six questions about how you’d actually act. get the style that fits you','#match','take the quiz →'],
-   ['peach','now what?','got money sitting there? get the order of moves that makes sense for your spot','#now','tap your situation →']];
-  var faq=[['what\u2019s an investor type?','your money personality, built on a real rule-based investing strategy. take the 2 minute quiz and you get your type, your investor age and your crash era. it describes how you think about money, never what to buy. <a class="lk" href="#match">find yours \u2192</a>'],['is this investment advice?','nope. ModelLab is educational. every portfolio is a hypothetical example using public funds, not a recommendation or a record of performance. <a class="lk" href="#about">how modellab works →</a>'],
-    ['what does the text buddy actually send?','2–4 texts a month: a lab drop every 2 weeks, or weekly if you pick “keep me locked in” (one new model, explained in one text; the email version comes weekly), a calm check-in when the market drops, and real replies when you text back. reply STOP anytime'],
-    ['is it free?',(promoOn()?'yes. the website and scheduled texts are free, and replies are unlimited through '+PROMO_END+' (11:59 p.m. pacific). after that, the free plan includes 4 replies a month; optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply':'yes. the website and scheduled texts are free. new numbers get '+TRIAL_DAYS+' days of unlimited replies, then the free plan includes 4 replies a month. optional pro is $4.99/mo for up to 100. cancel anytime. msg & data rates may apply')]]
-    .map(function(q){return '<details><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>';}).join('');
-  return heroHtml()+'<div class="wrap">'+labDropChallenge()+buddySection()+
-   '<section class="s doors"><h2 class="h2">start anywhere</h2><p class="sub center">three ways in. each one ends with a buddy who keeps you on track</p><div class="grid3" style="margin-top:36px">'+
-    doors.map(function(d){return '<a class="mcard" style="background:var(--'+d[0]+')" href="'+d[3]+'"><h3>'+d[1]+'</h3><p>'+d[2]+'</p><span class="go">'+d[4]+'</span></a>';}).join('')+'</div></section>'+
-   '<section class="s"><h2 class="h2">questions people ask</h2><div class="faq">'+faq+'</div></section></div>'+
-   '<section class="ctaband"><div class="mm-footer"><div class="mm-headline">'+hl('what kind of investor','are you?').replace('<h2 class="h2">','<h2 class="h2" style="text-align:center">')+'</div><div class="mm-actions"><a class="btn pri" href="#match">find my type →</a><p class="mm-trust">2 minutes · free · educational only</p><p class="mm-trust built">built by <a href="https://hidanielkang.com" target="_blank" rel="noopener">daniel kang</a>, a business marketing student · <a href="#about">how modellab works</a></p></div></div></section>';
+  var ex=buddyEx(),pick=function(n){return ex.filter(function(e){return e[0]===n;})[0][1].slice(0,4);};
+  var promo=promoOn();
+  var rcpt=[['texting, every reply',promo?'free thru dec 31':'4 replies / mo'],['scheduled check-ins','free'],['investor type quiz','free'],['pro, after dec 31','$4.99 / mo']];
+  return '<div class="k-home">'+
+   '<section class="k-hero"><div class="k-in">'+
+    '<p class="k-tag">your money, but make it a habit.</p>'+
+    '<h1 class="k-h1">A friend you text about investing.</h1>'+
+    '<p class="k-lede">Find your investor type, then get texts built around it: your goal, your payday, how you handled the last dip.</p>'+
+    '<div class="k-act">'+ctaBtn()+'<p class="k-alt">or text <b>'+esc(TEXT_IN.keyword)+'</b> to '+esc(TEXT_IN.display)+'</p></div>'+
+   '</div>'+
+   '<div class="k-lock" role="img" aria-label="Example lock-screen notification from ModelLab: payday, what\u2019s the plan"><p class="k-lock-d" aria-hidden="true">Friday</p><p class="k-lock-t" aria-hidden="true">8:04</p><div class="k-lock-n" aria-hidden="true"><p class="k-lock-h"><b>MODELLAB</b><span>now</span></p><p>payday 👀 what’s the plan</p></div></div>'+
+   '</section>'+
+   '<section class="k-proof" aria-labelledby="k-proof-h"><div class="k-in"><h2 class="k-h2" id="k-proof-h">What it actually texts.</h2>'+
+    '<div class="k-threads">'+
+     '<figure class="k-fig">'+kThread(pick('payday'))+'<figcaption>payday</figcaption></figure>'+
+     '<figure class="k-fig">'+kThread(pick('market dips'))+'<figcaption>a red day</figcaption></figure>'+
+     '<figure class="k-fig">'+kThread(pick('dumb q'))+'<figcaption>a dumb question</figcaption></figure>'+
+    '</div><p class="k-note">example texts. yours are about your type and your life</p></div></section>'+
+   '<section class="k-flip" aria-labelledby="k-price-h"><div class="k-in k-split">'+
+    '<div><p class="k-tag k-tag-on">free while you get started.</p><h2 class="k-h2" id="k-price-h">Pricing</h2></div>'+
+    '<div class="k-rcpt" role="table" aria-label="Pricing"><p class="k-rcpt-h" role="row"><span role="columnheader">MODELLAB</span><span role="columnheader">'+(promo?'thru dec 31':'today')+'</span></p>'+
+     rcpt.map(function(r){return '<p class="k-rcpt-r" role="row"><span role="cell">'+r[0]+'</span><span role="cell">'+r[1]+'</span></p>';}).join('')+
+     '<p class="k-rcpt-t" role="row"><span role="cell">due today</span><span role="cell">$0.00</span></p>'+
+     '<p class="k-rcpt-f">cancel anytime · reply STOP anytime · msg &amp; data rates may apply · <a href="#sms-terms">SMS terms</a></p></div>'+
+   '</div></section>'+
+   '<section class="k-quiz"><div class="k-in"><p class="k-tag">not sure where you fit?</p><a class="k-link" href="#match">Find your investor type →</a><p class="k-note">2 minutes · free · educational only</p></div></section>'+
+   '<section class="k-end"><div class="k-in">'+ctaBtn('k-btn-on')+'</div></section>'+
+  '</div>';
 }
-
 var TIERS={risk:['risk',['chill','steady','mid','spicy','full send']],effort:['effort',['set & forget','low-key','some homework','side quest','main character']],growth:['growth',['protect the bag','slow & steady','balanced','growth era','big swings']]};
 function viewLibrary(){
   var qq=(state.q||'').trim().toLowerCase();var list=MODELS.filter(function(m){return (state.cat==='All'||m.cat===state.cat)&&(!qq||(m.name+' '+m.tag+' '+m.cat+' '+m.belief+' '+(m.hold||[]).map(function(h){return h[0]+' '+h[1];}).join(' ')).toLowerCase().indexOf(qq)>-1);});
@@ -476,7 +493,7 @@ function viewLibrary(){
   var rows=[5,4,3,2,1].map(function(lv){var ms=list.filter(function(m){return m[key]===lv;});
     return '<div class="tier t'+lv+(ms.length?'':' is-empty')+'"><div class="tier-l"><b>'+T[1][lv-1]+'</b><small>'+T[0]+' '+lv+'/5</small></div><div class="tier-r">'+(ms.length?ms.map(tCard).join(''):'<span class="tier-empty">none yet</span>')+'</div></div>';}).join('');
   return '<div class="wrap"><div class="phead jr-page-intro"><h1 class="display">The library.</h1><p class="sub">every investing model, ranked in a tier list. tap one to see what it owns</p>'+
-   '<a class="lib-new" data-drop="'+ld.n+'" href="#m-'+ld.id+'">'+av(lm,'sm',true)+'<span><b>new line open</b> · '+esc(lm.name)+' · Lab Drop #'+ld.n+'</span><i>→</i></a></div>'+
+   '<a class="lib-new" data-drop="'+ld.n+'" href="#m-'+ld.id+'">'+av(lm,'sm',true)+'<span><b>new drop</b> · '+esc(lm.name)+' · Lab Drop #'+ld.n+'</span><i>→</i></a></div>'+
    '<nav class="learn" aria-label="Learn by"><span>learn by</span><a href="#now">foundations<small>what to do first</small></a><button data-jump=".tierlist">strategies<small>every model below</small></button><a href="#pain">behavior<small>feel a real crash</small></a><a href="#now/drop">market scenarios<small>when it drops</small></a><a href="#compare">comparisons<small>side by side</small></a></nav>'+
    '<div class="tl-ctrl"><label class="lsearch"><span class="sr">Search models</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="lib-q" type="search" placeholder="search models, funds or ideas" value="'+esc(state.q||'')+'" autocomplete="off"></label>'+(qq?'<p class="lsearch-n">'+list.length+' match'+(list.length===1?'':'es')+'</p>':'')+'<div class="seg" role="group" aria-label="Tier by"><span>tier by</span>'+seg+'</div><div class="chips" role="group" aria-label="Filter by family">'+chips+'</div></div>'+
    (buddyIn()?'':'<a class="lib-sms" href="#text">\uD83D\uDCF1 get every new drop by text \u2192</a>')+'<div class="tierlist">'+rows+'</div><p class="note tier-note">Rows are our 1–5 '+T[0]+' ratings, not a ranking of which model is better. Ratings are editorial.</p>'+labInline()+'</div>';
@@ -806,27 +823,18 @@ function epBlocked(){
   return false;
 }
 function epTicket(){
-  /* "this week's ticket": the newest Lab Drop printed as a JR-style paper ticket, same as the boarding intro. Updates itself from LABDROP. */
+  /* this week's Lab Drop as a flat brand card: wordmark, one soft line, the drop. Updates itself from LABDROP. */
   var ld=LABDROP[LABDROP.length-1],m=MODELS.filter(function(x){return x.id===ld.id;})[0]||{name:'Lab Drop'};
-  var d=new Date(),mo=d.getMonth()+1,dy=d.getDate(),pl='J'+(ld.n<10?'0':'')+ld.n;
-  var pat=new Array(120).join('MODELLAB ');
-  return '<div class="ep-art ep-tix" aria-hidden="true"><div class="ep-tk"><div class="ep-pat">'+pat+'</div><div class="ep-in">'+
-    '<p class="ep-top"><b>NEXT TRAIN</b><span>LAB DROP #'+ld.n+'</span></p>'+
-    '<p class="ep-dest"><small>DESTINATION</small><b>'+esc(m.name.toUpperCase())+'</b></p>'+
-    '<p class="ep-row"><span>PLATFORM</span><span>'+pl+'</span></p>'+
-    '<p class="ep-row"><span>STATUS</span><span>NOW BOARDING</span></p>'+
-    '<p class="ep-row"><span>NEXT DEPARTURE</span><span>NEXT WEEK</span></p>'+
-    '<p class="ep-foot"><span>'+mo+'.'+(dy<10?'-'+dy:dy)+' '+d.getFullYear()+'</span><span>No. '+(mo<10?'0':'')+mo+(dy<10?'0':'')+dy+'-'+pl+'</span></p>'+
-    '</div><p class="ep-stamp"><span>NEW</span><em>LINE</em><span>'+(EP.done?'VALID':'#'+ld.n)+'</span></p></div></div>';
+  return '<div class="ep-art ep-k" aria-hidden="true"><p class="ep-k-wm">MODELLAB</p><p class="ep-k-line">one new model, every week.</p><p class="ep-k-foot"><span>LAB DROP #'+ld.n+'</span><span>'+esc(m.name.toUpperCase())+'</span></p></div>';
 }
 function epHtml(){
   var ld=LABDROP[LABDROP.length-1];
   var art=epTicket();
   var body=EP.done
-    ?'<div class="ep-copy"><p class="ep-eye">you’re on the list</p><h2 id="ep-t">your ticket’s on the way.</h2><p>check your inbox for the welcome email. then a new line opens every week: one investing model, explained like a friend would.</p><a class="ep-alt" href="#text" data-ep="close">want it by text too? get your buddy →</a></div>'
-    :'<div class="ep-copy"><p class="ep-eye">lab drop #'+ld.n+' · now boarding</p><h2 id="ep-t">a new line opens <span>every week.</span></h2><p>one investing model a week, explained in plain english. get next week’s ticket in your inbox.</p>'+
+    ?'<div class="ep-copy"><p class="ep-eye">you’re on the list</p><h2 id="ep-t">you’re on the list.</h2><p>check your inbox for the welcome email. then a new model drops every week: one investing model, explained like a friend would.</p><a class="ep-alt" href="#text" data-ep="close">want it by text too? get your buddy →</a></div>'
+    :'<div class="ep-copy"><p class="ep-eye">lab drop #'+ld.n+' · this week</p><h2 id="ep-t">a new model <span>every week.</span></h2><p>one investing model a week, explained in plain english. get next week’s drop in your inbox.</p>'+
      '<form class="ep-f" data-epform="1" novalidate><label class="sr" for="ep-em">Email</label><input id="ep-em" type="email" inputmode="email" autocomplete="email" placeholder="your email" value="'+esc(EP.last||'')+'"'+(EP.err?' aria-invalid="true" aria-describedby="ep-err"':'')+'>'+
-     '<button class="ep-go" type="submit"'+(EP.busy?' disabled':'')+'>'+(EP.busy?'one sec…':'get my ticket')+'</button><p class="ep-err" id="ep-err" role="alert">'+esc(EP.err)+'</p></form>'+
+     '<button class="ep-go" type="submit"'+(EP.busy?' disabled':'')+'>'+(EP.busy?'one sec…':'get the drop')+'</button><p class="ep-err" id="ep-err" role="alert">'+esc(EP.err)+'</p></form>'+
      '<p class="ep-note">free · unsubscribe anytime · educational only · <a href="#privacy" data-ep="close">privacy</a></p></div>';
   return '<div class="ep-back" data-ep="back"></div><div class="ep-card" role="dialog" aria-modal="true" aria-labelledby="ep-t"><button class="ep-x" data-ep="close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>'+art+body+'</div>';
 }
@@ -888,10 +896,10 @@ window.mlEpOpen=epOpen;
 /* the Library's built-in signup */
 function labInline(){
   var ld=LABDROP[LABDROP.length-1],done=epHasEmail();
-  return '<section class="ldin" aria-labelledby="ldin-t"><div class="ldin-tk" aria-hidden="true"><b>NEXT TRAIN</b><span>LAB DROP #'+(ld.n+1)+'</span><small>DEPARTS NEXT WEEK</small></div>'+
-   '<div class="ldin-c"><p class="ep-eye">lab drop · weekly</p><h2 id="ldin-t">a new line opens <span>every week.</span></h2>'+
-   (done?'<p class="ldin-ok">you’re on the list. next week’s ticket comes to your inbox 🔒</p>'
-    :'<form class="ldin-f" data-ldform="1" novalidate><label class="sr" for="ldin-em">Email</label><input id="ldin-em" type="email" inputmode="email" autocomplete="email" placeholder="your email"><button type="submit">get my ticket</button></form><p class="ldin-err" role="alert"></p><p class="ldin-note">one investing model a week, explained in plain english · free · unsubscribe anytime · <a href="#privacy">privacy</a></p>')+
+  return '<section class="ldin" aria-labelledby="ldin-t"><div class="ldin-tk" aria-hidden="true"><b>LAB DROP</b><span>#'+(ld.n+1)+'</span><small>NEXT WEEK</small></div>'+
+   '<div class="ldin-c"><p class="ep-eye">lab drop · weekly</p><h2 id="ldin-t">a new model <span>every week.</span></h2>'+
+   (done?'<p class="ldin-ok">you’re on the list. next week’s drop comes to your inbox 🔒</p>'
+    :'<form class="ldin-f" data-ldform="1" novalidate><label class="sr" for="ldin-em">Email</label><input id="ldin-em" type="email" inputmode="email" autocomplete="email" placeholder="your email"><button type="submit">get the drop</button></form><p class="ldin-err" role="alert"></p><p class="ldin-note">one investing model a week, explained in plain english · free · unsubscribe anytime · <a href="#privacy">privacy</a></p>')+
    '</div></section>';
 }
 document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('form[data-ldform]');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
@@ -899,7 +907,7 @@ document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){er.textContent='that email looks off, try again';i.setAttribute('aria-invalid','true');i.focus();return;}
   er.textContent='';i.removeAttribute('aria-invalid');b.disabled=true;b.textContent='one sec…';
   labSub(email,'ModelLab site (library)',function(){try{localStorage.setItem('ml_email',email);}catch(x){}setUnlocked();mlTrack('email_inline_signup',{page:curH()});
-      var c=f.parentNode;f.nextSibling&&f.nextSibling.remove();var n=c.querySelector('.ldin-note');n&&n.remove();f.outerHTML='<p class="ldin-ok">you’re on the list. next week’s ticket comes to your inbox 🔒</p>';},
+      var c=f.parentNode;f.nextSibling&&f.nextSibling.remove();var n=c.querySelector('.ldin-note');n&&n.remove();f.outerHTML='<p class="ldin-ok">you’re on the list. next week’s drop comes to your inbox 🔒</p>';},
     function(){b.disabled=false;b.textContent='get my ticket';er.textContent='couldn’t sign you up right now. try again in a sec';});
 },true);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-ep]');if(!t)return;var a=t.getAttribute('data-ep');if(a==='open'){e.preventDefault();epOpen(t.getAttribute('data-ep-from')||'click');return;}if(a==='close'||a==='back'){if(t.tagName!=='A')e.preventDefault();epClose(a==='back'?'backdrop':'x');}});
@@ -1082,7 +1090,7 @@ function render(keep){
   else if(hash.indexOf('m-')===0){html=viewModel(hash.slice(2));nav='library';}
   else{html=viewHome();home=true;}
   heroStop();view.className=home?'':'page';view.innerHTML=(home?'<div class="home-nav">'+navrow()+'</div>':navrow())+html;foot.innerHTML=footer(home);if(home)heroStart();
-  paintPop();document.body.classList.toggle('home',home);document.body.classList.toggle('sec-tools',nav==='tools');fixLinks();glClose();if(!home)glossary();
+  paintPop();document.body.classList.toggle('home',home);document.body.classList.toggle('sec-tools',nav==='tools');fixLinks();document.querySelectorAll('[data-cta]').forEach(function(a){var h=ctaHref();if(h.indexOf('sms:')===0)a.setAttribute('href',h);});glClose();if(!home)glossary();
   if(window.seoFor){var sx=seoFor(curH(),MODELS),dm=document.querySelector('meta[name=description]');document.title=sx.title;if(dm)dm.setAttribute('content',sx.desc);}
   document.querySelectorAll('[data-nav]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-nav')===nav);});
   if(window.ML&&ML.afterRender)ML.afterRender(keep);

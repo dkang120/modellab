@@ -12,9 +12,9 @@ cp history.json dist/history.json
 
 node scripts/build_pages.mjs
 
-# The Investor's Journal skin + journal layer on every page (main site since Dec 1 2026).
-# If this fails the build fails, so the last good site stays live instead of a half-skinned one.
-node scripts/build_journal.mjs
+# Brand skin (Dec 2026): one color (kiln) + one neutral (oat), MODELLAB wordmark, see DESIGN-BRAND.md.
+# Replaces the Investor's Journal skin. If this fails the build fails, so the last good site stays live.
+node scripts/build_brand.mjs
 
 # Cache-bust: tag CSS/JS with a content hash so browsers load the new files after each deploy
 node scripts/cache_bust.mjs
