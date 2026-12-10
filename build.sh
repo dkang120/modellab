@@ -12,9 +12,10 @@ cp history.json dist/history.json
 
 node scripts/build_pages.mjs
 
-# The Investor's Journal skin + journal layer on every page (main site since Dec 1 2026).
+# Calm skin on every page (main site since Dec 2026; replaces The Investor's Journal, see DESIGN-CALM.md).
+# Rollback: change this line back to `node scripts/build_journal.mjs`.
 # If this fails the build fails, so the last good site stays live instead of a half-skinned one.
-node scripts/build_journal.mjs
+node scripts/build_calm.mjs
 
 # Cache-bust: tag CSS/JS with a content hash so browsers load the new files after each deploy
 node scripts/cache_bust.mjs

@@ -10,8 +10,8 @@ Daniel is not a developer. Explain changes in plain words, don't assume he can r
 | `source/index.html` | The whole site, hash-routed, no framework |
 | `source/tools.js` | Match Quiz, Pain Simulator, Stress Test, Implement It, Overlap Checker, Build Your Own, Leaderboard |
 | `source/style.css`, `motion.js`, `seo.js` | Styles, animation, SEO/pages |
-| `build.sh` → `dist/` | Copies the site, runs `scripts/build_pages.mjs`, then `scripts/build_journal.mjs` (journal skin on every page, `/journal/` + `/prologue/`), adds cache-busting hashes |
-| `source/journal/` | The Investor's Journal layer: `journal.css` (skin, motion) and `journal.js` (the line, My Journal, buddy status, market service status) |
+| `build.sh` → `dist/` | Copies the site, runs `scripts/build_pages.mjs`, then `scripts/build_calm.mjs` (Calm skin on every page), adds cache-busting hashes |
+| `source/calm/` | The Calm layer: `calm.css` (skin) and `calm.js` (homepage). `source/journal/` is the retired Journal layer, kept for rollback |
 | `data.json`, `history.json`, `drops.json`, `dip_state.json` | Data files; the daily workflow refreshes prices and commits them as `modellab-bot` |
 | `scripts/` | `update_data.py` (prices), `build_history.py`, `dip_check.py` (Klaviyo dip campaign), `push_prices.py` (Supabase leaderboard prices), `build_pages.mjs` |
 | `buddy/` | The AI text buddy: a Cloudflare Worker (`src/index.js`, persona in `src/prompt.js`, config in `wrangler.toml`). Klaviyo SMS for texts (Twilio code exists as an optional fallback but is NOT in use — no Twilio secrets are set), Klaviyo for email/profiles, Stripe for the $4.99/mo Pro plan, Claude API for replies |
@@ -31,7 +31,7 @@ Daniel is not a developer. Explain changes in plain words, don't assume he can r
 ## Rules
 1. **Not investment advice.** Never tell anyone to buy or sell a specific security, on the site or in buddy texts. Models are rule-based or industry-standard, never hand-picked.
 2. **No model count in copy** (no "12 models"); models get added weekly as Lab Drops.
-3. **Design:** since Dec 1, 2026 the live site is **The Investor's Journal** (dark "Last Train" transit skin). Its spec is `DESIGN-JOURNAL.md` (measured from Tokyo Metro, MTA, Citymapper, Mini Metro); the skin lives in `source/journal/` and `scripts/build_journal.mjs` remaps production colors at build time, so edit `source/` as before and the build re-skins it. `DESIGN.md` describes the light base the skin is built on. Follow the spec exactly and flag every deviation.
+3. **Design:** since Dec 2026 the live site uses the **Calm** skin (measured from Onibus Coffee, Higashiya and Koffee Mameya). Its spec is `DESIGN-CALM.md`; the skin lives in `source/calm/` and `scripts/build_calm.mjs` (photos in `source/photos/`). Edit `source/` as before and the build re-skins it. The old Investor's Journal skin (`source/journal/`, `DESIGN-JOURNAL.md`, `build_journal.mjs`) is kept for rollback only. Follow the spec exactly and flag every deviation.
 4. **Buddy voice:** buddy first, tool second. Follow `SMS_PLAYBOOK.md` and its rulebook (lowercase, no end periods, under 160 chars, approved emoji only, calm in a crash, never salesy).
 5. **Secrets never go in the repo.** Keys live in Cloudflare (buddy), GitHub repo secrets (workflows) and Supabase. `wrangler.toml` holds only non-secret vars.
 6. **Ask Daniel first** before anything that spends money or reaches real people: changing prices/plans or Stripe, raising API or SMS caps, sending Klaviyo campaigns or texts, running a paid simtest, or emailing outreach. Outreach goes only to outside communities (clubs, newsletters), never friends or family.
