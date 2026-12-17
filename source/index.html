@@ -201,7 +201,18 @@ var MODELS=[
  best:'Shifting growth and inflation, when different assets take turns leading',worst:'Fast-rising rates that hit stocks and bonds at the same time',
  origin:'Ray Dalio\'s Bridgewater built its All Weather fund on the idea in 1996, and Edward Qian of PanAgora coined the name "risk parity" in 2005.',
  note:'Chosen by rule, not by hand: RPAR tracks the Advanced Research Risk Parity Index, a rules-based index from Advanced Research Investment Solutions. It targets 25% of the risk each from global stocks, commodities (gold and commodity producer stocks), US Treasuries and long-term TIPS, sized by each one\'s long-term historic swings. Bonds swing less, so they get more money: the target mix is 25% stocks, 25% commodities, 35% TIPS and 15% T-bills that back Treasury futures, which add extra Treasury exposure on top. The index rebalances quarterly. Unlike the All Weather example, which skips leverage, RPAR uses those futures so the bond side can match the stock side\'s risk. The 100% split is this example\'s fixed allocation. Fund checked on rparetf.com and its April 2026 prospectus Dec 9, 2026. Long-run history on this site uses an unlevered blend of the target mix as a proxy, so the real fund\'s swings were bigger.',
- suits:'Someone who does not want their whole plan riding on the stock market and is fine giving up some upside for balance.'}
+ suits:'Someone who does not want their whole plan riding on the stock market and is fine giving up some upside for balance.'},
+{id:'esg',name:'ESG / Sustainable',cat:'Thematic',tag:'Own the market, minus the industries and companies that fail a published screen.',
+ risk:3,effort:1,growth:3,turnover:'Low (the funds follow their index)',horizon:'10+ years',
+ belief:'ESG stands for environmental, social and governance. The idea is that your money can follow your values and still own most of the market: screen out certain industries and companies with poor conduct records, then hold everything that is left.',
+ steps:['Decide what matters to you, then read the fund\'s screen. Every ESG fund draws the line in a different place.','Use broad index funds whose published rules do the screening, so nobody hand-picks the good companies.','Split between US and international stocks. This example holds 70% US and 30% international.','Rebalance once a year, and re-check the screen, since the rules can change.'],
+ hold:[['ESGV','US stocks, ESG screened',70,'US core'],['VSGX','International stocks, ESG screened',30,'International core']],
+ pros:['Still owns thousands of companies, not a short list','The exclusions are written down, so you can check them yourself','Low fees for a screened fund: 0.09% for ESGV and 0.10% for VSGX a year'],
+ cons:['No oil, gas or coal stocks, so it can lag when energy leads','Leans further into big tech: ESGV lost about 24% in 2022, more than the overall US market','People disagree on what counts as ESG, so a fund may still own companies you would not pick, or skip ones you would'],
+ best:'Years when tech leads and energy lags',worst:'Energy rallies and tech selloffs, like 2022',
+ origin:'The Domini 400 Social Index, launched in May 1990, is widely called the first ESG index. The term ESG spread after a 2004 UN Global Compact report titled Who Cares Wins.',
+ note:'Chosen by rule, not by hand: ESGV tracks the FTSE US All Cap Choice Index and VSGX tracks the FTSE Global All Cap ex US Choice Index. FTSE Russell sets the screens. They exclude companies tied, past set thresholds, to adult entertainment, alcohol, tobacco, cannabis, gambling, weapons, civilian firearms, nuclear power, and coal, oil or gas, plus companies that fail certain labor, human rights, environmental, anti-corruption and diversity standards. What is left is weighted by company size. This is the screen-it-out version of ESG. Other funds score companies and tilt toward the higher scores instead. The 70/30 split is this example\'s fixed allocation. Funds checked Dec 16, 2026. Long-run history on this site uses the plain US and international markets as stand-ins, because these funds only started in 2018, so it does not show the effect of the screens.',
+ suits:'Someone who wants broad stock market exposure but does not want to own certain industries, and is fine with results that drift from the market.'}
 ];
 /* ---------- display overrides (names, families, card colors, curated order) ---------- */
 var META={
@@ -220,9 +231,10 @@ var META={
  'core-satellite':{name:'Core-Satellite',cat:'Structure',c:'yellow'},
  'permanent':{name:'Permanent',cat:'Risk balanced',c:'blue'},
  'all-weather':{name:'All-Weather',cat:'Risk balanced',c:'lilac'},
- 'risk-parity':{name:'Risk Parity',cat:'Risk balanced',c:'mint'}
+ 'risk-parity':{name:'Risk Parity',cat:'Risk balanced',c:'mint'},
+ 'esg':{name:'ESG / Sustainable',cat:'Thematic',c:'mint'}
 };
-var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "canslim": "Own fast-growing market leaders and sell by the rules.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns.", "risk-parity": "Size each asset by its risk so no single one runs the show."};
+var TAGS={"index": "Own the whole market and keep costs near zero.", "value": "Buy solid businesses priced below what they are worth.", "growth": "Back companies growing faster than the market.", "garp": "Growth at a reasonable price.", "quality": "Own durable, profitable, low-debt businesses.", "dogs": "Buy the ten highest-yielding Dow stocks and reset once a year.", "dividend": "Build income from steady dividend payers.", "contrarian": "Buy what the crowd is selling.", "momentum": "Ride what is already working.", "factor": "Blend proven return drivers in one portfolio.", "thematic": "Bet on big trends like AI and clean energy, by rule.", "canslim": "Own fast-growing market leaders and sell by the rules.", "core-satellite": "A steady core with a few active bets.", "permanent": "Four assets for four economic seasons.", "all-weather": "Balance risk across growth, inflation, and downturns.", "risk-parity": "Size each asset by its risk so no single one runs the show.", "esg": "Own the market, minus what fails a published ESG screen."};
 MODELS.forEach(function(m){var o=META[m.id];if(o){m.name=o.name;m.cat=o.cat;m.color=o.c;if(TAGS[m.id])m.tag=TAGS[m.id];}else{m.color='blue';}});
 var CATS=[];MODELS.forEach(function(m){if(CATS.indexOf(m.cat)<0)CATS.push(m.cat);});
 var byId={};MODELS.forEach(function(m){byId[m.id]=m;});
@@ -322,11 +334,11 @@ function mdl(m,link){
 function card(m){return mdl(m,true);}
 /* lab-notebook icon set: one hand-drawn metaphor per model (2026-11-27) */
 var GLYPH={index:'M3 18h18M5 18V8M9 18V8M13 18V8M17 18V8',value:'M3 9h18M3 16c3-5 5 2 8-1s6-4 10 0',growth:'M3 19c7 0 11-4 17-14M15 5h5v5',garp:'M12 4v15M7 19h10M5 8h14M5 8l-2 5h4zM19 8l-2 5h4z',quality:'M4 20h16M12 4l8 5H4zM7 9v11M12 9v11M17 9v11',dividend:'M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9zM4 21h16',dogs:'M5 20V7M10 20v-8M15 20v-5M20 20v-2M5 3.5v.5',contrarian:'M3 6c4 0 6 12 9 12s5-12 9-12',momentum:'M3 17l6-6 4 4 8-8M15 7h6v6',factor:'M12 3l9 16H3zM12 10l4 7H8z',canslim:'M3 6c1 8 4 11 7.5 11S16 14 17 7l2 3 2-1',thematic:'M12 5v7M12 12l-6 6M12 12l6 6M12 3.5a1.5 1.5 0 1 0 0 3M5 19.5a1.5 1.5 0 1 0 2-2M19 19.5a1.5 1.5 0 1 1-2-2',
- 'core-satellite':'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8M4 5h.5M20 5h.5M4 19h.5M20 19h.5',permanent:'M4 4h16v16H4zM12 4v16M4 12h16','all-weather':'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0','risk-parity':'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18'};
+ 'core-satellite':'M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8M4 5h.5M20 5h.5M4 19h.5M20 19h.5',permanent:'M4 4h16v16H4zM12 4v16M4 12h16','all-weather':'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0','risk-parity':'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 3v18M3 12h18',esg:'M5 20C5 10 10 4 20 4c0 10-6 15-13 14M5 20c2-5 5-8 9-10'};
 function glyph(m,cls){var d=GLYPH[m.id]||'M4 12h16';return '<svg class="gly'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function tube(lbl,v){return '<span class="tube" role="img" aria-label="'+lbl+' '+v+' of 5"><em>'+lbl.charAt(0)+'</em><span class="tube-g"><i style="width:'+(v*20)+'%"></i></span></span>';}
 /* ---------- social pieces: avatars ---------- */
-var LABDROP=[{n:4,id:'risk-parity',when:'this week'}];
+var LABDROP=[{n:5,id:'esg',when:'this week'}];
 function initials(m){var w=m.name.replace(/[^A-Za-z ]/g,' ').trim().split(/\s+/);return (w.length>1&&w[1].length>2?w[0][0]+w[1][0]:w[0].slice(0,2)).toLowerCase();}
 function av(m,size,ring){return '<span class="av '+(size||'')+(ring?' ring':'')+'"><span>'+esc(initials(m))+'</span></span>';}
 function handle(m){return '@'+m.id.replace(/-/g,'');}
@@ -411,6 +423,11 @@ function buddySection(){
    '<div class="hb-ex">'+exHtml(th)+'</div></section>';
 }
 var DROP_CHALLENGES=[
+  {id:'esg',label:'oil rally',compare:'index',
+   prompt:'Oil, gas and coal stocks jump 50% and every other stock stays flat. About how much does the ESG example gain?',
+   options:['About 0%','15%','50%'],answer:0,
+   result:'About 0%.',
+   why:'Both funds screen out coal, oil and gas companies, so there is almost nothing there to jump. A plain index fund would get a small lift. It cuts both ways: when energy stocks crash, the screened version mostly misses that too.'},
   {id:'risk-parity',label:'stocks slide',
    prompt:'RPAR\'s target mix puts 25% in stocks. If stocks fall 20% and everything else stays flat, about how much does that take off the fund?',
    options:['5%','12%','20%'],answer:0,
@@ -730,7 +747,7 @@ function nwShort(k,pick){return {park:'park it',ef:'emergency fund',debt:'kill c
 function nwChain(r){return r.s.map(function(x){return nwShort(x[0],r.pick);}).join(' \u2192 ');}
 var SCN=[['10','down 10%','a correction. happens most years'],['20','down 20%','a bear market. every few years'],['35','down 35%','a crash. 2008, 2020-level']];
 var SCN_RULE={index:'keep buying on schedule and rebalance once a year. selling locks in the drop',value:'check if the businesses got worse or just cheaper. cheaper is the point of value',growth:'ask whether growth expectations changed, not just the price',garp:'re-check price vs growth. a drop can move a stock back into the zone',quality:'check the balance sheets still hold. durable businesses are meant to ride this out',dividend:'watch whether payouts are being cut, not the price',dogs:'stick to the yearly reset date. the rule ignores mid-year moves',contrarian:'this is the setup contrarians wait for, if the thesis still holds',momentum:'the rules may rotate you out of what\u2019s falling. follow them, don\u2019t freeze',factor:'factors can lag for years. the rules don\u2019t change because of one drop',canslim:'let the sell rules do the work. the index already cuts names that break trend and can move half to cash',thematic:'ask whether the theme is broken or just out of favor',permanent:'one slice falling is the design. rebalance back to 25% each',
- 'core-satellite':'leave the core alone. only the satellites are up for review','all-weather':'rebalance to the target mix. it\u2019s built so not everything falls at once','risk-parity':'let the quarterly rebalance do its job. the real test is whether stocks and bonds are falling together'};
+ 'core-satellite':'leave the core alone. only the satellites are up for review','all-weather':'rebalance to the target mix. it\u2019s built so not everything falls at once','risk-parity':'let the quarterly rebalance do its job. the real test is whether stocks and bonds are falling together',esg:'the screen is about what you own, not when. a drop is not a reason to change it, unless your values did'};
 function scenHtml(){
   var sc=state.scen||'20',ids=['index','value','growth','quality'],mt=null;try{mt=localStorage.getItem('ml_match');}catch(e){}
   if(mt&&byId[mt]&&ids.indexOf(mt)<0)ids=[mt].concat(ids.slice(0,3));

@@ -258,7 +258,8 @@ var TYPES={
  'core-satellite':{n:'the side quester',v:'a safe main quest with a few side quests',c:'00BB85'},
  permanent:{n:'the prepper',v:'ready for every kind of economy',c:'B5B5AC'},
  'all-weather':{n:'the weatherproof',v:'built to stay calm in any storm',c:'009BBF'},
- 'risk-parity':{n:'the balancer',v:'gives every asset an equal say. no favorites',c:'00AC9B'}
+ 'risk-parity':{n:'the balancer',v:'gives every asset an equal say. no favorites',c:'00AC9B'},
+ esg:{n:'the label reader',v:'checks the ingredients before buying anything',c:'7FA650'}
 };
 function lc1(x){x=String(x||'');return x.charAt(0).toLowerCase()+x.slice(1);}
 function typeOf(id){var m=ML.byId[id]||{},t=TYPES[id]||{};return {id:id,n:t.n||String(m.name||'').toLowerCase(),v:t.v||m.tag||'',c:'#'+(t.c||'FF9500'),m:m};}
