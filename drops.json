@@ -50,22 +50,9 @@
       "name": "ESG / Sustainable",
       "drop_date": "2026-12-17",
       "status": "live",
-      "send_status": "NOT SENT: Klaviyo connector was disconnected on 2026-12-16, so no events were recorded",
-      "event_properties_ready": {
-        "n": 5,
-        "n_pad": "05",
-        "id": "esg",
-        "name": "ESG / Sustainable",
-        "subject": "Lab Drop #05: ESG / Sustainable",
-        "preheader": "Own most of the market, minus the industries a published rule screens out.",
-        "idea": "ESG stands for environmental, social and governance. The belief: your money can follow your values and still own most of the market. Screen out certain industries and companies with poor conduct records, then hold everything that is left, instead of betting on a short list of favorites.",
-        "built": "Two index funds do the screening by published rule: 70% ESGV for US stocks and 30% VSGX for international. It suits someone who wants broad exposure without certain industries, and who is fine lagging when energy leads. The screen decides what stays, not a stock picker.",
-        "tint": "#0B3334",
-        "risk": 3,
-        "effort": 1,
-        "holds": "ESGV 70% VSGX 30%",
-        "sms_text": "new drop just pulled in: esg. most of the market, minus the industries a published rule screens out modellab.hidanielkang.com/models/esg/"
-      }
+      "sent_via": "flow SZkUCd",
+      "events": 2,
+      "send_time": "2026-12-17 09:00 PT"
     }
   ],
   "queue": [
