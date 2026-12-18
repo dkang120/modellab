@@ -296,8 +296,8 @@
       var i = 0; setInterval(function(){ var ps = document.querySelectorAll('.cm-bar-m'); if (!ps.length || document.hidden) return; ps[i].classList.remove('on'); i = (i + 1) % ps.length; ps[i].classList.add('on'); }, 5000);
     }
   }
-  /* ---------- owner's notes! (Dec 18, 2026): Daniel's real Robinhood holdings as a handwritten note, top right of the header.
-     owner.json is rebuilt every weekday by a Claude scheduled task (scripts/owner_notes.py); percentages only, no dollar amounts. */
+  /* ---------- owner's notes! (Dec 18, 2026): 1-2 stocks Daniel is personally watching, as a handwritten note, top right of the header.
+     Edit owner.json by hand: up to 2 entries {t, name, since, note}. No prices, no holdings, no buy/sell language. */
   function ownerNotes(inn){
     var box = document.createElement('div'); box.className = 'cm-own';
     box.innerHTML = '<button type="button" class="cm-own-b" aria-expanded="false" aria-controls="cm-own-n">owner\u2019s notes!</button><div class="cm-own-n" id="cm-own-n" role="region" aria-label="Owner\u2019s notes" hidden></div>';
@@ -307,19 +307,16 @@
     btn.addEventListener('click', function(e){ e.stopPropagation(); set(note.hidden); });
     document.addEventListener('click', function(e){ if (!box.contains(e.target)) set(false); });
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !note.hidden){ set(false); btn.focus(); } });
-    var pct = function(n, sign){ if (n == null || isNaN(n)) return '\u2013'; var a = Math.abs(n).toFixed(1); return sign ? (n > 0 ? '+' : n < 0 ? '\u2212' : '') + a + '%' : a + '%'; };
-    var cls = function(n){ return n > 0 ? ' up' : n < 0 ? ' dn' : ''; };
+    var day = function(s){ var d = new Date(s + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}).toLowerCase(); };
     fetch(BASEP + 'owner.json', {cache: 'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(o){
-      if (!o || !o.holdings || !o.holdings.length) { box.remove(); return; }
-      var dt = new Date(o.asOf + 'T12:00:00'), ds = isNaN(dt) ? esc(o.asOf) : dt.toLocaleDateString('en-US', {month: 'short', day: 'numeric'}).toLowerCase();
-      var rows = o.holdings.map(function(h){
-        return '<tr><th scope="row">' + esc(h.t) + '</th><td>' + pct(h.w) + '</td><td class="' + cls(h.d).trim() + '">' + pct(h.d, 1) + '</td><td class="' + cls(h.r).trim() + '">' + pct(h.r, 1) + '</td></tr>';
-      }).join('');
-      if (o.cash != null) rows += '<tr class="cm-own-cash"><th scope="row">cash</th><td>' + pct(o.cash) + '</td><td></td><td></td></tr>';
-      note.innerHTML = '<p class="cm-own-h">owner\u2019s notes! <span>' + ds + '</span></p>' +
-        '<table class="cm-own-t"><thead><tr><th scope="col"></th><th scope="col">of acct</th><th scope="col">today</th><th scope="col">since buy</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        (o.note ? '<p class="cm-own-x">' + esc(o.note) + '</p>' : '') +
-        '<p class="cm-own-f">my real robinhood account, updated each market day. not investment advice.</p>';
+      var w = o && (o.watching || []).slice(0, 2);
+      if (!w || !w.length) { box.remove(); return; }
+      note.innerHTML = '<p class="cm-own-h">owner\u2019s notes!</p><p class="cm-own-s">on my radar</p>' +
+        w.map(function(x){
+          return '<div class="cm-own-i"><p class="cm-own-t"><b>' + esc(x.t) + '</b> ' + esc((x.name || '').toLowerCase()) + (x.since ? '<span>since ' + day(x.since) + '</span>' : '') + '</p>' +
+            (x.note ? '<p class="cm-own-x">' + esc(x.note) + '</p>' : '') + '</div>';
+        }).join('') +
+        '<p class="cm-own-f">just what i\u2019m watching, not a recommendation or investment advice.</p>';
     }).catch(function(){ box.remove(); });
   }
   function footer(){

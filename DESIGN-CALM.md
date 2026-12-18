@@ -107,4 +107,4 @@ Added deviations:
 - Snow over the hero and bands, December only, off for reduced motion (deviation 21).
 
 ## Dec 18, 2026: owner's notes!
-22. **Owner's notes!** A handwritten note (Caveat, free font) at the top right of the header on every page. Opens a lined note card with Daniel's real Robinhood holdings: % of account, today's move, move since he bought, cash %. Not from the references; added at Daniel's request. Data is `owner.json` (percentages only, no dollar amounts or share counts), rebuilt each market day by a Claude scheduled task through `scripts/owner_notes.py`. The optional `note` field in `owner.json` is Daniel's own line; left empty until he writes it.
+22. **Owner's notes!** A handwritten note (Caveat, free font) at the top right of the header on every page. Opens a lined note card listing 1–2 stocks Daniel is personally watching (ticker, name, "since" date, optional note line in his own words). No holdings, prices or daily moves. Not from the references; added at Daniel's request. Edit `owner.json` by hand; the note lines stay empty until he writes them.
