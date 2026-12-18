@@ -1,6 +1,6 @@
 {
   "watching": [
-    {"t": "TJX", "name": "TJX Companies", "since": "2026-12-17", "note": ""},
-    {"t": "MCO", "name": "Moody's", "since": "2026-12-18", "note": ""}
+    {"t": "TJX", "name": "TJX Companies", "since": "2026-12-17", "note": "tj maxx, marshalls, homegoods. off-price does fine in good and bad years. comps +4% last quarter, above plan"},
+    {"t": "MCO", "name": "Moody's", "since": "2026-12-18", "note": "one of the 2 big credit raters with s&p. bonds basically need a rating. dipped on ai fears, watching if that's overdone"}
   ]
 }
