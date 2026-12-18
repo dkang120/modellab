@@ -8,6 +8,7 @@ cp -r source/fonts dist/fonts
 # Lab Drop email art (hero/board per drop, phone + rings shared), referenced by the Klaviyo flow
 mkdir -p dist/email && cp source/email/*.png dist/email/ 2>/dev/null || true
 cp data.json dist/data.json
+cp owner.json dist/owner.json
 cp history.json dist/history.json
 
 node scripts/build_pages.mjs

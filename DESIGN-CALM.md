@@ -105,3 +105,6 @@ Added deviations:
 - Library tiles, model images and the Text Buddy box use flat pastel tints by model family (TINTS in calm.js), no photos (deviation 19).
 - Text Buddy media is a Messages-style phone (system font, #E9E9EB / #0A7CFF bubbles). Not from the references; chosen so the buddy looks like a text thread people already know (deviation 20).
 - Snow over the hero and bands, December only, off for reduced motion (deviation 21).
+
+## Dec 18, 2026: owner's notes!
+22. **Owner's notes!** A handwritten note (Caveat, free font) at the top right of the header on every page. Opens a lined note card with Daniel's real Robinhood holdings: % of account, today's move, move since he bought, cash %. Not from the references; added at Daniel's request. Data is `owner.json` (percentages only, no dollar amounts or share counts), rebuilt each market day by a Claude scheduled task through `scripts/owner_notes.py`. The optional `note` field in `owner.json` is Daniel's own line; left empty until he writes it.
